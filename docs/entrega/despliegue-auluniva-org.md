@@ -220,6 +220,7 @@ Con `PUBLIC_DEMO_ACCOUNTS=true` la portada publica las tres contraseñas inicial
 - `.env.production` (permisos 600) con secretos generados en el servidor. `POSTGRES_DB=auluniva_demo`, `WEB_ORIGIN=https://auluniva.org`, `TRUST_PROXY=true`, `SWAGGER_ENABLED=true`, `PUBLIC_DEMO_ACCOUNTS=false`.
 - Imágenes compiladas en el servidor, 36 migraciones aplicadas, demo sembrada (administración, docente, 6 estudiantes, 3 cursos).
 - Certificados de Let's Encrypt para `auluniva.org` y `www`, válidos hasta el 25 de febrero de 2027; Caddy los renueva.
+- `Strict-Transport-Security: max-age=31536000` en ambos nombres, sin `includeSubDomains` ni `preload`. Solo se actualizó `deploy/Caddyfile` (commit `f832eb2`, posterior a la revisión desplegada), validado antes y recargado sin reiniciar; la copia anterior queda en `deploy/Caddyfile.anterior`. Comprobado desde fuera. Los navegadores recuerdan la cabecera un año: para retirarla hay que servir `max-age=0` mientras HTTPS siga funcionando. Une ese commit a `main` antes de la próxima actualización o se perderá.
 
 ### Comprobado desde fuera
 
@@ -234,7 +235,6 @@ Con `PUBLIC_DEMO_ACCOUNTS=true` la portada publica las tres contraseñas inicial
 - Cambiar las contraseñas de administración y docencia (sección 4) y entrar con la cuenta de estudiante: lo hace la persona responsable.
 - No se reinició el servidor después de levantar la aplicación.
 - No se probaron la actualización, la vuelta atrás, el reinicio de la demo ni la restauración de un respaldo en este servidor.
-- No se envía `Strict-Transport-Security`; conviene añadirlo en Caddy.
 
 ### Comandos de operación
 
