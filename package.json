@@ -48,6 +48,7 @@
     "test:quizzes": "pnpm --filter @auluniva/api build && pnpm --filter @auluniva/api test:quizzes",
     "test:admin": "pnpm --filter @auluniva/api build && pnpm --filter @auluniva/api test:admin && pnpm --filter @auluniva/web test:admin",
     "test:editor": "pnpm --filter @auluniva/api build && pnpm --filter @auluniva/api test:editor && pnpm --filter @auluniva/web test:editor",
+    "test:integration": "pnpm --filter @auluniva/api build && pnpm --filter @auluniva/api test:integration",
     "test:files": "pnpm --filter @auluniva/api build && pnpm --filter @auluniva/api test:files",
     "test:gradebook": "pnpm --filter @auluniva/api build && pnpm --filter @auluniva/api test:gradebook",
     "test:forums": "pnpm --filter @auluniva/api build && pnpm --filter @auluniva/api test:forums",
