@@ -16,7 +16,10 @@ test('la API sigue viva independientemente del estado de PostgreSQL', async () =
   assert.deepEqual(await response.json(), { api: 'available' });
 });
 
-for (const [name, origin] of [['API directa', apiOrigin], ['entrada web', webOrigin]]) {
+for (const [name, origin] of [
+  ['API directa', apiOrigin],
+  ['entrada web', webOrigin],
+]) {
   test(name + ': disponibilidad coherente, sin caché y con fecha real', async () => {
     const response = await fetch(origin + '/api/v1/health/ready', {
       cache: 'no-store',

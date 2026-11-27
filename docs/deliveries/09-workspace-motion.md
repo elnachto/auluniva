@@ -57,20 +57,20 @@ Este ajuste de movimiento no da por completada la delegación.
 
 Quince archivos: tres nuevos y doce modificados.
 
-| Archivo | Función y tecnología |
-|---|---|
-| [workspace-motion.tsx](C:/Users/Pc-s/Desktop/Auluniva/apps/web/src/components/workspace-motion.tsx) | Gestiona elección individual, sistema, visibilidad y control traducido — React, TypeScript, matchMedia y localStorage; nuevo. |
-| [workspace-motion.css](C:/Users/Pc-s/Desktop/Auluniva/apps/web/src/styles/workspace-motion.css) | Define entradas, respuestas y estados estáticos del LMS con variables — CSS y keyframes; nuevo. |
-| [institutional-shell.tsx](C:/Users/Pc-s/Desktop/Auluniva/apps/web/src/components/institutional-shell.tsx) | Integra el control y anima cada ruta conservando el marco — Next.js, React y TypeScript. |
-| [academic-organization.tsx](C:/Users/Pc-s/Desktop/Auluniva/apps/web/src/components/academic-organization.tsx) | Reinicia la entrada del panel al cambiar de sector — React y TypeScript. |
-| [globals.css](C:/Users/Pc-s/Desktop/Auluniva/apps/web/src/app/globals.css) | Carga la hoja de movimiento con alcance institucional — CSS. |
-| [es.ts](C:/Users/Pc-s/Desktop/Auluniva/apps/web/src/i18n/es.ts) | Añade estado, ayuda y nombre accesible del control en español — catálogo tipado TypeScript. |
-| [en.ts](C:/Users/Pc-s/Desktop/Auluniva/apps/web/src/i18n/en.ts) | Añade los mismos mensajes del control en inglés — catálogo tipado TypeScript. |
-| [page.tsx de Privacidad](C:/Users/Pc-s/Desktop/Auluniva/apps/web/src/app/privacidad/page.tsx) | Describe la cookie de idioma y preferencia de movimiento sin datos de cuenta — Next.js, React y TypeScript. |
-| [STYLE_NAME.md](C:/Users/Pc-s/Desktop/Auluniva/STYLE_NAME.md) | Registra Apertura viva 2.13, tiempos, límites y controles — Markdown. |
-| [README.md](C:/Users/Pc-s/Desktop/Auluniva/README.md) | Describe el movimiento disponible y su control — Markdown. |
-| [architecture.md](C:/Users/Pc-s/Desktop/Auluniva/docs/architecture.md) | Separa la preferencia individual del tema institucional y autorización — Markdown. |
-| [testing.md](C:/Users/Pc-s/Desktop/Auluniva/docs/testing.md) | Añade el recorrido de revisión y casos pendientes — Markdown. |
-| [development-journal.md](C:/Users/Pc-s/Desktop/Auluniva/docs/development-journal.md) | Registra resultados, limpieza y límites reales — Markdown. |
-| [files.md](C:/Users/Pc-s/Desktop/Auluniva/docs/files.md) | Incorpora componentes, hoja y entrega al inventario — Markdown. |
-| [09-workspace-motion.md](C:/Users/Pc-s/Desktop/Auluniva/docs/deliveries/09-workspace-motion.md) | Reúne instrucciones, comprobaciones y una línea por archivo — Markdown; nuevo. |
+| Archivo                                                                                                       | Función y tecnología                                                                                                          |
+| ------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
+| [workspace-motion.tsx](C:/Users/Pc-s/Desktop/Auluniva/apps/web/src/components/workspace-motion.tsx)           | Gestiona elección individual, sistema, visibilidad y control traducido — React, TypeScript, matchMedia y localStorage; nuevo. |
+| [workspace-motion.css](C:/Users/Pc-s/Desktop/Auluniva/apps/web/src/styles/workspace-motion.css)               | Define entradas, respuestas y estados estáticos del LMS con variables — CSS y keyframes; nuevo.                               |
+| [institutional-shell.tsx](C:/Users/Pc-s/Desktop/Auluniva/apps/web/src/components/institutional-shell.tsx)     | Integra el control y anima cada ruta conservando el marco — Next.js, React y TypeScript.                                      |
+| [academic-organization.tsx](C:/Users/Pc-s/Desktop/Auluniva/apps/web/src/components/academic-organization.tsx) | Reinicia la entrada del panel al cambiar de sector — React y TypeScript.                                                      |
+| [globals.css](C:/Users/Pc-s/Desktop/Auluniva/apps/web/src/app/globals.css)                                    | Carga la hoja de movimiento con alcance institucional — CSS.                                                                  |
+| [es.ts](C:/Users/Pc-s/Desktop/Auluniva/apps/web/src/i18n/es.ts)                                               | Añade estado, ayuda y nombre accesible del control en español — catálogo tipado TypeScript.                                   |
+| [en.ts](C:/Users/Pc-s/Desktop/Auluniva/apps/web/src/i18n/en.ts)                                               | Añade los mismos mensajes del control en inglés — catálogo tipado TypeScript.                                                 |
+| [page.tsx de Privacidad](C:/Users/Pc-s/Desktop/Auluniva/apps/web/src/app/privacidad/page.tsx)                 | Describe la cookie de idioma y preferencia de movimiento sin datos de cuenta — Next.js, React y TypeScript.                   |
+| [STYLE_NAME.md](C:/Users/Pc-s/Desktop/Auluniva/STYLE_NAME.md)                                                 | Registra Apertura viva 2.13, tiempos, límites y controles — Markdown.                                                         |
+| [README.md](C:/Users/Pc-s/Desktop/Auluniva/README.md)                                                         | Describe el movimiento disponible y su control — Markdown.                                                                    |
+| [architecture.md](C:/Users/Pc-s/Desktop/Auluniva/docs/architecture.md)                                        | Separa la preferencia individual del tema institucional y autorización — Markdown.                                            |
+| [testing.md](C:/Users/Pc-s/Desktop/Auluniva/docs/testing.md)                                                  | Añade el recorrido de revisión y casos pendientes — Markdown.                                                                 |
+| [development-journal.md](C:/Users/Pc-s/Desktop/Auluniva/docs/development-journal.md)                          | Registra resultados, limpieza y límites reales — Markdown.                                                                    |
+| [files.md](C:/Users/Pc-s/Desktop/Auluniva/docs/files.md)                                                      | Incorpora componentes, hoja y entrega al inventario — Markdown.                                                               |
+| [09-workspace-motion.md](C:/Users/Pc-s/Desktop/Auluniva/docs/deliveries/09-workspace-motion.md)               | Reúne instrucciones, comprobaciones y una línea por archivo — Markdown; nuevo.                                                |

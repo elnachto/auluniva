@@ -30,4 +30,6 @@ export function up(pgm) {
       ON auluniva.organizational_units FOR EACH ROW EXECUTE FUNCTION auluniva.check_organization_parent();
   `);
 }
-export function down() { throw new Error('La estructura y su historial requieren una reversión planificada.'); }
+export function down() {
+  throw new Error('La estructura y su historial requieren una reversión planificada.');
+}

@@ -85,36 +85,36 @@ permisos o datos académicos habituales modificados.
 
 ## Archivos · una línea de función y tecnología
 
-| Archivo | Función y tecnología |
-|---|---|
-| AGENTS.md | Conserva la prohibición del punto y frase de cabecera; Markdown. |
-| README.md | Sitúa el estado en el incremento28 y enlaza su guía; Markdown. |
-| STYLE_NAME.md | Define Apertura viva2.34, composición y restricciones; Markdown. |
-| package.json | Añade el comando raíz de pruebas del inicio; JSON/pnpm. |
-| apps/api/src/modules/courses/course.input.ts | Valida filtros, orden, cursor y favoritos; TypeScript/NestJS. |
-| apps/api/src/modules/courses/courses.controller.ts | Expone el resumen con permiso y consulta estricta; TypeScript/NestJS. |
-| apps/api/src/modules/courses/courses.service.ts | Consulta cursos, conteo y fechas con autorización; TypeScript/SQL PostgreSQL. |
-| apps/api/test/courses.test.mjs | Verifica búsqueda, orden, páginas y protección del resumen; JavaScript/node:test/PostgreSQL. |
-| apps/api/test/students.test.mjs | Verifica privacidad de agenda y revocación de matrícula; JavaScript/node:test/PostgreSQL. |
-| apps/api/test/teaching.test.mjs | Comprueba alcance docente, favoritos ajenos y revocación; JavaScript/node:test/PostgreSQL. |
-| apps/web/package.json | Añade test:home del cliente; JSON/pnpm. |
-| apps/web/src/app/globals.css | Importa los estilos del inicio; CSS/Next.js. |
-| apps/web/src/app/administracion/page.tsx | Presenta el nuevo inicio sin títulos duplicados; TypeScript/Next.js. |
-| apps/web/src/app/aula/page.tsx | Presenta el inicio estudiante con una sola jerarquía; TypeScript/Next.js. |
-| apps/web/src/components/administrator-home.tsx | Reutiliza PersonalHome desde la entrada existente; TypeScript/React. |
-| apps/web/src/components/personal-home.tsx | Compone saludo, cursos, perfil, agenda y accesos; TypeScript/React. |
-| apps/web/src/i18n/es.ts | Incorpora textos y nombres accesibles en español; TypeScript. |
-| apps/web/src/i18n/en.ts | Mantiene el catálogo equivalente en inglés; TypeScript. |
-| apps/web/src/lib/course-client.ts | Consulta y valida el resumen y sus fechas; TypeScript/Fetch. |
-| apps/web/src/lib/home-preferences.ts | Valida preferencias por cuenta/institución; TypeScript/JSON. |
-| apps/web/src/styles/personal-home.css | Aplica composición adaptable y tokens; CSS. |
-| apps/web/test/home-preferences.test.mjs | Comprueba corrupción, límites y separación de preferencias; JavaScript/node:test. |
-| docs/architecture.md | Registra el resumen autorizado y sus límites; Markdown. |
-| docs/decisions/0030-personal-home.md | Documenta seguridad, referencias Moodle y evolución; Markdown. |
-| docs/testing.md | Añade revisión manual y comandos reproducibles; Markdown. |
-| docs/development-journal.md | Registra decisiones, pruebas y recuperación local; Markdown. |
-| docs/deliveries/28-personal-home.md | Reúne instrucciones, evidencia e inventario; Markdown. |
-| docs/mockups/inicio-personal.html | Retira punto y frase del mockup; HTML/CSS/JavaScript. |
+| Archivo                                            | Función y tecnología                                                                         |
+| -------------------------------------------------- | -------------------------------------------------------------------------------------------- |
+| AGENTS.md                                          | Conserva la prohibición del punto y frase de cabecera; Markdown.                             |
+| README.md                                          | Sitúa el estado en el incremento28 y enlaza su guía; Markdown.                               |
+| STYLE_NAME.md                                      | Define Apertura viva2.34, composición y restricciones; Markdown.                             |
+| package.json                                       | Añade el comando raíz de pruebas del inicio; JSON/pnpm.                                      |
+| apps/api/src/modules/courses/course.input.ts       | Valida filtros, orden, cursor y favoritos; TypeScript/NestJS.                                |
+| apps/api/src/modules/courses/courses.controller.ts | Expone el resumen con permiso y consulta estricta; TypeScript/NestJS.                        |
+| apps/api/src/modules/courses/courses.service.ts    | Consulta cursos, conteo y fechas con autorización; TypeScript/SQL PostgreSQL.                |
+| apps/api/test/courses.test.mjs                     | Verifica búsqueda, orden, páginas y protección del resumen; JavaScript/node:test/PostgreSQL. |
+| apps/api/test/students.test.mjs                    | Verifica privacidad de agenda y revocación de matrícula; JavaScript/node:test/PostgreSQL.    |
+| apps/api/test/teaching.test.mjs                    | Comprueba alcance docente, favoritos ajenos y revocación; JavaScript/node:test/PostgreSQL.   |
+| apps/web/package.json                              | Añade test:home del cliente; JSON/pnpm.                                                      |
+| apps/web/src/app/globals.css                       | Importa los estilos del inicio; CSS/Next.js.                                                 |
+| apps/web/src/app/administracion/page.tsx           | Presenta el nuevo inicio sin títulos duplicados; TypeScript/Next.js.                         |
+| apps/web/src/app/aula/page.tsx                     | Presenta el inicio estudiante con una sola jerarquía; TypeScript/Next.js.                    |
+| apps/web/src/components/administrator-home.tsx     | Reutiliza PersonalHome desde la entrada existente; TypeScript/React.                         |
+| apps/web/src/components/personal-home.tsx          | Compone saludo, cursos, perfil, agenda y accesos; TypeScript/React.                          |
+| apps/web/src/i18n/es.ts                            | Incorpora textos y nombres accesibles en español; TypeScript.                                |
+| apps/web/src/i18n/en.ts                            | Mantiene el catálogo equivalente en inglés; TypeScript.                                      |
+| apps/web/src/lib/course-client.ts                  | Consulta y valida el resumen y sus fechas; TypeScript/Fetch.                                 |
+| apps/web/src/lib/home-preferences.ts               | Valida preferencias por cuenta/institución; TypeScript/JSON.                                 |
+| apps/web/src/styles/personal-home.css              | Aplica composición adaptable y tokens; CSS.                                                  |
+| apps/web/test/home-preferences.test.mjs            | Comprueba corrupción, límites y separación de preferencias; JavaScript/node:test.            |
+| docs/architecture.md                               | Registra el resumen autorizado y sus límites; Markdown.                                      |
+| docs/decisions/0030-personal-home.md               | Documenta seguridad, referencias Moodle y evolución; Markdown.                               |
+| docs/testing.md                                    | Añade revisión manual y comandos reproducibles; Markdown.                                    |
+| docs/development-journal.md                        | Registra decisiones, pruebas y recuperación local; Markdown.                                 |
+| docs/deliveries/28-personal-home.md                | Reúne instrucciones, evidencia e inventario; Markdown.                                       |
+| docs/mockups/inicio-personal.html                  | Retira punto y frase del mockup; HTML/CSS/JavaScript.                                        |
 
 Capturas de revisión con datos temporales, fuera del repositorio:
 

@@ -35,7 +35,13 @@ export function ProgressRing({
       aria-valuenow={safe}
     >
       <div className="ap3-progress-ring-figure" style={{ width: size, height: size }}>
-        <svg className="ap3-progress-ring-svg" width={size} height={size} viewBox={`0 0 ${size} ${size}`} aria-hidden="true">
+        <svg
+          className="ap3-progress-ring-svg"
+          width={size}
+          height={size}
+          viewBox={`0 0 ${size} ${size}`}
+          aria-hidden="true"
+        >
           <circle
             className="ap3-progress-ring-track"
             cx={size / 2}
@@ -53,7 +59,10 @@ export function ProgressRing({
             strokeDashoffset={offset}
           />
         </svg>
-        <span className="ap3-progress-ring-value" style={{ fontSize: `${Math.max(0.8125, size * 0.015)}rem` }}>
+        <span
+          className="ap3-progress-ring-value"
+          style={{ fontSize: `${Math.max(0.8125, size * 0.015)}rem` }}
+        >
           {safe}%
         </span>
       </div>

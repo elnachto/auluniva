@@ -10,4 +10,6 @@ export function up(pgm) {
     GRANT UPDATE (canvas, spacing) ON auluniva.institution_appearance TO auluniva_app;
   `);
 }
-export function down() { throw new Error('Requiere reversión planificada; no se descartan ajustes institucionales.'); }
+export function down() {
+  throw new Error('Requiere reversión planificada; no se descartan ajustes institucionales.');
+}

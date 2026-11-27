@@ -10,11 +10,23 @@ export function SiteHeader({ active }: { active?: Section }) {
       <nav className="public-nav" aria-label="Navegación principal">
         <Link href="/#proyecto">El proyecto</Link>
         <Link href="/#personalizacion">Personalización</Link>
-        <Link href="/documentacion" aria-current={active === 'documentation' ? 'page' : undefined}>Documentación</Link>
-        <Link href="/descargar" aria-current={active === 'downloads' ? 'page' : undefined}>Descargas</Link>
-        <Link href="/acceso" aria-current={active === 'access' ? 'page' : undefined}>Entrar</Link>
+        <Link href="/documentacion" aria-current={active === 'documentation' ? 'page' : undefined}>
+          Documentación
+        </Link>
+        <Link href="/descargar" aria-current={active === 'downloads' ? 'page' : undefined}>
+          Descargas
+        </Link>
+        <Link href="/acceso" aria-current={active === 'access' ? 'page' : undefined}>
+          Entrar
+        </Link>
       </nav>
-      <Link className="installation-link" href="/instalacion" aria-current={active === 'installation' ? 'page' : undefined}>Mi instalación <span aria-hidden="true">↗</span></Link>
+      <Link
+        className="installation-link"
+        href="/instalacion"
+        aria-current={active === 'installation' ? 'page' : undefined}
+      >
+        Mi instalación <span aria-hidden="true">↗</span>
+      </Link>
     </header>
   );
 }
@@ -22,7 +34,10 @@ export function SiteHeader({ active }: { active?: Section }) {
 export function SiteFooter() {
   return (
     <footer className="public-footer">
-      <div><BrandLink footer /><p>Un lugar para aprender. Espacio para ser tú.</p></div>
+      <div>
+        <BrandLink footer />
+        <p>Un lugar para aprender. Espacio para ser tú.</p>
+      </div>
       <nav aria-label="Recursos del proyecto">
         <Link href="/documentacion">Documentación</Link>
         <Link href="/descargar">Descargas y estado</Link>

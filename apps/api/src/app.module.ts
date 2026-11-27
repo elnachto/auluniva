@@ -44,13 +44,15 @@ import { AssignmentsModule } from './modules/assignments/assignments.module.js';
 })
 export class AppModule implements NestModule {
   configure(consumer: MiddlewareConsumer) {
-    consumer.apply((_request: IncomingMessage, response: ServerResponse, next: () => void) => {
-      response.removeHeader('X-Powered-By');
-      response.setHeader('Cache-Control', 'no-store');
-      response.setHeader('X-Content-Type-Options', 'nosniff');
-      response.setHeader('X-Frame-Options', 'DENY');
-      response.setHeader('Referrer-Policy', 'no-referrer');
-      next();
-    }).forRoutes('*');
+    consumer
+      .apply((_request: IncomingMessage, response: ServerResponse, next: () => void) => {
+        response.removeHeader('X-Powered-By');
+        response.setHeader('Cache-Control', 'no-store');
+        response.setHeader('X-Content-Type-Options', 'nosniff');
+        response.setHeader('X-Frame-Options', 'DENY');
+        response.setHeader('Referrer-Policy', 'no-referrer');
+        next();
+      })
+      .forRoutes('*');
   }
 }

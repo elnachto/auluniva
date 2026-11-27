@@ -64,4 +64,6 @@ export function up(pgm) {
     GRANT EXECUTE ON FUNCTION auluniva.activate_student(text,text) TO auluniva_app;
   `);
 }
-export function down(){throw new Error('Las cuentas y matrículas requieren una reversión planificada sin borrar datos.');}
+export function down() {
+  throw new Error('Las cuentas y matrículas requieren una reversión planificada sin borrar datos.');
+}

@@ -34,4 +34,8 @@ export function up(pgm) {
     GRANT INSERT ON auluniva.appearance_draft_events TO auluniva_app;
   `);
 }
-export function down() { throw new Error('Studio requiere una reversión planificada; no se eliminan borradores ni revisiones.'); }
+export function down() {
+  throw new Error(
+    'Studio requiere una reversión planificada; no se eliminan borradores ni revisiones.',
+  );
+}

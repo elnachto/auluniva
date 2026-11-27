@@ -1,7 +1,13 @@
 import { Body, Controller, Get, Param, Patch, Post, Query, Req } from '@nestjs/common';
 import { RequirePermission, type AuthorizedRequest } from '../identity/access.policy.js';
 import { OrganizationService } from './organization.service.js';
-import { parseCursor, parseParent, parseUnitId, parseUnitInput, parseUnitUpdate } from './organization.input.js';
+import {
+  parseCursor,
+  parseParent,
+  parseUnitId,
+  parseUnitInput,
+  parseUnitUpdate,
+} from './organization.input.js';
 
 @Controller('organization/units')
 export class OrganizationController {

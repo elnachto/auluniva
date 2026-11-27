@@ -1,9 +1,4 @@
-import {
-  Controller,
-  Get,
-  Header,
-  ServiceUnavailableException,
-} from '@nestjs/common';
+import { Controller, Get, Header, ServiceUnavailableException } from '@nestjs/common';
 import { HealthService, type ReadinessReport } from './health.service.js';
 import { PublicRoute } from '../identity/access.policy.js';
 

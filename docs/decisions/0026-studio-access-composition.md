@@ -14,6 +14,7 @@ en panel y alternativa equivalente con botones. No se amplía a portada o aulas.
 
 AccessPage mantiene schemaVersion1 y añade composition opcional. Su omisión hereda
 la disposición original. Si está presente, exige exactamente:
+
 - layout: columns o stacked.
 - order: permutación completa de welcome/login, sin duplicados.
 - welcome: entre cuatro y ocho elementos con identidad única.
@@ -78,4 +79,3 @@ páginas. La vista previa del mismo origen sigue siendo solo código de confianz
 la aplicación; no es un aislamiento para ejecutar estilos/código arbitrarios.
 Arrastre táctil, lector de pantalla exhaustivo, todos los navegadores y RTL completo
 no se dan por verificados. Resultados reales y pruebas en entrega24.
-

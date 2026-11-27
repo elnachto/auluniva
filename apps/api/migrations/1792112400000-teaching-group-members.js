@@ -25,4 +25,8 @@ export function up(pgm) {
     GRANT INSERT ON auluniva.group_member_events TO auluniva_app;
   `);
 }
-export function down(){throw new Error('Las pertenencias y su historial requieren una reversión planificada sin borrar datos.');}
+export function down() {
+  throw new Error(
+    'Las pertenencias y su historial requieren una reversión planificada sin borrar datos.',
+  );
+}

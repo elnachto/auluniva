@@ -27,15 +27,15 @@ La edición libre de bloques, distribución de páginas, CSS, fuentes externas, 
 
 Resultado final: **68 casos correctos**, comprobaciones de tipos web/API y compilación completa correctas.
 
-| Conjunto | Casos |
-| --- | ---: |
-| Contrato de apariencia y documento de acceso | 13 |
-| API de apariencia con PostgreSQL temporal | 27 |
-| Identidad | 14 |
-| Idiomas | 4 |
-| Navegación de sesión | 5 |
-| Vista previa y cabeceras HTTP | 2 |
-| Disponibilidad | 3 |
+| Conjunto                                     | Casos |
+| -------------------------------------------- | ----: |
+| Contrato de apariencia y documento de acceso |    13 |
+| API de apariencia con PostgreSQL temporal    |    27 |
+| Identidad                                    |    14 |
+| Idiomas                                      |     4 |
+| Navegación de sesión                         |     5 |
+| Vista previa y cabeceras HTTP                |     2 |
+| Disponibilidad                               |     3 |
 
 Se verificaron persistencia privada y publicación, compatibilidad con clientes y borradores anteriores, rechazo de claves/estilos/colores inválidos, contraste por fondo, recuperación de revisiones y texto HTML literal. Las pruebas existentes de conflictos, auditoría y revocación durante la espera del bloqueo también pasaron. No se repitieron las otras suites académicas.
 
@@ -94,4 +94,3 @@ Docker necesitó recuperar su directorio temporal de sockets mediante una copia 
 ## Referencias
 
 [Decisión0025](../decisions/0025-studio-access-elements.md), [arquitectura](../architecture.md), [seguridad](../security.md), [idiomas](../i18n.md) y [pruebas](../testing.md).
-

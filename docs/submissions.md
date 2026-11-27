@@ -37,13 +37,13 @@ automáticamente los días existentes en medianoche de una zona inventada.
 
 Base /courses/:courseId/assignments/:id:
 
-| Método/ruta | Contrato | Autoridad |
-| --- | --- | --- |
-| GET /my-response | Sin query; policy actual open/closed, instrucciones y borrador/recibo propio o null | submission:write + cuenta/matrícula + publicación |
-| POST /my-response/draft | version, assignmentVersion, body literal | Mismo autor real; devuelve fila guardada |
-| POST /my-response/send | version, assignmentVersion; sin body/actor/fecha | Envía borrador guardado; devuelve recibo |
-| GET /received-responses | after UUID opcional, página20, devolución por entrega o null | submission:review específico del curso |
-| POST /received-responses/:submissionId/feedback | body literal no vacío, hasta4.000 unidades UTF-16 | submission:feedback y submission:review del curso |
+| Método/ruta                                     | Contrato                                                                            | Autoridad                                         |
+| ----------------------------------------------- | ----------------------------------------------------------------------------------- | ------------------------------------------------- |
+| GET /my-response                                | Sin query; policy actual open/closed, instrucciones y borrador/recibo propio o null | submission:write + cuenta/matrícula + publicación |
+| POST /my-response/draft                         | version, assignmentVersion, body literal                                            | Mismo autor real; devuelve fila guardada          |
+| POST /my-response/send                          | version, assignmentVersion; sin body/actor/fecha                                    | Envía borrador guardado; devuelve recibo          |
+| GET /received-responses                         | after UUID opcional, página20, devolución por entrega o null                        | submission:review específico del curso            |
+| POST /received-responses/:submissionId/feedback | body literal no vacío, hasta4.000 unidades UTF-16                                   | submission:feedback y submission:review del curso |
 
 Campos desconocidos y UUID/query inválidos se rechazan. Version0 solo representa
 respuesta aún no creada; assignmentVersion>=1. Respuestas401/403 no conceden datos;
@@ -99,7 +99,6 @@ filtro visual sobre un curso compartido. Studio podrá componer bloques sobre es
 API, sin alterar autoría, publicación o capacidades. ADR0035 y entrega32 registran
 pruebas y límites; no implican que esos siguientes módulos estén implementados.
 
-
 ## Devolución escrita · incremento33
 
 En Entregas recibidas, Escribir devolución abre el campo para quien tenga
@@ -146,7 +145,6 @@ retirada auditada, sin editar silenciosamente comentario/autor/hora originales.
 Calificaciones tendrán entidad, permisos, escala y auditoría independientes: esta
 capacidad no concede poder para cambiarlas. Mantener institución, curso y objeto
 explícitos al ampliar roles, grupos o multitenancy. Ver ADR0036 y entrega33.
-
 
 ## Cerrar y reabrir recepción · incremento34
 

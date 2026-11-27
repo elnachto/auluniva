@@ -49,11 +49,11 @@ todos los campos iniciales. El historial no es inmutable frente al propietario S
 
 Tres conceptos separados:
 
-| Concepto | Ejemplo | Qué significa |
-|---|---|---|
-| Cargo o perfil visible | Dirección de programa | Nombre que decide la institución; no da acceso por sí mismo |
-| Alcance | Programa Diseño de sistemas | Dónde se permiten las acciones; descendientes se incluyen explícitamente |
-| Categoría docente | Tiempo completo | Información organizativa configurable; no cambia autoridad |
+| Concepto               | Ejemplo                     | Qué significa                                                            |
+| ---------------------- | --------------------------- | ------------------------------------------------------------------------ |
+| Cargo o perfil visible | Dirección de programa       | Nombre que decide la institución; no da acceso por sí mismo              |
+| Alcance                | Programa Diseño de sistemas | Dónde se permiten las acciones; descendientes se incluyen explícitamente |
+| Categoría docente      | Tiempo completo             | Información organizativa configurable; no cambia autoridad               |
 
 El control institucional podrá preparar un perfil con acciones y asignarlo a una
 persona dentro de una parte. Un director podrá crear docentes dentro de su alcance

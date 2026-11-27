@@ -98,4 +98,3 @@ con lectura validada, vista en vivo y persistencia/historial reales. Conserva
 composición por bloques y tema general. Revisar entrega25 antes de añadir materiales,
 CSS/código avanzado, identidad subida o composición de otras páginas. No se ha
 implantado un editor de CSS ni una biblioteca completa de estilos.
-

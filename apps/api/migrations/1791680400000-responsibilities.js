@@ -65,4 +65,8 @@ export function up(pgm) {
     GRANT EXECUTE ON FUNCTION auluniva.activate_member(text,text) TO auluniva_app;
   `);
 }
-export function down() { throw new Error('La revocación requiere una migración planificada; no se borran cuentas o asignaciones.'); }
+export function down() {
+  throw new Error(
+    'La revocación requiere una migración planificada; no se borran cuentas o asignaciones.',
+  );
+}

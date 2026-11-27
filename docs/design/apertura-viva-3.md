@@ -16,21 +16,21 @@ Sistema visual de Auluniva para el LMS real. Traslada la claridad, la tipografí
 
 Todos los tokens derivan de los tokens institucionales de `tokens.css` y `@auluniva/appearance` para que Studio personalice color, tipografía y radios de forma automática.
 
-| Token | Derivación | Uso |
-|---|---|---|
-| `--activity-assignment` | `var(--color-brand)` | Tareas y entregas |
-| `--activity-quiz` | `color-mix(in srgb, var(--color-brand) 78%, var(--color-deep))` | Cuestionarios |
-| `--activity-material` | `var(--color-text)` | Materiales y lecturas |
-| `--activity-forum` | `color-mix(in srgb, var(--color-brand) 52%, var(--color-text))` | Foros y anuncios |
-| `--activity-grade` | `var(--color-success)` | Calificaciones y logros |
-| `--ap3-canvas` | `var(--color-surface)` | Fondo principal de lectura |
-| `--ap3-surface-quiet` | `color-mix(in srgb, var(--color-soft) 68%, var(--color-surface))` | Paneles auxiliares sin sombra |
-| `--ap3-surface-warm` | `var(--color-tint)` | Momentos de bienvenida o confirmación |
-| `--ap3-shadow-object` | Sombra de profundidad para SVG 3D | Exclusiva de `VolumeObject` |
-| `--ap3-shadow-deck-edge` | Canto sólido 3D de tarjeta inclinada | Exclusiva de `StackDeck` |
-| `--ap3-shadow-layer` | Sombra de capa flotante | Diálogos y menús |
-| `--ap3-radius-pill` | `999px` | `PillButton` |
-| `--ap3-radius-deck` | `calc(var(--radius-panel) * 1.15)` | Tarjetas de `StackDeck` |
+| Token                    | Derivación                                                        | Uso                                   |
+| ------------------------ | ----------------------------------------------------------------- | ------------------------------------- |
+| `--activity-assignment`  | `var(--color-brand)`                                              | Tareas y entregas                     |
+| `--activity-quiz`        | `color-mix(in srgb, var(--color-brand) 78%, var(--color-deep))`   | Cuestionarios                         |
+| `--activity-material`    | `var(--color-text)`                                               | Materiales y lecturas                 |
+| `--activity-forum`       | `color-mix(in srgb, var(--color-brand) 52%, var(--color-text))`   | Foros y anuncios                      |
+| `--activity-grade`       | `var(--color-success)`                                            | Calificaciones y logros               |
+| `--ap3-canvas`           | `var(--color-surface)`                                            | Fondo principal de lectura            |
+| `--ap3-surface-quiet`    | `color-mix(in srgb, var(--color-soft) 68%, var(--color-surface))` | Paneles auxiliares sin sombra         |
+| `--ap3-surface-warm`     | `var(--color-tint)`                                               | Momentos de bienvenida o confirmación |
+| `--ap3-shadow-object`    | Sombra de profundidad para SVG 3D                                 | Exclusiva de `VolumeObject`           |
+| `--ap3-shadow-deck-edge` | Canto sólido 3D de tarjeta inclinada                              | Exclusiva de `StackDeck`              |
+| `--ap3-shadow-layer`     | Sombra de capa flotante                                           | Diálogos y menús                      |
+| `--ap3-radius-pill`      | `999px`                                                           | `PillButton`                          |
+| `--ap3-radius-deck`      | `calc(var(--radius-panel) * 1.15)`                                | Tarjetas de `StackDeck`               |
 
 ## Escala tipográfica fluida y espaciado
 
@@ -42,13 +42,13 @@ Todos los tokens derivan de los tokens institucionales de `tokens.css` y `@aulun
 
 ## Cuándo usar cada objeto volumétrico (`VolumeObject`)
 
-| Tipo (`kind`) | Pieza 3D | Cuándo usarlo |
-|---|---|---|
-| `assignment` | Losa cinabrio con hoja blanca | Cabecera de tarea, vista vacía de tareas, portada de curso orientado a prácticas |
-| `quiz` | Esfera cinabrio brillante con marca sobre baldosa | Cabecera de cuestionario, estado vacío del banco, portada de evaluación |
-| `material` | Baldosas cerámicas apiladas con lomo cinabrio | Cabecera de unidad/lecturas, estado vacío de materiales |
-| `forum` | Burbujas volumétricas superpuestas | Cabecera de foros, estado vacío sin temas publicados |
-| `grade` | Ficha volumétrica con número real opcional | Resultado de cuestionario, nota publicada, logro completado |
+| Tipo (`kind`) | Pieza 3D                                          | Cuándo usarlo                                                                    |
+| ------------- | ------------------------------------------------- | -------------------------------------------------------------------------------- |
+| `assignment`  | Losa cinabrio con hoja blanca                     | Cabecera de tarea, vista vacía de tareas, portada de curso orientado a prácticas |
+| `quiz`        | Esfera cinabrio brillante con marca sobre baldosa | Cabecera de cuestionario, estado vacío del banco, portada de evaluación          |
+| `material`    | Baldosas cerámicas apiladas con lomo cinabrio     | Cabecera de unidad/lecturas, estado vacío de materiales                          |
+| `forum`       | Burbujas volumétricas superpuestas                | Cabecera de foros, estado vacío sin temas publicados                             |
+| `grade`       | Ficha volumétrica con número real opcional        | Resultado de cuestionario, nota publicada, logro completado                      |
 
 Usa **un solo objeto** por cabecera de página o estado vacío. Nunca repitas el logo 3D genérico en cada pantalla.
 
@@ -70,7 +70,11 @@ Usa **un solo objeto** por cabecera de página o estado vacío. Nunca repitas el
   primary="Tus cursos."
   secondary="Lo que viene."
   lead="Tienes dos entregas esta semana y un cuestionario abierto."
-  actions={<PillButton href="/aula" arrow="right">Ir al curso</PillButton>}
+  actions={
+    <PillButton href="/aula" arrow="right">
+      Ir al curso
+    </PillButton>
+  }
   aside={<VolumeObject kind="assignment" size="lg" float />}
 />
 ```
@@ -128,7 +132,11 @@ Usa **un solo objeto** por cabecera de página o estado vacío. Nunca repitas el
   kind="forum"
   title="Aún no hay temas en este foro."
   description="Cuando el docente o un estudiante inicie una conversación, aparecerá aquí."
-  action={<PillButton onClick={onCreate} arrow="right">Crear primer tema</PillButton>}
+  action={
+    <PillButton onClick={onCreate} arrow="right">
+      Crear primer tema
+    </PillButton>
+  }
 />
 ```
 

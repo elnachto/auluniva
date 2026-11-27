@@ -41,5 +41,7 @@ export function up(pgm) {
 }
 
 export function down() {
-  throw new Error('Las cuentas requieren una reversión planificada; no se eliminan automáticamente.');
+  throw new Error(
+    'Las cuentas requieren una reversión planificada; no se eliminan automáticamente.',
+  );
 }

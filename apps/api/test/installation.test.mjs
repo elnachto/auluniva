@@ -11,12 +11,23 @@ import { migrate } from '../scripts/migrate.mjs';
 describe('Configuración institucional con PostgreSQL aislado', { concurrency: false }, () => {
   const databaseName = `auluniva_test_${randomBytes(6).toString('hex')}`;
   const setupToken = randomBytes(32).toString('base64url');
-  let maintenance, owner, runtime, app, AppModule, origin, created = false;
-  const request = (method = 'GET', body, token) => fetch(`${origin}/api/v1/installation/institution`, {
-    method, signal: AbortSignal.timeout(6000),
-    headers: { 'Content-Type': 'application/json', ...(token ? { Authorization: `Bearer ${token}` } : {}) },
-    ...(body === undefined ? {} : { body: JSON.stringify(body) }),
-  });
+  let maintenance,
+    owner,
+    runtime,
+    app,
+    AppModule,
+    origin,
+    created = false;
+  const request = (method = 'GET', body, token) =>
+    fetch(`${origin}/api/v1/installation/institution`, {
+      method,
+      signal: AbortSignal.timeout(6000),
+      headers: {
+        'Content-Type': 'application/json',
+        ...(token ? { Authorization: `Bearer ${token}` } : {}),
+      },
+      ...(body === undefined ? {} : { body: JSON.stringify(body) }),
+    });
   async function startApp() {
     app = await NestFactory.create(AppModule, { logger: false });
     app.setGlobalPrefix('api/v1');
@@ -63,8 +74,13 @@ describe('Configuración institucional con PostgreSQL aislado', { concurrency: f
     const url = new URL(credentials.MIGRATION_DATABASE_URL);
     url.pathname = '/' + databaseName;
     assert.equal((await migrate(url.href)).length, 0);
-    assert.equal((await owner.query('SELECT count(*)::int AS total FROM schema_migrations')).rows[0].total, readdirSync('migrations').filter((name) => /^\d+-.+\.js$/.test(name)).length);
-    await assert.rejects(runtime.query('CREATE TABLE auluniva.forbidden (id integer)'), { code: '42501' });
+    assert.equal(
+      (await owner.query('SELECT count(*)::int AS total FROM schema_migrations')).rows[0].total,
+      readdirSync('migrations').filter((name) => /^\d+-.+\.js$/.test(name)).length,
+    );
+    await assert.rejects(runtime.query('CREATE TABLE auluniva.forbidden (id integer)'), {
+      code: '42501',
+    });
   });
 
   test('la instalación empieza sin institución, con lectura sin caché', async () => {
@@ -78,14 +94,25 @@ describe('Configuración institucional con PostgreSQL aislado', { concurrency: f
     for (const token of [undefined, 'incorrecta']) {
       assert.equal((await request('POST', { name: 'Prueba', code: 'prueba' }, token)).status, 401);
     }
-    assert.equal((await owner.query('SELECT count(*)::int AS total FROM auluniva.institutions')).rows[0].total, 0);
+    assert.equal(
+      (await owner.query('SELECT count(*)::int AS total FROM auluniva.institutions')).rows[0].total,
+      0,
+    );
   });
 
   test('rechaza entradas inválidas aunque el cliente omita su validación', async () => {
-    for (const body of [[], { name: ' ', code: 'abc' }, { name: 'Prueba', code: '../otra' }, { name: 'Prueba', code: 'ab', institutionId: 'ajena' }]) {
+    for (const body of [
+      [],
+      { name: ' ', code: 'abc' },
+      { name: 'Prueba', code: '../otra' },
+      { name: 'Prueba', code: 'ab', institutionId: 'ajena' },
+    ]) {
       assert.equal((await request('POST', body, setupToken)).status, 400);
     }
-    assert.equal((await owner.query('SELECT count(*)::int AS total FROM auluniva.institutions')).rows[0].total, 0);
+    assert.equal(
+      (await owner.query('SELECT count(*)::int AS total FROM auluniva.institutions')).rows[0].total,
+      0,
+    );
   });
 
   test('dos registros simultáneos guardan uno y no dejan instituciones huérfanas', async () => {
@@ -98,8 +125,15 @@ describe('Configuración institucional con PostgreSQL aislado', { concurrency: f
     assert.equal(saved.institution.name, "Institución de prueba O'Brien");
     assert.match(saved.institution.code, /^prueba-[ab]$/);
     assert.match(saved.institution.id, /^[a-f0-9-]{36}$/);
-    assert.equal((await owner.query('SELECT count(*)::int AS total FROM auluniva.institutions')).rows[0].total, 1);
-    assert.equal((await owner.query('SELECT count(*)::int AS total FROM auluniva.installation_settings')).rows[0].total, 1);
+    assert.equal(
+      (await owner.query('SELECT count(*)::int AS total FROM auluniva.institutions')).rows[0].total,
+      1,
+    );
+    assert.equal(
+      (await owner.query('SELECT count(*)::int AS total FROM auluniva.installation_settings'))
+        .rows[0].total,
+      1,
+    );
   });
 
   test('reiniciar la API conserva exactamente la institución guardada', async () => {
@@ -109,15 +143,27 @@ describe('Configuración institucional con PostgreSQL aislado', { concurrency: f
     const response = await request();
     assert.equal(response.status, 200);
     assert.deepEqual(await response.json(), previous);
-    assert.equal((await request('POST', { name: 'Otra institución', code: 'otra' }, setupToken)).status, 409);
+    assert.equal(
+      (await request('POST', { name: 'Otra institución', code: 'otra' }, setupToken)).status,
+      409,
+    );
   });
 
   test('la tabla admite otra institución y la instalación sigue resolviendo la original', async () => {
     const previous = await (await request()).json();
-    await owner.query('INSERT INTO auluniva.institutions (name, code) VALUES ($1, $2)', ['Segunda institución de prueba', 'segunda']);
+    await owner.query('INSERT INTO auluniva.institutions (name, code) VALUES ($1, $2)', [
+      'Segunda institución de prueba',
+      'segunda',
+    ]);
     assert.deepEqual(await (await request()).json(), previous);
-    await assert.rejects(runtime.query('UPDATE auluniva.installation_settings SET institution_id = gen_random_uuid()'), { code: '42501' });
-    await assert.rejects(owner.query('UPDATE auluniva.installation_settings SET institution_id = gen_random_uuid()'), { code: '23503' });
+    await assert.rejects(
+      runtime.query('UPDATE auluniva.installation_settings SET institution_id = gen_random_uuid()'),
+      { code: '42501' },
+    );
+    await assert.rejects(
+      owner.query('UPDATE auluniva.installation_settings SET institution_id = gen_random_uuid()'),
+      { code: '23503' },
+    );
   });
 
   test('un fallo de lectura produce error comprensible sin afirmar que no existe institución', async () => {

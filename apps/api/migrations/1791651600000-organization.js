@@ -28,5 +28,7 @@ export function up(pgm) {
 }
 
 export function down() {
-  throw new Error('La organización requiere una reversión planificada; no se eliminan datos automáticamente.');
+  throw new Error(
+    'La organización requiere una reversión planificada; no se eliminan datos automáticamente.',
+  );
 }

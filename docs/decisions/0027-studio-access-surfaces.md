@@ -41,7 +41,7 @@ institucional. Forma y separación se proyectan con tokens locales sin cambiar e
 marco de Studio, la marca, el arte de bienvenida o la administración.
 
 La opacidad y el fondo conservador de contraste se definen juntos en el contrato:
-floor(255 * 0.94) da #efefef. Incluso sobre negro, la base queda por encima de ese
+floor(255 \* 0.94) da #efefef. Incluso sobre negro, la base queda por encima de ese
 umbral por canal. El tinte del tema es más claro. El título del formulario debe
 cumplir4.5:1 contra ese fondo conservador, sin redondear. En sólido se mantiene el
 fondo blanco previo; bienvenida conserva la validación contra su canvas. null
@@ -66,4 +66,3 @@ materiales, importación y otras páginas requieren un siguiente diseño y revis
 Estos ajustes no constituyen aislamiento para ejecutar código institucional ni
 autorización sobre personas, notas o contenidos. Resultados reales, archivos y
 pasos de prueba en entrega25; no auditoría exhaustiva de accesibilidad/seguridad.
-

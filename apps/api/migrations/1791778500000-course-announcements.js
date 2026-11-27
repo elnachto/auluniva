@@ -27,4 +27,8 @@ export function up(pgm) {
     GRANT INSERT ON auluniva.announcement_events TO auluniva_app;
   `);
 }
-export function down(){throw new Error('Los anuncios requieren una reversión planificada sin borrar contenido o historial.');}
+export function down() {
+  throw new Error(
+    'Los anuncios requieren una reversión planificada sin borrar contenido o historial.',
+  );
+}

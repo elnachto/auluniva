@@ -67,6 +67,7 @@ Las secciones siguientes conservan el contrato y la evolución anteriores. El bo
 Guardar que aplicaba directamente y Cancelar pertenecen a la interfaz previa.
 
 ## Interfaz anterior: incrementos07 y10
+
 Administración → Apariencia. Color principal #RRGGBB, fuente de títulos entre
 Bricolage y Hanken ya instaladas, formas redondeadas o suaves, fondo blanco/marfil/
 niebla y espaciado amplio/compacto. Opciones visibles con radios nativos, sin menús
@@ -82,6 +83,7 @@ institucional, layouts, módulos y tipografías adicionales son trabajo posterio
 La portada pública no se convierte en la web de la institución en este incremento.
 
 ## Contrato
+
 packages/appearance es un paquete real compartido por web/API: defaults,
 validación, cálculo de luminancia sRGB, contraste con blanco y proyección de tokens.
 JavaScript ESM más declaraciones TypeScript, sin biblioteca nueva. schemaVersion
@@ -109,6 +111,7 @@ a una escritura confirmada. Rol SQL sin DELETE ni lectura/edición del historial
 Dueño SQL y credenciales directas de API siguen dentro de la frontera de confianza.
 
 ## Accesibilidad y seguridad
+
 Color hex completo, contraste mínimo sin redondear de 4,5:1 con blanco.
 Hover oscurecido y tinte mezclado hacia blanco; pruebas comprueban combinaciones.
 No es una auditoría completa WCAG ni garantía de accesibilidad de módulos futuros.
@@ -124,6 +127,7 @@ el editor requiere lectura autorizada antes de guardar. No almacenar tema en una
 cookie como autoridad: PostgreSQL contiene el valor institucional.
 
 ## Ampliar
+
 Añadir campo al contrato, tipos, validación, migración y traducciones es/en; definir
 default para registros existentes y nueva schemaVersion si cambia estructura.
 Separar preferencias personales de tema institucional cuando existan.
@@ -136,6 +140,7 @@ implementa multitenancy. Nuevos colores de superficies/texto requieren revisar c
 pareja de contraste, no reutilizar sin más la prueba sobre blanco.
 
 ## Evolución hacia Studio
+
 El responsable pide conservar una evolución amplia: hojas de estilo propias,
 composición de páginas y movimiento de sus elementos, además de temas y módulos.
 Los cinco ajustes actuales no son el alcance definitivo de la personalización.
@@ -159,10 +164,10 @@ personalización mucho más amplia que color, fuente y formas. No restringir su
 diseño futuro a los cinco ajustes actuales. Dos modos sobre el mismo documento
 versionado, sin duplicar configuraciones incompatibles:
 
-| Modo | Recorrido previsto | Persistencia prevista |
-|---|---|---|
-| Visual | Elegir superficies/tipografía, mover bloques, configurar módulos y disposición; opciones con nombres comprensibles | Esquema validado de tema y composición |
-| Avanzado | Editar configuración declarativa y CSS con errores localizados y vista previa; importar/exportar | El mismo esquema y una hoja institucional revisada |
+| Modo     | Recorrido previsto                                                                                                 | Persistencia prevista                              |
+| -------- | ------------------------------------------------------------------------------------------------------------------ | -------------------------------------------------- |
+| Visual   | Elegir superficies/tipografía, mover bloques, configurar módulos y disposición; opciones con nombres comprensibles | Esquema validado de tema y composición             |
+| Avanzado | Editar configuración declarativa y CSS con errores localizados y vista previa; importar/exportar                   | El mismo esquema y una hoja institucional revisada |
 
 Orden futuro, con revisión del responsable entre entregas: mejorar primero la
 composición predeterminada del LMS, ampliar tokens reales, añadir bloques
@@ -255,4 +260,3 @@ textos y estilos originales para ambos idiomas, conservando el otro. Volver al
 diseño prepara todos los defaults. Recuperar versión conserva su documento completo;
 un snapshot previo sin elementos usa herencia. No CSS/bloques/libertad de fuente o
 pixels todavía. Guía y archivos en entrega22, decisiones en ADR0025.
-

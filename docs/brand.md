@@ -18,14 +18,14 @@ tipografía y espacio blanco. No depender solo del color para reconocerla.
 
 Todos viven en apps/web/public/marca y pueden abrirse sin una aplicación especial.
 
-| Archivo | Uso |
-|---|---|
-| auluniva.svg | Marca principal: símbolo cinabrio, nombre grafito, fondo transparente. |
-| auluniva-blanco.svg | Marca completamente blanca para fondo grafito u otro fondo oscuro sólido. |
-| auluniva-monocromo.svg | Símbolo y nombre grafito para impresión o reproducción a una tinta. |
-| simbolo.svg | Símbolo aislado para usos compactos; conserva el mismo dibujo. |
-| nombre.svg | Nombre cinabrio sin símbolo, cuando el contexto necesita una firma discreta. |
-| identidad.svg | Lámina de presentación con variantes, paleta y comparación de tamaños. |
+| Archivo                | Uso                                                                          |
+| ---------------------- | ---------------------------------------------------------------------------- |
+| auluniva.svg           | Marca principal: símbolo cinabrio, nombre grafito, fondo transparente.       |
+| auluniva-blanco.svg    | Marca completamente blanca para fondo grafito u otro fondo oscuro sólido.    |
+| auluniva-monocromo.svg | Símbolo y nombre grafito para impresión o reproducción a una tinta.          |
+| simbolo.svg            | Símbolo aislado para usos compactos; conserva el mismo dibujo.               |
+| nombre.svg             | Nombre cinabrio sin símbolo, cuando el contexto necesita una firma discreta. |
+| identidad.svg          | Lámina de presentación con variantes, paleta y comparación de tamaños.       |
 
 Cada archivo tiene viewBox, title y desc. Todos los textos visibles, también los
 de la lámina, son trazados. No contienen imágenes incrustadas, scripts, fuentes
@@ -51,11 +51,11 @@ en otra parte del producto ni modificar el giro de cada aplicación.
 
 ## Color y reproducción
 
-| Color | Valor sRGB | Responsabilidad |
-|---|---|---|
-| Cinabrio | #ce3225 | Símbolo principal, firma y gesto expresivo. |
-| Grafito | #252525 | Nombre, lectura y fondos oscuros. |
-| Blanco | #ffffff | Espacio y reproducción inversa. |
+| Color    | Valor sRGB | Responsabilidad                             |
+| -------- | ---------- | ------------------------------------------- |
+| Cinabrio | #ce3225    | Símbolo principal, firma y gesto expresivo. |
+| Grafito  | #252525    | Nombre, lectura y fondos oscuros.           |
+| Blanco   | #ffffff    | Espacio y reproducción inversa.             |
 
 Estos valores coinciden con los tokens del sitio. Tintes, metal y sombras pertenecen
 a composiciones secundarias; no al dibujo básico de la marca. No inventar códigos

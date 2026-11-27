@@ -1,4 +1,5 @@
-export function up(pgm){pgm.sql(`
+export function up(pgm) {
+  pgm.sql(`
  ALTER TABLE auluniva.teaching_grants DROP CONSTRAINT teaching_grants_capabilities_check;
  ALTER TABLE auluniva.teaching_grants ADD CONSTRAINT teaching_grants_capabilities_check CHECK(capabilities <@ ARRAY['course:read','course:update','announcement:manage','assignment:manage','course:structure']::text[] AND 'course:read'=ANY(capabilities) AND cardinality(capabilities) BETWEEN 1 AND 5);
  CREATE TABLE auluniva.course_layouts (
@@ -27,5 +28,8 @@ export function up(pgm){pgm.sql(`
  GRANT UPDATE(document,version,updated_at) ON auluniva.course_layouts TO auluniva_app;
  GRANT UPDATE(title,content,state,position,version,updated_at) ON auluniva.course_units TO auluniva_app;
  GRANT INSERT ON auluniva.course_structure_events TO auluniva_app;
-`);}
-export function down(){throw new Error('La estructura requiere una reversión planificada sin borrar contenido.');}
+`);
+}
+export function down() {
+  throw new Error('La estructura requiere una reversión planificada sin borrar contenido.');
+}

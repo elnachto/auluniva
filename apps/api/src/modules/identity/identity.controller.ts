@@ -3,20 +3,31 @@ import { Body, Controller, Get, Header, HttpCode, Post, Req, Res } from '@nestjs
 import { ConfigService } from '@nestjs/config';
 import { IdentityService } from './identity.service.js';
 import { parseCredentials } from './identity.input.js';
-import { readSessionToken, requireBrowserOrigin, requireSetupKey, sessionCookie } from './identity.security.js';
+import {
+  readSessionToken,
+  requireBrowserOrigin,
+  requireSetupKey,
+  sessionCookie,
+} from './identity.security.js';
 import { PublicRoute, RequirePermission, type AuthorizedRequest } from './access.policy.js';
 
 type IdentityRequest = IncomingMessage & { ip?: string };
 
 @Controller('identity')
 export class IdentityController {
-  constructor(private readonly identity: IdentityService, private readonly config: ConfigService) {}
+  constructor(
+    private readonly identity: IdentityService,
+    private readonly config: ConfigService,
+  ) {}
 
   @Get('setup')
   @PublicRoute()
   @Header('Cache-Control', 'no-store')
   async setup() {
-    return { ...await this.identity.setupStatus(), setupEnabled: Boolean(this.config.get<string>('SETUP_TOKEN')) };
+    return {
+      ...(await this.identity.setupStatus()),
+      setupEnabled: Boolean(this.config.get<string>('SETUP_TOKEN')),
+    };
   }
 
   @Post('administrator')
@@ -25,16 +36,27 @@ export class IdentityController {
   initialize(@Req() request: IdentityRequest, @Body() body: unknown) {
     requireBrowserOrigin(this.config, request);
     requireSetupKey(this.config, request.headers.authorization);
-    return this.identity.createAdministrator(parseCredentials(body, true), request.ip ?? request.socket.remoteAddress ?? 'unknown');
+    return this.identity.createAdministrator(
+      parseCredentials(body, true),
+      request.ip ?? request.socket.remoteAddress ?? 'unknown',
+    );
   }
 
   @Post('login')
   @PublicRoute()
   @HttpCode(200)
   @Header('Cache-Control', 'no-store')
-  async login(@Req() request: IdentityRequest, @Res({ passthrough: true }) response: ServerResponse, @Body() body: unknown) {
+  async login(
+    @Req() request: IdentityRequest,
+    @Res({ passthrough: true }) response: ServerResponse,
+    @Body() body: unknown,
+  ) {
     requireBrowserOrigin(this.config, request);
-    const token = await this.identity.login(parseCredentials(body), request.ip ?? request.socket.remoteAddress ?? 'unknown', readSessionToken(this.config, request.headers.cookie));
+    const token = await this.identity.login(
+      parseCredentials(body),
+      request.ip ?? request.socket.remoteAddress ?? 'unknown',
+      readSessionToken(this.config, request.headers.cookie),
+    );
     response.setHeader('Set-Cookie', sessionCookie(this.config, token));
     return { signedIn: true };
   }
@@ -50,9 +72,14 @@ export class IdentityController {
   @PublicRoute()
   @HttpCode(200)
   @Header('Cache-Control', 'no-store')
-  async logout(@Req() request: IdentityRequest, @Res({ passthrough: true }) response: ServerResponse) {
+  async logout(
+    @Req() request: IdentityRequest,
+    @Res({ passthrough: true }) response: ServerResponse,
+  ) {
     requireBrowserOrigin(this.config, request);
-    const result = await this.identity.logout(readSessionToken(this.config, request.headers.cookie));
+    const result = await this.identity.logout(
+      readSessionToken(this.config, request.headers.cookie),
+    );
     response.setHeader('Set-Cookie', sessionCookie(this.config, null));
     return result;
   }

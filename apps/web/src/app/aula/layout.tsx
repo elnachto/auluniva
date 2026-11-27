@@ -7,5 +7,11 @@ import { AppearanceProvider } from '../../components/appearance-provider';
 
 export default async function AdministrationLayout({ children }: { children: ReactNode }) {
   const [locale, appearance] = await Promise.all([requestLocale(), requestAppearance()]);
-  return <LocaleProvider initialLocale={locale}><AppearanceProvider initial={appearance.appearance} confirmed={appearance.confirmed}><InstitutionalShell>{children}</InstitutionalShell></AppearanceProvider></LocaleProvider>;
+  return (
+    <LocaleProvider initialLocale={locale}>
+      <AppearanceProvider initial={appearance.appearance} confirmed={appearance.confirmed}>
+        <InstitutionalShell>{children}</InstitutionalShell>
+      </AppearanceProvider>
+    </LocaleProvider>
+  );
 }

@@ -50,5 +50,7 @@ export function up(pgm) {
 }
 
 export function down() {
-  throw new Error('El historial de calificaciones requiere una reversión planificada que conserve la evidencia.');
+  throw new Error(
+    'El historial de calificaciones requiere una reversión planificada que conserve la evidencia.',
+  );
 }

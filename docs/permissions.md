@@ -29,14 +29,14 @@ con objetos; cargo, categoría, nombre de rol y apariencia no acreditan autorida
 
 ## Modelo actual
 
-| Contexto | Quién configura | Acciones | Ámbito |
-| --- | --- | --- | --- |
-| Administración institucional | Instalación inicial | Lista explícita de capacidades del servidor | Institución activa |
-| Responsabilidad | Administración | Consultar/editar/crear organización; consultar/gestionar directorio docente | Área y descendientes incluidos expresamente |
-| Acceso docente | Administración | Cuenta vinculada por invitación a un registro docente | Adscripción de ese registro |
-| Matrícula estudiantil | Administración | Leer contenido publicado y guardar/enviar respuestas propias | Curso concreto y autor real |
-| Cuenta estudiantil | Administración | Invitar, suspender y restaurar | Institución activa |
-| Asignación docente | Administración | Consultar curso/vista previa; opcional editar presentación, gestionar anuncios, tareas o estructura; consultar entregas y publicar devoluciones explícitamente | Curso concreto |
+| Contexto                     | Quién configura     | Acciones                                                                                                                                                       | Ámbito                                      |
+| ---------------------------- | ------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------- |
+| Administración institucional | Instalación inicial | Lista explícita de capacidades del servidor                                                                                                                    | Institución activa                          |
+| Responsabilidad              | Administración      | Consultar/editar/crear organización; consultar/gestionar directorio docente                                                                                    | Área y descendientes incluidos expresamente |
+| Acceso docente               | Administración      | Cuenta vinculada por invitación a un registro docente                                                                                                          | Adscripción de ese registro                 |
+| Matrícula estudiantil        | Administración      | Leer contenido publicado y guardar/enviar respuestas propias                                                                                                   | Curso concreto y autor real                 |
+| Cuenta estudiantil           | Administración      | Invitar, suspender y restaurar                                                                                                                                 | Institución activa                          |
+| Asignación docente           | Administración      | Consultar curso/vista previa; opcional editar presentación, gestionar anuncios, tareas o estructura; consultar entregas y publicar devoluciones explícitamente | Curso concreto                              |
 
 staff es una pertenencia institucional, no un permiso global. Una persona puede
 reunir responsabilidades y varias adscripciones docentes; cada capacidad requiere

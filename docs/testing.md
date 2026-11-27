@@ -190,7 +190,7 @@ Con Docker funcionando y .env.migration preparado:
 pnpm.cmd test:institution
 ```
 
-Se esperan ocho pruebas aprobadas. Usan una base auluniva_test_<identificador>
+Se esperan ocho pruebas aprobadas. Usan una base auluniva*test*<identificador>
 temporal y un servidor API en un puerto libre; no usan la base habitual para registros
 de ejemplo. Comprueban migraciones, privilegios, claves incorrectas, validación,
 dos creaciones simultáneas, conservación tras reiniciar, evolución institucional
@@ -335,7 +335,7 @@ Con Docker disponible y .env.migration preparado:
 pnpm.cmd test:identity
 ```
 
-Se esperan catorce pruebas. Crean una base propia auluniva_test_<identificador>;
+Se esperan catorce pruebas. Crean una base propia auluniva*test*<identificador>;
 validan clave, origen, datos, concurrencia, contraseña derivada, permisos de
 PostgreSQL, cookie y hash de sesión, pertenencia, rotación, reinicio, caducidad,
 cierre, flags de producción y límites de intentos. Eliminan solo su base al terminar.
@@ -413,7 +413,7 @@ dev y ejecutar pnpm.cmd db:migrate, después pnpm.cmd dev. No borrar volúmenes.
 
 Pruebas aisladas desde la raíz: pnpm.cmd test:organization (17 casos). También
 test:identity (14) y test:institution (8), porque cambia la guardia global. Usan
-bases auluniva_test_<identificador>; nunca completar datos ficticios en la habitual.
+bases auluniva*test*<identificador>; nunca completar datos ficticios en la habitual.
 
 ## Incremento 06: edición e idiomas
 
@@ -742,9 +742,9 @@ siguen pendientes de revisión; la activación sí se prueba por HTTP/PostgreSQL
 6. Revisa es/en, fechas, Tab/Espacio/Escape, retorno de foco, recargar, móvil y pausa.
    No se traducen automáticamente nombres, categorías o contenidos institucionales.
 
-    pnpm.cmd test:teachers
-    pnpm.cmd typecheck
-    pnpm.cmd test:i18n
+   pnpm.cmd test:teachers
+   pnpm.cmd typecheck
+   pnpm.cmd test:i18n
 
 La suite docente usa PostgreSQL temporal, rol API real y cuentas distintas; no
 escribe docentes de prueba en la base habitual. Para revisión visual aislada, el
@@ -765,9 +765,9 @@ instrucciones de web temporal y limpieza. Resultados en entrega 12 y diario.
 6. Un responsable, incluso gestor docente, no debe ver Asignaturas; su acceso
    directo a /api/v1/subjects debe dar 403. Sin sesión, 401.
 
-    pnpm.cmd test:subjects
-    pnpm.cmd typecheck
-    pnpm.cmd test:i18n
+   pnpm.cmd test:subjects
+   pnpm.cmd typecheck
+   pnpm.cmd test:i18n
 
 Suite con PostgreSQL temporal y rol SQL real: 7 casos de validación, CSRF,
 autorización, aislamiento, duplicados, concurrencia, paginación, atomicidad,
@@ -789,8 +789,8 @@ Resultados reales y límites en entrega 13 y diario.
 4. Un fallo de red o una acción prohibida (403) conserva su error, sin forzar login.
    No acortes ni revoques sesiones habituales para probar: usa el entorno temporal.
 
-    pnpm.cmd test:session-navigation
-    pnpm.cmd --filter @auluniva/web typecheck
+   pnpm.cmd test:session-navigation
+   pnpm.cmd --filter @auluniva/web typecheck
 
 4 casos automatizados de retorno permitido, rechazo de URL peligrosa/bucles,
 401 frente a 403/503/abort y ejecución sin window. Validación de temporizador y
@@ -836,6 +836,7 @@ Revisión ficticia: identity-preview.mjs --localhost --teaching. Detener desarro
 API temporal3009 y proxy web temporal API_INTERNAL_URL3009. Cerrar por terminar y
 volver al proxy habitual antes de usar cuenta real. Capturas no son datos reales.
 No guardar credenciales de prueba ni transmitir enlaces a terceros para revisión.
+
 ## Incremento16: anuncios
 
 `pnpm.cmd test:announcements`: diez casos reales HTTP/PostgreSQL aislado sobre
@@ -861,7 +862,6 @@ identity-preview.mjs --localhost --teaching --announcements --assignments, API30
 y proxy web temporal; cuentas/concesiones preparadas por fixture. Cerrar con terminar,
 restaurar proxy/desarrollo habitual y verificar PostgreSQL antes de entregar.
 No datos reales, cambios globales, .env o volúmenes. Inventario/resultados en entrega17.
-
 
 ## Incremento18: estudiantes y matrícula
 
@@ -999,7 +999,6 @@ Formulario y panel320:305/305 sin desbordar; campos225×51.6px en acceso amplio 
 Opacidad final0.94/desenfoque18px/radios40px comprobados. Fallback, preferencias de
 transparencia/colores forzados, todos navegadores/teléfono/lector de pantalla no
 verificados exhaustivamente. Pruebas y archivos completos en entrega25.
-
 
 ## Incremento28: inicio personal
 

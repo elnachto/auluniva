@@ -5,5 +5,7 @@ export class StudioDesignError extends Error {
   readonly code: 'size' | 'format';
   constructor(code: 'size' | 'format');
 }
-export function serializeStudioDesign(settings: AppearanceSettings & { accessPage?: AccessPage }): string;
+export function serializeStudioDesign(
+  settings: AppearanceSettings & { accessPage?: AccessPage },
+): string;
 export function parseStudioDesign(text: string): StudioSettings;

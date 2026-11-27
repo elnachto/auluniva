@@ -10,13 +10,7 @@ export interface EmptyStateProps {
   className?: string;
 }
 
-export function EmptyState({
-  kind,
-  title,
-  description,
-  action,
-  className = '',
-}: EmptyStateProps) {
+export function EmptyState({ kind, title, description, action, className = '' }: EmptyStateProps) {
   return (
     <section className={`ap3-empty-state ${className}`.trim()}>
       <VolumeObject kind={kind} size="md" />

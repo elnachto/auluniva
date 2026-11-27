@@ -18,5 +18,7 @@ export function up(pgm) {
 }
 
 export function down() {
-  throw new Error('La identidad institucional requiere una reversión planificada; no se elimina automáticamente.');
+  throw new Error(
+    'La identidad institucional requiere una reversión planificada; no se elimina automáticamente.',
+  );
 }

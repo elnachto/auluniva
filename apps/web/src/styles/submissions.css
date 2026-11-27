@@ -1,37 +1,160 @@
 /* Real written responses share the institutional theme; no demo progress or marks. */
-html:has(.submission-dialog[open]) { overflow: hidden; }
-.assignment-response-actions { display: flex; flex-wrap: wrap; gap: var(--space-3); }
-.submission-dialog { width: min(46rem,calc(100% - 2rem)); min-width: 0; color: var(--color-text); background: var(--color-surface); }
-.submission-dialog .submission-task-name { margin: var(--space-4) 0 var(--space-6); font-family: var(--font-heading); font-size: 1.25rem; font-weight: 600; overflow-wrap: anywhere; }
-.submission-dialog .submission-help { color: var(--color-muted); font-size: .9375rem; margin-block: var(--space-4); }
-.submission-dialog .submission-instructions { margin-block: var(--space-4) var(--space-6); }
-.submission-dialog details summary { cursor: pointer; min-height: 2.75rem; padding-block: .5rem; font-weight: 550; }
-.submission-dialog .submission-body { white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.8; margin-block: var(--space-4); max-width: 68ch; }
-.submission-dialog form, .submission-dialog fieldset { min-width: 0; }
-.submission-dialog fieldset { margin: 0; padding: 0; border: 0; }
-.submission-dialog label { display: block; font-weight: 600; margin-bottom: var(--space-3); }
-.submission-dialog textarea { display: block; width: 100%; max-width: 100%; min-height: 12rem; resize: vertical; padding: var(--space-4); border: 1px solid var(--color-muted); border-radius: var(--radius-control); font: inherit; line-height: 1.65; color: var(--color-text); background: var(--color-surface); }
-.submission-dialog .unit-form-actions { margin-top: var(--space-6); }
-.submission-dialog .submission-notice { margin-top: var(--space-6); font-weight: 600; }
-.submission-dialog .submission-received-date { color: var(--color-brand-hover); font-weight: 600; }
-.submission-dialog .submission-change-note { padding-block: var(--space-3); color: var(--color-danger); font-weight: 550; }
-.submission-dialog .submission-discard { margin-top: var(--space-6); padding: var(--space-4); border-radius: var(--radius-control); background: var(--color-soft); }
-.submission-dialog dl { display: grid; gap: var(--space-2); margin-block: var(--space-6); }
-.submission-dialog dt { font-weight: 600; }
-.submission-dialog dd { margin: 0; overflow-wrap: anywhere; font-size: .875rem; }
-.submission-dialog .received-response-list { margin: var(--space-6) 0; padding: 0; list-style: none; display: grid; gap: var(--space-8); }
-.submission-dialog .received-response-list h3 { font-family: var(--font-heading); font-size: 1.5rem; color: var(--color-text); }
-.submission-dialog .received-response-list time { font-size: .875rem; color: var(--color-muted); }
-.submission-dialog .submission-receipt > p:last-child { margin-top: var(--space-6); }
+html:has(.submission-dialog[open]) {
+  overflow: hidden;
+}
+.assignment-response-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+}
+.submission-dialog {
+  width: min(46rem, calc(100% - 2rem));
+  min-width: 0;
+  color: var(--color-text);
+  background: var(--color-surface);
+}
+.submission-dialog .submission-task-name {
+  margin: var(--space-4) 0 var(--space-6);
+  font-family: var(--font-heading);
+  font-size: 1.25rem;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.submission-dialog .submission-help {
+  color: var(--color-muted);
+  font-size: 0.9375rem;
+  margin-block: var(--space-4);
+}
+.submission-dialog .submission-instructions {
+  margin-block: var(--space-4) var(--space-6);
+}
+.submission-dialog details summary {
+  cursor: pointer;
+  min-height: 2.75rem;
+  padding-block: 0.5rem;
+  font-weight: 550;
+}
+.submission-dialog .submission-body {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  line-height: 1.8;
+  margin-block: var(--space-4);
+  max-width: 68ch;
+}
+.submission-dialog form,
+.submission-dialog fieldset {
+  min-width: 0;
+}
+.submission-dialog fieldset {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.submission-dialog label {
+  display: block;
+  font-weight: 600;
+  margin-bottom: var(--space-3);
+}
+.submission-dialog textarea {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  min-height: 12rem;
+  resize: vertical;
+  padding: var(--space-4);
+  border: 1px solid var(--color-muted);
+  border-radius: var(--radius-control);
+  font: inherit;
+  line-height: 1.65;
+  color: var(--color-text);
+  background: var(--color-surface);
+}
+.submission-dialog .unit-form-actions {
+  margin-top: var(--space-6);
+}
+.submission-dialog .submission-notice {
+  margin-top: var(--space-6);
+  font-weight: 600;
+}
+.submission-dialog .submission-received-date {
+  color: var(--color-brand-hover);
+  font-weight: 600;
+}
+.submission-dialog .submission-change-note {
+  padding-block: var(--space-3);
+  color: var(--color-danger);
+  font-weight: 550;
+}
+.submission-dialog .submission-discard {
+  margin-top: var(--space-6);
+  padding: var(--space-4);
+  border-radius: var(--radius-control);
+  background: var(--color-soft);
+}
+.submission-dialog dl {
+  display: grid;
+  gap: var(--space-2);
+  margin-block: var(--space-6);
+}
+.submission-dialog dt {
+  font-weight: 600;
+}
+.submission-dialog dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+  font-size: 0.875rem;
+}
+.submission-dialog .received-response-list {
+  margin: var(--space-6) 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: var(--space-8);
+}
+.submission-dialog .received-response-list h3 {
+  font-family: var(--font-heading);
+  font-size: 1.5rem;
+  color: var(--color-text);
+}
+.submission-dialog .received-response-list time {
+  font-size: 0.875rem;
+  color: var(--color-muted);
+}
+.submission-dialog .submission-receipt > p:last-child {
+  margin-top: var(--space-6);
+}
 /* These controls live in a light modal even when its opener belongs to a dark task. */
-.institutional-shell .course-room--student .course-assignments .submission-dialog :focus-visible { outline-color: var(--color-brand); }
+.institutional-shell .course-room--student .course-assignments .submission-dialog :focus-visible {
+  outline-color: var(--color-brand);
+}
 @media (max-width: 36rem) {
- .submission-dialog { width: calc(100% - 1rem); }
- .submission-dialog .unit-form-actions { align-items: stretch; }
- .submission-dialog .unit-form-actions > button { max-width: 100%; overflow-wrap: anywhere; }
+  .submission-dialog {
+    width: calc(100% - 1rem);
+  }
+  .submission-dialog .unit-form-actions {
+    align-items: stretch;
+  }
+  .submission-dialog .unit-form-actions > button {
+    max-width: 100%;
+    overflow-wrap: anywhere;
+  }
 }
 
-.submission-dialog .submission-feedback { margin-top: var(--space-8); }
-.submission-dialog .submission-feedback h3, .submission-dialog .submission-feedback h4 { font-family: var(--font-heading); font-size: 1.25rem; color: var(--color-text); margin-bottom: var(--space-3); }
-.submission-dialog .submission-feedback-author { color: var(--color-muted); font-size: .875rem; overflow-wrap: anywhere; }
-.submission-dialog .received-response-list form { margin-top: var(--space-6); }
+.submission-dialog .submission-feedback {
+  margin-top: var(--space-8);
+}
+.submission-dialog .submission-feedback h3,
+.submission-dialog .submission-feedback h4 {
+  font-family: var(--font-heading);
+  font-size: 1.25rem;
+  color: var(--color-text);
+  margin-bottom: var(--space-3);
+}
+.submission-dialog .submission-feedback-author {
+  color: var(--color-muted);
+  font-size: 0.875rem;
+  overflow-wrap: anywhere;
+}
+.submission-dialog .received-response-list form {
+  margin-top: var(--space-6);
+}

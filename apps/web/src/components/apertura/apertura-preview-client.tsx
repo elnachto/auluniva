@@ -21,22 +21,29 @@ const PALETTES = [
   { id: 'indigo', label: 'Índigo (Studio)', color: '#2e439c' },
 ] as const;
 
-const OBJECT_ITEMS: readonly { kind: ActivityKind; name: string; usage: string; value?: string }[] = [
-  { kind: 'assignment', name: 'Tarea', usage: 'Losa cinabrio con hoja blanca' },
-  { kind: 'quiz', name: 'Cuestionario', usage: 'Esfera brillante con marca' },
-  { kind: 'material', name: 'Material', usage: 'Baldosas apiladas con lomo' },
-  { kind: 'forum', name: 'Foro', usage: 'Burbujas superpuestas' },
-  { kind: 'grade', name: 'Calificación', usage: 'Ficha con número real', value: '85' },
-];
+const OBJECT_ITEMS: readonly { kind: ActivityKind; name: string; usage: string; value?: string }[] =
+  [
+    { kind: 'assignment', name: 'Tarea', usage: 'Losa cinabrio con hoja blanca' },
+    { kind: 'quiz', name: 'Cuestionario', usage: 'Esfera brillante con marca' },
+    { kind: 'material', name: 'Material', usage: 'Baldosas apiladas con lomo' },
+    { kind: 'forum', name: 'Foro', usage: 'Burbujas superpuestas' },
+    { kind: 'grade', name: 'Calificación', usage: 'Ficha con número real', value: '85' },
+  ];
 
 export function AperturaPreviewClient() {
   const [motionOn, setMotionOn] = useState(true);
   const [paletteId, setPaletteId] = useState<(typeof PALETTES)[number]['id']>('cinnabar');
-  const [activeTab, setActiveTab] = useState<'unidades' | 'tareas' | 'cuestionarios' | 'foros'>('unidades');
+  const [activeTab, setActiveTab] = useState<'unidades' | 'tareas' | 'cuestionarios' | 'foros'>(
+    'unidades',
+  );
   const [selectedCard, setSelectedCard] = useState<string>('due-1');
 
   const activePalette = PALETTES.find((item) => item.id === paletteId) ?? PALETTES[0];
-  const tokens = themeTokens({ ...defaults, brandColor: activePalette.color, canvas: 'white' }) as CSSProperties;
+  const tokens = themeTokens({
+    ...defaults,
+    brandColor: activePalette.color,
+    canvas: 'white',
+  }) as CSSProperties;
 
   return (
     <div
@@ -124,7 +131,8 @@ export function AperturaPreviewClient() {
               Objetos volumétricos por actividad
             </h2>
             <p style={{ color: 'var(--color-muted)', margin: '0 0 2rem', maxWidth: '42rem' }}>
-              Un objeto propio para cada tipo de actividad. Todos responden al color institucional de Studio.
+              Un objeto propio para cada tipo de actividad. Todos responden al color institucional
+              de Studio.
             </p>
             <div
               style={{
@@ -135,10 +143,15 @@ export function AperturaPreviewClient() {
               }}
             >
               {OBJECT_ITEMS.map((item) => (
-                <div key={item.kind} style={{ display: 'grid', justifyItems: 'start', gap: '0.75rem' }}>
+                <div
+                  key={item.kind}
+                  style={{ display: 'grid', justifyItems: 'start', gap: '0.75rem' }}
+                >
                   <VolumeObject kind={item.kind} size="md" value={item.value} float />
                   <ActivityMark kind={item.kind} label={item.name} />
-                  <p style={{ margin: 0, color: 'var(--color-muted)', fontSize: '0.875rem' }}>{item.usage}</p>
+                  <p style={{ margin: 0, color: 'var(--color-muted)', fontSize: '0.875rem' }}>
+                    {item.usage}
+                  </p>
                 </div>
               ))}
             </div>
@@ -162,7 +175,8 @@ export function AperturaPreviewClient() {
               Mazo inclinado · StackDeck
             </h2>
             <p style={{ color: 'var(--color-muted)', margin: '0 0 1.5rem', maxWidth: '42rem' }}>
-              Próximas entregas y cuestionarios en el inicio del estudiante. En móvil se apila en una columna limpia.
+              Próximas entregas y cuestionarios en el inicio del estudiante. En móvil se apila en
+              una columna limpia.
             </p>
             <StackDeck
               ariaLabel="Próximas actividades"
@@ -228,12 +242,16 @@ export function AperturaPreviewClient() {
               >
                 Acciones y marcas
               </h2>
-              <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.875rem', alignItems: 'center' }}>
+              <div
+                style={{ display: 'flex', flexWrap: 'wrap', gap: '0.875rem', alignItems: 'center' }}
+              >
                 <PillButton arrow="up-right">Enviar respuesta</PillButton>
                 <PillButton tone="quiet">Guardar borrador</PillButton>
                 <PillButton disabled>Cerrado</PillButton>
               </div>
-              <div style={{ display: 'flex', flexWrap: 'wrap', gap: '1.5rem', marginTop: '1.25rem' }}>
+              <div
+                style={{ display: 'flex', flexWrap: 'wrap', gap: '1.5rem', marginTop: '1.25rem' }}
+              >
                 <ArrowLink direction="up-right" tone="brand">
                   Ver recibo de entrega
                 </ArrowLink>
@@ -257,7 +275,11 @@ export function AperturaPreviewClient() {
                 Progreso real · ProgressRing
               </h2>
               <div style={{ display: 'grid', gap: '1.25rem' }}>
-                <ProgressRing value={67} label="Programación 1" detail="4 de 6 actividades completadas" />
+                <ProgressRing
+                  value={67}
+                  label="Programación 1"
+                  detail="4 de 6 actividades completadas"
+                />
                 <ProgressRing
                   value={85}
                   tone="grade"
@@ -296,7 +318,8 @@ export function AperturaPreviewClient() {
                   content: (
                     <div style={{ display: 'grid', gap: '1rem', maxWidth: '46rem' }}>
                       <p style={{ margin: 0, color: 'var(--color-muted)' }}>
-                        En escritorio las pestañas envuelven sin desbordar; en móvil pasan a un selector nativo accesible.
+                        En escritorio las pestañas envuelven sin desbordar; en móvil pasan a un
+                        selector nativo accesible.
                       </p>
                       <ActivityMark kind="material" label="Unidad 1 · Fundamentos de memoria" />
                     </div>

@@ -49,4 +49,3 @@ Se restauraron viewport y preferencias anteriores. Pestañas temporales cerradas
 - [Captura de prueba](C:/Users/Pc-s/.codex/outputs/auluniva/studio-alignment-2-29.jpg): muestra el control y los dos títulos con alineación diferente en una institución temporal; JPEG.
 
 Revisar con el responsable antes de continuar con otro incremento.
-

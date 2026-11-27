@@ -31,24 +31,24 @@ Revisión humana y zoom 200 % pendientes. Detalles en el diario de desarrollo.
 
 ## Archivos creados o modificados
 
-| Archivo | Función y tecnología |
-|---|---|
-| `apps/web/src/components/institutional-shell.tsx` (nuevo) | Marco del LMS con navegación institucional y menú activo — React, Next.js y TypeScript. |
-| `apps/web/src/app/administracion/layout.tsx` (nuevo) | Aplica el marco a inicio y organización — Next.js App Router y TypeScript. |
-| `apps/web/src/styles/workspace.css` (nuevo) | Diseño de trabajo, adaptación móvil y foco con tokens existentes — CSS. |
-| `apps/web/src/components/brand-link.tsx` | Permite enlazar la marca al inicio de la instalación — Next.js y TypeScript. |
-| `apps/web/src/app/administracion/page.tsx` | Presenta el inicio institucional y el alcance real disponible — Next.js y TypeScript. |
-| `apps/web/src/app/administracion/organizacion/page.tsx` | Presenta Sedes y áreas dentro del LMS — Next.js y TypeScript. |
-| `apps/web/src/app/acceso/page.tsx` | Presenta acceso dentro del marco institucional — Next.js y TypeScript. |
-| `apps/web/src/components/account-access.tsx` | Simplifica textos de la cuenta conservando acceso y cierre existentes — React y TypeScript. |
-| `apps/web/src/components/academic-organization.tsx` | Usa términos Sedes y áreas y retira navegación pública duplicada — React y TypeScript. |
-| `apps/web/src/app/globals.css` | Incorpora estilos institucionales con selectores acotados — CSS. |
-| `README.md` | Explica dónde ver la instalación y su separación actual — Markdown. |
-| `STYLE_NAME.md` | Define Apertura viva 2.5 para el espacio institucional — Markdown. |
-| `docs/architecture.md` | Documenta las dos experiencias y el control real en la API — Markdown. |
-| `docs/testing.md` | Añade pasos de revisión de navegación y separación — Markdown. |
-| `docs/roadmap.md` | Registra esta revisión dentro del incremento 05 — Markdown. |
-| `docs/files.md` | Incorpora los cinco archivos nuevos al inventario — Markdown. |
-| `docs/decisions/0008-institutional-interface.md` (nuevo) | Registra la decisión, límites y evolución a distribución separada — ADR, Markdown. |
-| `docs/development-journal.md` | Registra resultado, pruebas ejecutadas y revisión pendiente — Markdown. |
-| `docs/deliveries/05-institutional-interface.md` (nuevo) | Reúne entrega e instrucciones con una línea por archivo — Markdown. |
+| Archivo                                                   | Función y tecnología                                                                        |
+| --------------------------------------------------------- | ------------------------------------------------------------------------------------------- |
+| `apps/web/src/components/institutional-shell.tsx` (nuevo) | Marco del LMS con navegación institucional y menú activo — React, Next.js y TypeScript.     |
+| `apps/web/src/app/administracion/layout.tsx` (nuevo)      | Aplica el marco a inicio y organización — Next.js App Router y TypeScript.                  |
+| `apps/web/src/styles/workspace.css` (nuevo)               | Diseño de trabajo, adaptación móvil y foco con tokens existentes — CSS.                     |
+| `apps/web/src/components/brand-link.tsx`                  | Permite enlazar la marca al inicio de la instalación — Next.js y TypeScript.                |
+| `apps/web/src/app/administracion/page.tsx`                | Presenta el inicio institucional y el alcance real disponible — Next.js y TypeScript.       |
+| `apps/web/src/app/administracion/organizacion/page.tsx`   | Presenta Sedes y áreas dentro del LMS — Next.js y TypeScript.                               |
+| `apps/web/src/app/acceso/page.tsx`                        | Presenta acceso dentro del marco institucional — Next.js y TypeScript.                      |
+| `apps/web/src/components/account-access.tsx`              | Simplifica textos de la cuenta conservando acceso y cierre existentes — React y TypeScript. |
+| `apps/web/src/components/academic-organization.tsx`       | Usa términos Sedes y áreas y retira navegación pública duplicada — React y TypeScript.      |
+| `apps/web/src/app/globals.css`                            | Incorpora estilos institucionales con selectores acotados — CSS.                            |
+| `README.md`                                               | Explica dónde ver la instalación y su separación actual — Markdown.                         |
+| `STYLE_NAME.md`                                           | Define Apertura viva 2.5 para el espacio institucional — Markdown.                          |
+| `docs/architecture.md`                                    | Documenta las dos experiencias y el control real en la API — Markdown.                      |
+| `docs/testing.md`                                         | Añade pasos de revisión de navegación y separación — Markdown.                              |
+| `docs/roadmap.md`                                         | Registra esta revisión dentro del incremento 05 — Markdown.                                 |
+| `docs/files.md`                                           | Incorpora los cinco archivos nuevos al inventario — Markdown.                               |
+| `docs/decisions/0008-institutional-interface.md` (nuevo)  | Registra la decisión, límites y evolución a distribución separada — ADR, Markdown.          |
+| `docs/development-journal.md`                             | Registra resultado, pruebas ejecutadas y revisión pendiente — Markdown.                     |
+| `docs/deliveries/05-institutional-interface.md` (nuevo)   | Reúne entrega e instrucciones con una línea por archivo — Markdown.                         |

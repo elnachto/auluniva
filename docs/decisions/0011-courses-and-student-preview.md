@@ -1,7 +1,9 @@
 # ADR 0011: primeros cursos y vista previa del estudiante
+
 Fecha: 2026-10-10. Estado: implementado para revisión del responsable.
 
 ## Decisión
+
 El responsable confirma que la apariencia se conserva y autoriza el curso real,
 su vista estudiante y mejorar Inicio. Ante la consulta de cuentas/matrículas,
 responde «de momento no si no es necesario». Implementar una vista previa con
@@ -19,6 +21,7 @@ Una vista previa no cambia rol ni concede permisos. Compartir CourseContent
 de lectura prepara la futura interfaz estudiantil sin anticipar su autorización.
 
 ## Consecuencias
+
 Crear/listar/abrir hoy; edición/borrado, actividades, matrículas y roles restantes
 pendientes. La futura vinculación con asignaturas, ofertas, campus, períodos y
 grupos se añadirá por relaciones explícitas y opcionales; no cambiar identidad
@@ -31,6 +34,7 @@ futuro Studio podrá sustituir composición con bloques versionados y CSS propio
 controlado: docs/appearance.md registra intención sin habilitarla todavía.
 
 ## Verificación
+
 Quince pruebas HTTP/PostgreSQL aisladas, regresiones, tipos y compilación. Revisión
 de creación/lista/detalle/preview y es/en en navegador. Resultados, límites y
 revisión humana pendiente en docs/development-journal.md. No se avanza a matrículas

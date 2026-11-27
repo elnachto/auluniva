@@ -17,8 +17,8 @@
   --color-success-background: #edf3ee;
   --color-danger: #813442;
   --color-danger-background: #f8edf0;
-  --font-body: "Hanken Grotesk Variable", "Segoe UI", sans-serif;
-  --font-heading: "Bricolage Grotesque Variable", "Hanken Grotesk Variable", sans-serif;
+  --font-body: 'Hanken Grotesk Variable', 'Segoe UI', sans-serif;
+  --font-heading: 'Bricolage Grotesque Variable', 'Hanken Grotesk Variable', sans-serif;
   --space-1: 0.25rem;
   --space-2: 0.5rem;
   --space-3: 0.75rem;

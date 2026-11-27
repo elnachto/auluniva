@@ -37,7 +37,9 @@ export function StackDeck({ items, activeId, ariaLabel, className = '' }: StackD
             <div>
               <div className="ap3-stack-card-top">
                 <ActivityMark kind={item.kind} label={item.kindLabel} />
-                {item.countdown ? <span className="ap3-stack-countdown">{item.countdown}</span> : null}
+                {item.countdown ? (
+                  <span className="ap3-stack-countdown">{item.countdown}</span>
+                ) : null}
               </div>
               <h3 className="ap3-stack-card-title">{item.title}</h3>
               <p className="ap3-stack-card-course">{item.course}</p>

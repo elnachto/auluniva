@@ -54,21 +54,21 @@ Todavía no existen institución persistida, usuarios, cursos ni módulos acadé
 
 ### Resultados ejecutados
 
-| Comprobación | Resultado |
-|---|---|
-| pnpm install | Aprobada; pnpm 10.34.6 y Node del proyecto 24.21.0. |
-| pnpm typecheck | Aprobada en ambas aplicaciones, también tras generar los tipos Next.js. |
-| pnpm build | Aprobada en ambas aplicaciones. |
-| docker compose config --quiet | Aprobada. |
-| Web y API en desarrollo | Arrancan en 127.0.0.1:3000 y :3001. |
-| Pruebas con EXPECTED_DATABASE_STATUS=unavailable | Tres aprobadas, cero fallos. |
-| Botón de comprobación | Actualiza la hora y los estados reales en el navegador. |
-| API detenida | La interfaz muestra ambos estados sin confirmar; no atribuye el fallo a PostgreSQL. |
-| API reiniciada | La interfaz vuelve a mostrar servicio disponible y base no disponible. |
-| Teclado | Foco visible y enlace «Ir al contenido» lleva el foco a main-content. |
-| Pantalla a 320 px | Sin desbordamiento horizontal; 305 px útiles y 305 px de contenido. |
-| Zoom de 200 % | Pendiente. |
-| Conexión sana, rol SQL y recuperación de PostgreSQL | Pendientes por fallo de Docker; no se declaran probados. |
+| Comprobación                                        | Resultado                                                                           |
+| --------------------------------------------------- | ----------------------------------------------------------------------------------- |
+| pnpm install                                        | Aprobada; pnpm 10.34.6 y Node del proyecto 24.21.0.                                 |
+| pnpm typecheck                                      | Aprobada en ambas aplicaciones, también tras generar los tipos Next.js.             |
+| pnpm build                                          | Aprobada en ambas aplicaciones.                                                     |
+| docker compose config --quiet                       | Aprobada.                                                                           |
+| Web y API en desarrollo                             | Arrancan en 127.0.0.1:3000 y :3001.                                                 |
+| Pruebas con EXPECTED_DATABASE_STATUS=unavailable    | Tres aprobadas, cero fallos.                                                        |
+| Botón de comprobación                               | Actualiza la hora y los estados reales en el navegador.                             |
+| API detenida                                        | La interfaz muestra ambos estados sin confirmar; no atribuye el fallo a PostgreSQL. |
+| API reiniciada                                      | La interfaz vuelve a mostrar servicio disponible y base no disponible.              |
+| Teclado                                             | Foco visible y enlace «Ir al contenido» lleva el foco a main-content.               |
+| Pantalla a 320 px                                   | Sin desbordamiento horizontal; 305 px útiles y 305 px de contenido.                 |
+| Zoom de 200 %                                       | Pendiente.                                                                          |
+| Conexión sana, rol SQL y recuperación de PostgreSQL | Pendientes por fallo de Docker; no se declaran probados.                            |
 
 ### Bloqueo del entorno
 
@@ -518,9 +518,9 @@ Guías web/TXT, arquitectura, ADR 0005, estilo, marca y roadmap actualizados.
   SVG aprobado. DOM del icono referencia /marca/simbolo.svg.
 - Primera vista temporal se inició con stdin cerrado por la herramienta; no admitió
   cierre interactivo. Se identificó y detuvo exclusivamente su proceso; se verificó
-  su nombre auluniva_test_d9ae7df423e7, distinto de la base habitual, y cero conexiones,
+  su nombre auluniva*test_d9ae7df423e7, distinto de la base habitual, y cero conexiones,
   y se eliminó solo esa base. Segunda vista en terminal interactiva se cerró con
-  terminar, ejecutando la limpieza prevista. No quedan bases auluniva_test_*.
+  terminar, ejecutando la limpieza prevista. No quedan bases auluniva_test*\*.
 - Se detuvo el servidor web de revisión y se restauró pnpm.cmd dev sin override:
   proxy vuelve a API 3001. No se modificaron archivos .env reales.
 - pnpm.cmd db:migrate: una migración nueva aplicada en la base habitual; ambas
@@ -540,7 +540,7 @@ crear ambos; después puede retirarse sin afectar acceso. No hay recuperación,
 cambio de contraseña, MFA, verificación de correo ni edición institucional.
 
 El límite IP puede compartirse tras el proxy local; revisar confianza de proxies y
-cuotas antes de publicar. Cookie Secure/__Host- y validación HTTPS se comprobaron
+cuotas antes de publicar. Cookie Secure/\_\_Host- y validación HTTPS se comprobaron
 a nivel de API, no en un despliegue HTTPS real. No se certifica accesibilidad completa,
 zoom 200 %, favicon en todos los navegadores, backup/restauración ni producción.
 Movimiento reducido conserva implementación previa, sin nueva prueba de sistema.
@@ -1094,7 +1094,7 @@ de la aplicación ni se inicia otro incremento.
 La fixture terminó normalmente y eliminó su base. Proxy y API temporales detenidos;
 desarrollo habitual web 3000/API 3001 reiniciado sin cambiar archivos de entorno.
 Disponibilidad: tres pruebas aprobadas después del reinicio, repetición de las ya
-incluidas en las 76 de la entrega. Consulta final: cero bases auluniva_test_*, cero
+incluidas en las 76 de la entrega. Consulta final: cero bases auluniva*test*\*, cero
 cursos en la instalación habitual y tema versión 1 (#003d31, expressive, rounded)
 conservado. La pestaña del responsable volvió a 127.0.0.1:3000/administracion.
 
@@ -1438,9 +1438,8 @@ sincronización entre pestañas y pausa de segundo plano; teléfono físico, zoo
 a verificar esos casos. No se repitieron pruebas HTTP de dominio sin cambios.
 
 Quince archivos: tres nuevos y doce modificados, función/tecnología en
- docs/deliveries/09-workspace-motion.md. Revisar movimiento antes de pasar a
+docs/deliveries/09-workspace-motion.md. Revisar movimiento antes de pasar a
 cuentas, responsabilidades y permisos por sector; ADR 0012 conserva ese diseño.
-
 
 ## 2026-10-10 — Incremento 10, Apariencia y controles comunes (2.14)
 
@@ -2613,7 +2612,6 @@ Captura final inicio-estetica-2-35.jpg guardada fuera del repositorio e inspecci
 panel completamente abierto, sin transparencia intermedia. Viewport restaurado,
 idioma es, movimiento on y filtro Todos conservados; inicio abierto para revisión.
 
-
 ## 2026-10-17 — incremento29: integrantes por grupo
 
 Implementada pertenencia estudiantil explícita por grupo, con estado/versión,
@@ -2986,7 +2984,6 @@ Docker, volúmenes, credenciales o datos de la instalación habitual. Entrega31/
 y estilo2.45 documentados. Semestre UCB anotado como validación posterior.
 Esperar revisión del responsable antes de iniciar entregas.
 
-
 ## 2026-10-21 — Incremento32: borrador privado y recibo real
 
 Autorizado continuar tras la integración31; primer alcance escrito y persistente,
@@ -3046,7 +3043,6 @@ actualizados; ADR0035, guía de respuestas y entrega32 con inventario. Futuras f
 con hora, intentos/notas y medios necesitan incrementos revisados; Studio conserva
 su evolución. Recrear el semestre UCB sigue siendo validación futura, no modelo fijo.
 Esperar revisión del responsable antes de ampliar funciones.
-
 
 ## 2026-10-21 — Incremento33: devolución escrita publicada
 
@@ -3113,7 +3109,6 @@ historia con revisión/retiro explícitos. Calificaciones necesitan entidad/perm
 propios; fechas con zona/horas e intentos siguen para próximos incrementos revisados.
 Esperar revisión del responsable, sin continuar automáticamente.
 
-
 ## 2026-10-21 — Incremento34: recepción manual, revisión humana diferida
 
 El responsable dice continuar y que las pruebas con él se harán después. Esta
@@ -3170,7 +3165,6 @@ siguiente etapa iniciada automáticamente; revisión manual queda diferida segú
 del responsable. Próximos horarios, excepciones, notas e intentos requieren alcance
 propio sin reescribir evidencia ni inventar horas para fechas anteriores.
 
-
 ## 27 de octubre de2026 · Incremento35: plazos optativos reales
 
 Autorización «dale, metele» para fecha/hora/zona y atrasos. Revisión manual del
@@ -3209,7 +3203,6 @@ No cambios de .env, contraseñas reales, grants existentes o datos personales.
 
 Revisión humana y pruebas del responsable siguen pendientes. No se inicia otro
 incremento automáticamente. Guía35 registra cómo probarlo después y límites reales.
-
 
 ## 30 de octubre de2026 · Cierre de la entrega35
 
@@ -3264,7 +3257,6 @@ La página habitual devolvió HTTP 200. VS Code mostró la carpeta Auluniva. Se 
 ventana nativa de Chrome y el control se detuvo al no poder verificar su URL. La comprobación
 visual del formulario quedó pendiente, y se cerró la base aislada preparada para esa revisión.
 No se comenzó otra etapa. Guía, alcance e inventario por archivo en entrega36.
-
 
 ## 26 de noviembre de 2026: ronda 0 en preparación
 

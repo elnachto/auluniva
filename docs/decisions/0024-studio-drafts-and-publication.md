@@ -118,4 +118,3 @@ mostrar conflicto y conservar lo escrito hasta consultar de nuevo.
 Para probar sin aplicar un cambio a tu institución, limitarse a editar y Deshacer
 o a guardar y descartar el borrador. Publicar cambia la instalación.
 La prueba API usa bases temporales propias, no cuentas ni temas reales.
-

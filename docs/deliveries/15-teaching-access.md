@@ -79,53 +79,53 @@ y ADR0018; Studio/CSS nunca podrá ampliar permisos de la API.
 
 Una línea por archivo con responsabilidad y tecnología; rutas relativas a la raíz.
 
-| Archivo | Función y tecnología |
-| --- | --- |
-| apps/api/migrations/1791777600000-teaching-access.js | Cuentas, invitaciones, concesiones, eventos y edición versionada de cursos — JavaScript y PostgreSQL. |
-| apps/api/src/modules/teaching/teaching.input.ts | Valida entradas estrictas de acceso docente — TypeScript. |
-| apps/api/src/modules/teaching/teaching.service.ts | Invita, activa, suspende y concede cursos con autorización transaccional — NestJS y PostgreSQL. |
-| apps/api/src/modules/teaching/teaching.controller.ts | Expone endpoints de cuentas, activación y concesiones — NestJS/TypeScript. |
-| apps/api/src/modules/teaching/teaching.module.ts | Conecta acceso docente con identidad y base de datos — NestJS. |
-| apps/api/src/app.module.ts | Registra el módulo docente — NestJS. |
-| apps/api/src/modules/identity/access.policy.ts | Registra capacidades administrativas explícitas — TypeScript. |
-| apps/api/src/modules/identity/identity.service.ts | Compone accesos activos sin sustituir la comprobación por objeto — NestJS y PostgreSQL. |
-| apps/api/src/modules/responsibilities/responsibilities.service.ts | Conserva sesiones cuando queda otra adscripción docente válida — NestJS y PostgreSQL. |
-| apps/api/src/modules/teachers/teachers.service.ts | Invalida invitaciones y retira acceso al inactivar el registro — NestJS y PostgreSQL. |
-| apps/api/src/modules/courses/course.input.ts | Valida edición limitada a nombre, descripción y versión — TypeScript. |
-| apps/api/src/modules/courses/courses.controller.ts | Adopta autorización por sesión y endpoint de edición — NestJS. |
-| apps/api/src/modules/courses/courses.service.ts | Filtra cursos concedidos y edita presentación con permisos actuales — NestJS y PostgreSQL. |
-| apps/api/test/teaching.test.mjs | Verifica permisos, invitaciones, revocaciones y concurrencia — Node test y PostgreSQL aislado. |
-| apps/api/test/courses.test.mjs | Actualiza regresiones al contrato versionado del curso — Node test. |
-| apps/api/test/identity-preview.mjs | Prepara ejemplos docentes para revisión sin tocar datos reales — Node/NestJS y PostgreSQL temporal. |
-| apps/api/package.json | Añade la suite de acceso docente — configuración pnpm/JSON. |
-| package.json | Expone test:teaching desde la raíz — configuración pnpm/JSON. |
-| apps/web/src/lib/teaching-client.ts | Valida respuestas y gestiona solicitudes de acceso docente — TypeScript/Fetch. |
-| apps/web/src/components/teacher-account-access.tsx | Invita y administra la cuenta ligada al registro docente — React/TypeScript. |
-| apps/web/src/components/course-presentation-editor.tsx | Edita la presentación con versión y advertencia de curso compartido — React/TypeScript. |
-| apps/web/src/components/course-teaching-access.tsx | Configura consulta y edición por cuenta y curso — React/TypeScript. |
-| apps/web/src/app/activar-docente/page.tsx | Presenta la activación privada de la cuenta invitada — Next.js. |
-| apps/web/src/components/area-teachers.tsx | Integra Cuenta y acceso en el directorio autorizado — React/TypeScript. |
-| apps/web/src/components/academic-organization.tsx | Transmite la capacidad de administrar cuentas sin ampliar permisos de área — React/TypeScript. |
-| apps/web/src/components/activate-account.tsx | Reutiliza el formulario seguro de activación para docentes — React/TypeScript. |
-| apps/web/src/lib/course-client.ts | Añade versión, permisos por curso y solicitud de edición — TypeScript/Fetch. |
-| apps/web/src/components/course-detail.tsx | Muestra edición autorizada y configuración administrativa de acceso — React/TypeScript. |
-| apps/web/src/components/course-catalog.tsx | Adapta catálogo y estado vacío a consulta docente — React/TypeScript. |
-| apps/web/src/components/institutional-shell.tsx | Ajusta navegación y títulos a capacidades disponibles — React/Next.js. |
-| apps/web/src/components/administrator-home.tsx | Ofrece una entrada comprensible para la cuenta docente — React/TypeScript. |
-| apps/web/src/i18n/es.ts | Añade mensajes y nombres accesibles en español — catálogo TypeScript. |
-| apps/web/src/i18n/en.ts | Añade las traducciones equivalentes en inglés — catálogo TypeScript. |
-| apps/web/src/styles/workspace.css | Organiza paneles docentes con tokens y controles existentes — CSS. |
-| apps/web/src/app/privacidad/page.tsx | Describe los datos reales de cuentas y acceso docente — Next.js/TSX. |
-| README.md | Resume el incremento y actualiza las capacidades actuales — Markdown. |
-| STYLE_NAME.md | Registra Apertura viva 2.19 conservando tokens y movimiento — Markdown. |
-| docs/architecture.md | Documenta vínculos docentes y autorización por curso — Markdown. |
-| docs/permissions.md | Define capacidades, ámbitos y evolución a roles y delegación — Markdown. |
-| docs/teaching-access.md | Explica invitación, concesiones, suspensión y límites — Markdown. |
-| docs/teachers.md | Registra la relación entre directorio y cuentas — Markdown. |
-| docs/courses.md | Describe edición versionada y acceso concedido — Markdown. |
-| docs/academics.md | Distingue permisos actuales por curso y futura asignación por grupo — Markdown. |
-| docs/security.md | Registra controles comprobados y límites de seguridad — Markdown. |
-| docs/testing.md | Añade pruebas automatizadas y revisión manual docente — Markdown. |
-| docs/decisions/0018-teaching-identities-and-course-grants.md | Conserva la decisión sobre identidad docente y concesiones explícitas — ADR/Markdown. |
-| docs/development-journal.md | Registra resultados, correcciones y restauración local — Markdown. |
-| docs/deliveries/15-teaching-access.md | Reúne pruebas, límites e inventario de esta entrega — Markdown. |
+| Archivo                                                           | Función y tecnología                                                                                  |
+| ----------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------- |
+| apps/api/migrations/1791777600000-teaching-access.js              | Cuentas, invitaciones, concesiones, eventos y edición versionada de cursos — JavaScript y PostgreSQL. |
+| apps/api/src/modules/teaching/teaching.input.ts                   | Valida entradas estrictas de acceso docente — TypeScript.                                             |
+| apps/api/src/modules/teaching/teaching.service.ts                 | Invita, activa, suspende y concede cursos con autorización transaccional — NestJS y PostgreSQL.       |
+| apps/api/src/modules/teaching/teaching.controller.ts              | Expone endpoints de cuentas, activación y concesiones — NestJS/TypeScript.                            |
+| apps/api/src/modules/teaching/teaching.module.ts                  | Conecta acceso docente con identidad y base de datos — NestJS.                                        |
+| apps/api/src/app.module.ts                                        | Registra el módulo docente — NestJS.                                                                  |
+| apps/api/src/modules/identity/access.policy.ts                    | Registra capacidades administrativas explícitas — TypeScript.                                         |
+| apps/api/src/modules/identity/identity.service.ts                 | Compone accesos activos sin sustituir la comprobación por objeto — NestJS y PostgreSQL.               |
+| apps/api/src/modules/responsibilities/responsibilities.service.ts | Conserva sesiones cuando queda otra adscripción docente válida — NestJS y PostgreSQL.                 |
+| apps/api/src/modules/teachers/teachers.service.ts                 | Invalida invitaciones y retira acceso al inactivar el registro — NestJS y PostgreSQL.                 |
+| apps/api/src/modules/courses/course.input.ts                      | Valida edición limitada a nombre, descripción y versión — TypeScript.                                 |
+| apps/api/src/modules/courses/courses.controller.ts                | Adopta autorización por sesión y endpoint de edición — NestJS.                                        |
+| apps/api/src/modules/courses/courses.service.ts                   | Filtra cursos concedidos y edita presentación con permisos actuales — NestJS y PostgreSQL.            |
+| apps/api/test/teaching.test.mjs                                   | Verifica permisos, invitaciones, revocaciones y concurrencia — Node test y PostgreSQL aislado.        |
+| apps/api/test/courses.test.mjs                                    | Actualiza regresiones al contrato versionado del curso — Node test.                                   |
+| apps/api/test/identity-preview.mjs                                | Prepara ejemplos docentes para revisión sin tocar datos reales — Node/NestJS y PostgreSQL temporal.   |
+| apps/api/package.json                                             | Añade la suite de acceso docente — configuración pnpm/JSON.                                           |
+| package.json                                                      | Expone test:teaching desde la raíz — configuración pnpm/JSON.                                         |
+| apps/web/src/lib/teaching-client.ts                               | Valida respuestas y gestiona solicitudes de acceso docente — TypeScript/Fetch.                        |
+| apps/web/src/components/teacher-account-access.tsx                | Invita y administra la cuenta ligada al registro docente — React/TypeScript.                          |
+| apps/web/src/components/course-presentation-editor.tsx            | Edita la presentación con versión y advertencia de curso compartido — React/TypeScript.               |
+| apps/web/src/components/course-teaching-access.tsx                | Configura consulta y edición por cuenta y curso — React/TypeScript.                                   |
+| apps/web/src/app/activar-docente/page.tsx                         | Presenta la activación privada de la cuenta invitada — Next.js.                                       |
+| apps/web/src/components/area-teachers.tsx                         | Integra Cuenta y acceso en el directorio autorizado — React/TypeScript.                               |
+| apps/web/src/components/academic-organization.tsx                 | Transmite la capacidad de administrar cuentas sin ampliar permisos de área — React/TypeScript.        |
+| apps/web/src/components/activate-account.tsx                      | Reutiliza el formulario seguro de activación para docentes — React/TypeScript.                        |
+| apps/web/src/lib/course-client.ts                                 | Añade versión, permisos por curso y solicitud de edición — TypeScript/Fetch.                          |
+| apps/web/src/components/course-detail.tsx                         | Muestra edición autorizada y configuración administrativa de acceso — React/TypeScript.               |
+| apps/web/src/components/course-catalog.tsx                        | Adapta catálogo y estado vacío a consulta docente — React/TypeScript.                                 |
+| apps/web/src/components/institutional-shell.tsx                   | Ajusta navegación y títulos a capacidades disponibles — React/Next.js.                                |
+| apps/web/src/components/administrator-home.tsx                    | Ofrece una entrada comprensible para la cuenta docente — React/TypeScript.                            |
+| apps/web/src/i18n/es.ts                                           | Añade mensajes y nombres accesibles en español — catálogo TypeScript.                                 |
+| apps/web/src/i18n/en.ts                                           | Añade las traducciones equivalentes en inglés — catálogo TypeScript.                                  |
+| apps/web/src/styles/workspace.css                                 | Organiza paneles docentes con tokens y controles existentes — CSS.                                    |
+| apps/web/src/app/privacidad/page.tsx                              | Describe los datos reales de cuentas y acceso docente — Next.js/TSX.                                  |
+| README.md                                                         | Resume el incremento y actualiza las capacidades actuales — Markdown.                                 |
+| STYLE_NAME.md                                                     | Registra Apertura viva 2.19 conservando tokens y movimiento — Markdown.                               |
+| docs/architecture.md                                              | Documenta vínculos docentes y autorización por curso — Markdown.                                      |
+| docs/permissions.md                                               | Define capacidades, ámbitos y evolución a roles y delegación — Markdown.                              |
+| docs/teaching-access.md                                           | Explica invitación, concesiones, suspensión y límites — Markdown.                                     |
+| docs/teachers.md                                                  | Registra la relación entre directorio y cuentas — Markdown.                                           |
+| docs/courses.md                                                   | Describe edición versionada y acceso concedido — Markdown.                                            |
+| docs/academics.md                                                 | Distingue permisos actuales por curso y futura asignación por grupo — Markdown.                       |
+| docs/security.md                                                  | Registra controles comprobados y límites de seguridad — Markdown.                                     |
+| docs/testing.md                                                   | Añade pruebas automatizadas y revisión manual docente — Markdown.                                     |
+| docs/decisions/0018-teaching-identities-and-course-grants.md      | Conserva la decisión sobre identidad docente y concesiones explícitas — ADR/Markdown.                 |
+| docs/development-journal.md                                       | Registra resultados, correcciones y restauración local — Markdown.                                    |
+| docs/deliveries/15-teaching-access.md                             | Reúne pruebas, límites e inventario de esta entrega — Markdown.                                       |

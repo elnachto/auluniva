@@ -26,4 +26,8 @@ export function up(pgm) {
     GRANT INSERT ON auluniva.course_events TO auluniva_app;
   `);
 }
-export function down() { throw new Error('Los cursos requieren una reversión planificada; no se eliminan datos automáticamente.'); }
+export function down() {
+  throw new Error(
+    'Los cursos requieren una reversión planificada; no se eliminan datos automáticamente.',
+  );
+}
