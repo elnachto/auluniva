@@ -1,9 +1,11 @@
 www.auluniva.org {
+  header Strict-Transport-Security "max-age=31536000"
   redir https://auluniva.org{uri} permanent
 }
 
 auluniva.org {
   encode zstd gzip
+  header Strict-Transport-Security "max-age=31536000"
 
   handle /api/* {
     reverse_proxy api:3001
