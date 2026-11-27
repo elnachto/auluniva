@@ -81,7 +81,6 @@ export function InstallationStatus() {
             {new Intl.DateTimeFormat('es', {
               hour: '2-digit',
               minute: '2-digit',
-              second: '2-digit',
             }).format(new Date(checkedAt))}
           </time>
         </p>

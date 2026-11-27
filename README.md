@@ -53,7 +53,7 @@ Referencias: [roles](https://docs.moodle.org/en/Roles_and_permissions), [carga d
 - Banco de preguntas, cuestionarios, estadísticas y cola de ensayos.
 - Materiales, moderación de foros y libro de calificaciones con ponderaciones y CSV para Excel (`UTF-8 BOM`, separador `;`).
 
-![Libro de calificaciones del docente](docs/entrega/capturas/06-docente-calificaciones.png)
+![Libro de calificaciones del docente](docs/entrega/capturas/10-docente-calificaciones.png)
 
 ### Administración
 
@@ -63,9 +63,7 @@ Referencias: [roles](https://docs.moodle.org/en/Roles_and_permissions), [carga d
 - Importación CSV con vista previa, invitaciones en lote y matrícula masiva.
 - Studio institucional, gestión de cuentas y concesiones explícitas.
 
-![Captura disponible del inicio administrativo](docs/entrega/capturas/08-admin-inicio.png)
-
-La captura administrativa conservada en la entrega muestra errores de carga de aquella sesión. No constituye una verificación del estado actual; requiere una nueva captura con la instalación evaluada.
+![Inicio administrativo con indicadores de la institución](docs/entrega/capturas/12-admin-inicio.png)
 
 ## Arquitectura
 

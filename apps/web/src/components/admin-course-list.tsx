@@ -5,23 +5,31 @@ import type { MessageKey } from '../i18n/catalog';
 import { useLocale } from '../i18n/locale-provider';
 import { readAcademicReferences, type AcademicReference } from '../lib/academics-client';
 import { readCourses, type CoursePage } from '../lib/course-client';
+import { can } from '../lib/identity-client';
 import { errorKey } from '../lib/ui-error';
 import { EmptyState } from './apertura';
+import { useSession } from './session-provider';
 
 export function AdminCourseList({ revision }: { revision: number }) {
   const { t } = useLocale();
+  const { session } = useSession();
+  const canFilterPeriods = !!session && can(session, 'offering:manage');
   const [periods, setPeriods] = useState<AcademicReference[]>([]);
   const [period, setPeriod] = useState('');
   const [after, setAfter] = useState<string | null>(null);
   const [page, setPage] = useState<CoursePage | null>(null);
   const [error, setError] = useState<MessageKey | null>(null);
   useEffect(() => {
+    if (!canFilterPeriods) {
+      setPeriods([]);
+      return;
+    }
     const abort = new AbortController();
     readAcademicReferences('periods', '', null, abort.signal)
       .then((r) => setPeriods(r.options))
       .catch(() => setPeriods([]));
     return () => abort.abort();
-  }, [revision]);
+  }, [revision, canFilterPeriods]);
   useEffect(() => {
     const abort = new AbortController();
     readCourses(after, abort.signal, period || null)
@@ -40,25 +48,27 @@ export function AdminCourseList({ revision }: { revision: number }) {
     <section className="admin-course-list" aria-labelledby="admin-course-list-title">
       <div className="admin-section-heading">
         <h2 id="admin-course-list-title">{t('admin.courses.listTitle')}</h2>
-        <div className="institution-field">
-          <label htmlFor="admin-course-period">{t('admin.courses.filterPeriod')}</label>
-          <select
-            id="admin-course-period"
-            value={period}
-            onChange={(e) => {
-              setPeriod(e.target.value);
-              setAfter(null);
-            }}
-          >
-            <option value="">{t('admin.courses.allPeriods')}</option>
-            <option value="none">{t('admin.courses.noPeriod')}</option>
-            {periods.map((p) => (
-              <option key={p.id} value={p.id}>
-                {p.name}
-              </option>
-            ))}
-          </select>
-        </div>
+        {canFilterPeriods && (
+          <div className="institution-field">
+            <label htmlFor="admin-course-period">{t('admin.courses.filterPeriod')}</label>
+            <select
+              id="admin-course-period"
+              value={period}
+              onChange={(e) => {
+                setPeriod(e.target.value);
+                setAfter(null);
+              }}
+            >
+              <option value="">{t('admin.courses.allPeriods')}</option>
+              <option value="none">{t('admin.courses.noPeriod')}</option>
+              {periods.map((p) => (
+                <option key={p.id} value={p.id}>
+                  {p.name}
+                </option>
+              ))}
+            </select>
+          </div>
+        )}
       </div>
       {error && (
         <p className="status-message" data-state="unavailable" role="alert">
