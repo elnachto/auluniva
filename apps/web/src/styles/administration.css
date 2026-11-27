@@ -551,6 +551,129 @@
   color: var(--color-muted);
 }
 
+.admin-metrics {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr));
+  gap: var(--space-6);
+  margin: 0;
+}
+
+.admin-metrics > div {
+  display: grid;
+  gap: var(--space-1);
+  align-content: start;
+}
+
+.admin-metrics dt {
+  color: var(--color-muted);
+  font-weight: 600;
+}
+
+.admin-metrics dd {
+  display: grid;
+  gap: var(--space-1);
+  margin: 0;
+}
+
+.admin-metrics strong {
+  font-family: var(--font-heading);
+  font-size: clamp(2.25rem, 4vw, 3.25rem);
+  font-weight: 650;
+  line-height: 1;
+  letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums;
+}
+
+.admin-metrics > div:last-child strong {
+  color: var(--color-accent);
+}
+
+.admin-metrics span {
+  color: var(--color-muted);
+  font-size: 0.9375rem;
+}
+
+.admin-course-bars ul,
+.admin-activity-list {
+  display: grid;
+  gap: var(--space-4);
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.admin-course-bars li {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.admin-course-bars a,
+.admin-activity-list a {
+  color: var(--color-text);
+  font-weight: 600;
+  text-underline-offset: 0.2em;
+}
+
+.admin-course-bars a:hover,
+.admin-activity-list a:hover {
+  color: var(--color-brand);
+}
+
+.admin-course-bars p {
+  margin: 0;
+  color: var(--color-muted);
+  font-size: 0.9375rem;
+}
+
+.admin-bar {
+  block-size: 0.75rem;
+  border-radius: var(--ap3-radius-pill);
+  background: var(--color-soft);
+  overflow: hidden;
+}
+
+.admin-bar span {
+  display: block;
+  block-size: 100%;
+  min-inline-size: 0.75rem;
+  border-radius: inherit;
+  background: var(--color-brand);
+  transition: inline-size var(--ap3-duration-enter) var(--ap3-ease);
+}
+
+.admin-activity-list li {
+  display: grid;
+  gap: var(--space-1);
+  padding-bottom: var(--space-3);
+  border-bottom: 1px solid var(--ap3-line);
+}
+
+.admin-activity-list a {
+  font-weight: 500;
+}
+
+.admin-activity-list time {
+  color: var(--color-muted);
+  font-size: 0.875rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.admin-shortcuts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3) var(--space-8);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .admin-bar span {
+    transition: none;
+  }
+}
+
+[data-motion='off'] .admin-bar span {
+  transition: none;
+}
+
 @media (max-width: 62rem) {
   .admin-columns--wide {
     grid-template-columns: 1fr;

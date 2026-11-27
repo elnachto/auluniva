@@ -373,6 +373,28 @@ describe('Administración: docentes sin área, lotes, matrícula masiva y cursos
     );
   });
 
+  test('resumen de administración: cifras reales, actividad acotada y solo para administración', async () => {
+    const r = await h.json(await h.req('courses/summary'), 200);
+    const users = await h.owner.query(
+      "SELECT count(*) FILTER (WHERE m.activated_at IS NOT NULL)::int AS activated, count(*)::int AS total FROM auluniva.student_accounts a JOIN auluniva.institution_memberships m ON (m.institution_id,m.user_id)=(a.institution_id,a.user_id) WHERE a.active",
+    );
+    assert.equal(r.totals.students, users.rows[0].total);
+    assert.equal(r.totals.studentsActivated, users.rows[0].activated);
+    assert.equal(r.totals.courses, (await h.json(await h.req('courses'), 200)).courses.length);
+    assert.equal(r.totals.activeCourses, 1);
+    assert.equal(r.totals.submitted, 0);
+    assert.equal(r.totals.ungraded, 0);
+    assert.ok(r.courses.length <= 6);
+    assert.ok(r.activity.length > 0 && r.activity.length <= 8);
+    assert.ok(
+      r.activity.every((a, i) => i === 0 || Date.parse(r.activity[i - 1].at) >= Date.parse(a.at)),
+    );
+    assert.ok(r.activity.every((a) => !('email' in a)));
+    assert.equal((await h.req('courses/summary?x=1')).status, 400);
+    for (const cookie of [studentCookie, teacherCookie])
+      assert.equal((await h.req('courses/summary', 'GET', undefined, cookie)).status, 403);
+    assert.equal((await h.req('courses/summary', 'GET', undefined, '')).status, 401);
+  });
   test('nadie sin administración puede invitar, importar, matricular en lote ni importar planes', async () => {
     const calls = [
       ['teaching/directory', { name: 'Intrusa', email: 'x1@example.test' }],
