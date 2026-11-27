@@ -1,6 +1,5 @@
 import type { Metadata } from 'next';
-import { SubjectCatalog } from '../../../components/subject-catalog';
-import { WorkspaceIntro } from '../../../components/workspace-intro';
+import { SubjectAdmin } from '../../../components/subject-admin';
 import { requestLocale } from '../../../i18n/server';
 import { translate } from '../../../i18n/catalog';
 export async function generateMetadata(): Promise<Metadata> {
@@ -10,10 +9,5 @@ export async function generateMetadata(): Promise<Metadata> {
   };
 }
 export default function SubjectsPage() {
-  return (
-    <>
-      <WorkspaceIntro section="subject" />
-      <SubjectCatalog />
-    </>
-  );
+  return <SubjectAdmin />;
 }

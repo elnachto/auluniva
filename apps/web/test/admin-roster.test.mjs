@@ -60,3 +60,48 @@ test('plantillas de permisos: titular, auxiliar y solo lectura con dependencias 
   );
   assert.deepEqual(toggleCapability(['course:read'], 'course:read', false), ['course:read']);
 });
+test('plan de estudios: carreras ordenadas, códigos normalizados y materias sin código omitidas', async () => {
+  const { parseStudyPlan, planRows } = await import('../src/lib/study-plan.ts');
+  const plan = JSON.stringify({
+    carreras: [
+      {
+        carrera: 'Ingeniería de Sistemas',
+        courses: [
+          { semestre: 2, codigo: 'SIS-112', nombre: 'Programación I' },
+          { semestre: 1, codigo: 'MAT-101', nombre: 'Cálculo I' },
+          { semestre: 4, codigo: null, nombre: 'Libre' },
+          { semestre: 3, codigo: 'con espacio', nombre: 'Mal código' },
+        ],
+      },
+      { carrera: 'Arquitectura', courses: [] },
+      { sin: 'forma' },
+    ],
+  });
+  const r = parseStudyPlan(plan);
+  assert.deepEqual(
+    r.careers.map((c) => [c.name, c.subjects.length, c.skipped]),
+    [
+      ['Arquitectura', 0, 0],
+      ['Ingeniería de Sistemas', 2, 2],
+    ],
+  );
+  assert.deepEqual(
+    planRows(r.careers[1], (career, semester) => `${career}/${semester}`),
+    [
+      { code: 'mat-101', name: 'Cálculo I', description: 'Ingeniería de Sistemas/1' },
+      { code: 'sis-112', name: 'Programación I', description: 'Ingeniería de Sistemas/2' },
+    ],
+  );
+  assert.deepEqual(parseStudyPlan('{'), { error: 'json' });
+  assert.deepEqual(parseStudyPlan('{"x":1}'), { error: 'shape' });
+  assert.deepEqual(parseStudyPlan('{"carreras":[]}'), { error: 'empty' });
+});
+test('el plan real ucb-planes-2026.json se lee completo sin perder materias con código', async () => {
+  const { readFileSync } = await import('node:fs');
+  const { parseStudyPlan } = await import('../src/lib/study-plan.ts');
+  const r = parseStudyPlan(readFileSync(new URL('../../../ucb-planes-2026.json', import.meta.url), 'utf8'));
+  assert.equal(r.careers.length, 27);
+  const total = r.careers.reduce((n, c) => n + c.subjects.length + c.skipped, 0);
+  assert.equal(total, 1302);
+  assert.equal(r.careers.reduce((n, c) => n + c.skipped, 0), 58);
+});

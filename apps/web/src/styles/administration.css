@@ -491,3 +491,68 @@
 .teaching-template-advanced summary::-webkit-details-marker {
   display: none;
 }
+
+.admin-columns--wide {
+  grid-template-columns: minmax(0, 1.4fr) minmax(min(100%, 20rem), 1fr);
+}
+
+.course-create,
+.plan-import {
+  display: grid;
+  gap: var(--space-3);
+  padding: var(--space-6);
+  border-radius: var(--ap3-radius-panel);
+  background: var(--ap3-surface-quiet);
+  min-width: 0;
+}
+
+.course-create-form {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.admin-course-rows {
+  display: grid;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.admin-course-rows li {
+  padding: var(--space-4) 0;
+  border-bottom: 1px solid var(--ap3-line);
+}
+
+.admin-course-rows a {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-3);
+  align-items: baseline;
+  color: var(--color-text);
+  text-decoration: none;
+  font-size: 1.0625rem;
+}
+
+.admin-course-rows a:hover strong,
+.admin-course-rows a:focus-visible strong {
+  color: var(--color-brand);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+.admin-course-code {
+  color: var(--color-muted);
+  font-size: 0.875rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.admin-course-rows p {
+  margin: var(--space-1) 0 0;
+  color: var(--color-muted);
+}
+
+@media (max-width: 62rem) {
+  .admin-columns--wide {
+    grid-template-columns: 1fr;
+  }
+}

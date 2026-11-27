@@ -11,6 +11,10 @@ export interface Course {
   updatedAt: string;
   version: number;
   permissions: string[];
+  subjectId?: string | null;
+  periodId?: string | null;
+  subjectName?: string | null;
+  periodName?: string | null;
 }
 export interface CoursePage {
   courses: Course[];
@@ -112,9 +116,16 @@ function isCourse(value: unknown): value is Course {
     )
   );
 }
-export async function readCourses(after: string | null, signal?: AbortSignal): Promise<CoursePage> {
+export async function readCourses(
+  after: string | null,
+  signal?: AbortSignal,
+  periodId: string | null = null,
+): Promise<CoursePage> {
+  const params = new URLSearchParams();
+  if (after) params.set('after', after);
+  if (periodId) params.set('periodId', periodId);
   const data = (await request(
-    after ? '?after=' + encodeURIComponent(after) : '',
+    params.size ? '?' + params : '',
     undefined,
     signal,
   )) as Partial<CoursePage> | null;
@@ -188,7 +199,7 @@ export async function readCourse(
     throw new UiError('error.unexpected');
   return data.course;
 }
-export async function createCourse(input: Record<string, string>): Promise<Course> {
+export async function createCourse(input: Record<string, string | null>): Promise<Course> {
   const data = await request('', input);
   if (!data || typeof data !== 'object' || !('course' in data) || !isCourse(data.course))
     throw new UiError('error.unconfirmed');

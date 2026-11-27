@@ -112,3 +112,36 @@ export async function updateSubject(row: Subject, draft: SubjectDraft, active: b
     }),
   );
 }
+export type SubjectBatchIssue = 'exists' | 'duplicate';
+export interface SubjectBatchResult {
+  index: number;
+  code: string;
+  name: string;
+  issue: SubjectBatchIssue | null;
+  subject: Subject | null;
+}
+export async function importSubjects(
+  rows: { code: string; name: string; description: string }[],
+  dryRun: boolean,
+) {
+  const r = (await request('/batch', 'POST', { rows, dryRun })) as {
+    ready?: unknown;
+    results?: unknown;
+  } | null;
+  if (
+    !r ||
+    !Number.isSafeInteger(r.ready) ||
+    !Array.isArray(r.results) ||
+    !r.results.every(
+      (x: SubjectBatchResult) =>
+        x &&
+        Number.isSafeInteger(x.index) &&
+        typeof x.code === 'string' &&
+        typeof x.name === 'string' &&
+        (x.issue === null || ['exists', 'duplicate'].includes(x.issue)) &&
+        (x.subject === null || valid(x.subject)),
+    )
+  )
+    throw new UiError('error.unexpected');
+  return { ready: r.ready as number, results: r.results as SubjectBatchResult[] };
+}
