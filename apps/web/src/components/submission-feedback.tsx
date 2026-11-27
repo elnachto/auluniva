@@ -1,5 +1,6 @@
-import type { SubmissionFeedback as Feedback } from '../lib/submission-client';
 import { useLocale } from '../i18n/locale-provider';
+import { formatCourseTimestamp } from '../lib/course-timestamp';
+import type { SubmissionFeedback as Feedback } from '../lib/submission-client';
 export function SubmissionFeedback({
   value,
   nested = false,
@@ -9,16 +10,7 @@ export function SubmissionFeedback({
 }) {
   const { t, locale } = useLocale();
   const Heading = nested ? 'h4' : 'h3';
-  const date = value
-    ? new Intl.DateTimeFormat(locale, {
-        year: 'numeric',
-        month: 'short',
-        day: 'numeric',
-        hour: '2-digit',
-        minute: '2-digit',
-        timeZoneName: 'short',
-      }).format(new Date(value.createdAt))
-    : '';
+  const date = value ? formatCourseTimestamp(locale, value.createdAt) : '';
   return (
     <section className="submission-feedback">
       <Heading>{t('feedback.title')}</Heading>

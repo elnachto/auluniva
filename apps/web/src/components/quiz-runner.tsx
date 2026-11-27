@@ -2,15 +2,18 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useLocale } from '../i18n/locale-provider';
+import { formatDateTime } from '../lib/format-date';
 import {
+  getCourseQuiz,
   saveQuizAnswer,
   startOrResumeQuizAttempt,
   submitQuizAttempt,
+  type CourseQuiz,
   type QuizAttemptPayload,
   type QuizStudentResponse,
   type QuizSubmitResult,
 } from '../lib/quiz-client';
-import { ActivityMark, ArrowLink, EmptyState, PillButton, VolumeObject } from './apertura';
+import { ActivityMark, ArrowLink, EmptyState, PageHeading, PillButton, VolumeObject } from './apertura';
 
 function formatClock(totalSeconds: number): string {
   const safe = Math.max(0, Math.floor(totalSeconds));
@@ -30,48 +33,71 @@ function hasAnswer(response: QuizStudentResponse | undefined): boolean {
 }
 
 export function QuizRunner({ courseId, quizId }: { courseId: string; quizId: string }) {
-  const { t } = useLocale();
+  const { t, locale } = useLocale();
+  const [quizInfo, setQuizInfo] = useState<CourseQuiz | null>(null);
   const [payload, setPayload] = useState<QuizAttemptPayload | null>(null);
   const [answers, setAnswers] = useState<Record<string, QuizStudentResponse>>({});
   const [index, setIndex] = useState(0);
-  const [stage, setStage] = useState<'taking' | 'summary' | 'result'>('taking');
+  const [stage, setStage] = useState<'intro' | 'taking' | 'summary' | 'result'>('intro');
   const [result, setResult] = useState<QuizSubmitResult | null>(null);
   const [displayScore, setDisplayScore] = useState(0);
   const [remainingSeconds, setRemainingSeconds] = useState<number | null>(null);
   const [saveStatus, setSaveStatus] = useState<'idle' | 'saving' | 'saved'>('idle');
   const [error, setError] = useState<string | null>(null);
+  const [starting, setStarting] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [loading, setLoading] = useState(true);
   const skewRef = useRef(0);
 
   useEffect(() => {
+    const controller = new AbortController();
     setLoading(true);
     setError(null);
-    void startOrResumeQuizAttempt(courseId, quizId)
+    void getCourseQuiz(courseId, quizId, controller.signal)
       .then((data) => {
-        setPayload(data);
-        const initial: Record<string, QuizStudentResponse> = {};
-        for (const q of data.questions) {
-          if (q.savedResponse) initial[q.questionId] = q.savedResponse;
-        }
-        setAnswers(initial);
-        skewRef.current = Date.parse(data.attempt.serverNow) - Date.now();
-        if (data.attempt.deadlineAt) {
-          const secs = Math.max(
-            0,
-            Math.floor((Date.parse(data.attempt.deadlineAt) - (Date.now() + skewRef.current)) / 1000),
-          );
-          setRemainingSeconds(secs);
-        }
+        if (!controller.signal.aborted) setQuizInfo(data.quiz);
       })
       .catch((err: unknown) => {
-        setError(err instanceof Error ? err.message : t('error.operation'));
+        if (!controller.signal.aborted) {
+          setError(err instanceof Error ? err.message : t('error.operation'));
+        }
       })
-      .finally(() => setLoading(false));
+      .finally(() => {
+        if (!controller.signal.aborted) setLoading(false);
+      });
+    return () => controller.abort();
   }, [courseId, quizId, t]);
 
+  async function handleStartOrResume() {
+    if (starting) return;
+    setStarting(true);
+    setError(null);
+    try {
+      const data = await startOrResumeQuizAttempt(courseId, quizId);
+      setPayload(data);
+      const initial: Record<string, QuizStudentResponse> = {};
+      for (const q of data.questions) {
+        if (q.savedResponse) initial[q.questionId] = q.savedResponse;
+      }
+      setAnswers(initial);
+      skewRef.current = Date.parse(data.attempt.serverNow) - Date.now();
+      if (data.attempt.deadlineAt) {
+        const secs = Math.max(
+          0,
+          Math.floor((Date.parse(data.attempt.deadlineAt) - (Date.now() + skewRef.current)) / 1000),
+        );
+        setRemainingSeconds(secs);
+      }
+      setStage('taking');
+    } catch (err: unknown) {
+      setError(err instanceof Error ? err.message : t('error.operation'));
+    } finally {
+      setStarting(false);
+    }
+  }
+
   useEffect(() => {
-    if (!payload?.attempt.deadlineAt || stage === 'result') return;
+    if (!payload?.attempt.deadlineAt || stage === 'result' || stage === 'intro') return;
     const deadlineMs = Date.parse(payload.attempt.deadlineAt);
     const id = window.setInterval(() => {
       const secs = Math.max(0, Math.floor((deadlineMs - (Date.now() + skewRef.current)) / 1000));
@@ -166,7 +192,7 @@ export function QuizRunner({ courseId, quizId }: { courseId: string; quizId: str
   }
 
   if (loading) return <p role="status">{t('account.loading')}</p>;
-  if (error && !payload) {
+  if (error && !quizInfo && !payload) {
     return (
       <EmptyState
         kind="quiz"
@@ -180,6 +206,97 @@ export function QuizRunner({ courseId, quizId }: { courseId: string; quizId: str
       />
     );
   }
+
+  if (stage === 'intro' && quizInfo) {
+    const used = quizInfo.myAttempts?.count ?? 0;
+    const inProgress = Boolean(quizInfo.myAttempts?.inProgressId);
+    const exhausted = !inProgress && used >= quizInfo.maxAttempts;
+    const resultsText =
+      quizInfo.resultsPolicy === 'immediate'
+        ? t('quiz.resultsImmediate')
+        : quizInfo.resultsPolicy === 'after_close'
+          ? t('quiz.resultsAfterClose')
+          : quizInfo.resultsPolicy === 'score_only'
+            ? t('quiz.resultsScoreOnly')
+            : t('quiz.resultsNever');
+
+    return (
+      <div className="ap3-canvas ap3-quiz-intro">
+        <div style={{ marginBottom: '0.5rem' }}>
+          <ArrowLink href={`/aula/cursos/${courseId}`}>{t('quiz.backToCourse')}</ArrowLink>
+        </div>
+
+        <PageHeading
+          primary={`${quizInfo.title}.`}
+          secondary={
+            quizInfo.timeLimitMinutes
+              ? t('quiz.timeLimitValue', { minutes: String(quizInfo.timeLimitMinutes) })
+              : t('quiz.noTimeLimit')
+          }
+          lead={quizInfo.instructions || undefined}
+          aside={<VolumeObject kind="quiz" size="lg" float />}
+          actions={
+            exhausted ? undefined : (
+              <PillButton
+                disabled={starting}
+                onClick={() => void handleStartOrResume()}
+                arrow="right"
+              >
+                {starting
+                  ? t('quiz.starting')
+                  : inProgress
+                    ? t('quiz.resumeButton')
+                    : t('quiz.startButton')}
+              </PillButton>
+            )
+          }
+        />
+
+        {error ? (
+          <p className="status-message" data-state="unavailable" role="alert">
+            {error}
+          </p>
+        ) : null}
+
+        {exhausted ? (
+          <p className="ap3-quiz-notice" role="status">
+            {t('quiz.exhausted')}
+          </p>
+        ) : null}
+
+        <dl className="ap3-quiz-intro-meta">
+          <div>
+            <dt>{t('quiz.attemptsLabel')}</dt>
+            <dd>
+              {t('quiz.attemptsValue', {
+                used: String(used),
+                max: String(quizInfo.maxAttempts),
+              })}
+            </dd>
+          </div>
+          <div>
+            <dt>{t('quiz.timeLimitLabel')}</dt>
+            <dd>
+              {quizInfo.timeLimitMinutes
+                ? t('quiz.timeLimitValue', { minutes: String(quizInfo.timeLimitMinutes) })
+                : t('quiz.noTimeLimit')}
+            </dd>
+          </div>
+          {quizInfo.closeAt ? (
+            <div>
+              <dt>{t('quiz.closesLabel')}</dt>
+              <dd>{formatDateTime(quizInfo.closeAt, locale, quizInfo.timeZone ?? undefined)}</dd>
+            </div>
+          ) : null}
+          <div>
+            <dt>{t('quiz.resultsPolicyLabel')}</dt>
+            <dd>{resultsText}</dd>
+          </div>
+        </dl>
+      </div>
+    );
+  }
+
   if (!payload) return null;
 
   const total = payload.questions.length;
@@ -279,6 +396,43 @@ export function QuizRunner({ courseId, quizId }: { courseId: string; quizId: str
         </section>
       ) : current ? (
         <div className="ap3-quiz-grid">
+          <aside className="ap3-quiz-aside" aria-label={t('quiz.mapTitle')}>
+            <div className="ap3-quiz-aside-head">
+              <h3>{t('quiz.mapTitle')}</h3>
+              <p className="ap3-quiz-map-meta">
+                {t('quiz.mapSummary', {
+                  answered: String(answeredCount),
+                  pending: String(total - answeredCount),
+                })}
+              </p>
+            </div>
+            <div className="ap3-quiz-map">
+              {payload.questions.map((q, idx) => (
+                <button
+                  key={q.questionId}
+                  type="button"
+                  data-state={
+                    idx === index
+                      ? 'current'
+                      : hasAnswer(answers[q.questionId])
+                        ? 'answered'
+                        : 'pending'
+                  }
+                  aria-current={idx === index ? 'step' : undefined}
+                  onClick={() => setIndex(idx)}
+                >
+                  {idx + 1}
+                </button>
+              ))}
+            </div>
+            <div className="ap3-quiz-aside-actions">
+              <PillButton size="sm" onClick={() => setStage('summary')} arrow="down">
+                {t('quiz.reviewBeforeSubmit')}
+              </PillButton>
+              <ArrowLink href={`/aula/cursos/${courseId}`}>{t('quiz.backToCourse')}</ArrowLink>
+            </div>
+          </aside>
+
           <section className="ap3-quiz-question">
             <p className="ap3-quiz-points">{Math.round(current.pointsUnits / 100)} pts</p>
             <h2 className="ap3-quiz-prompt">{current.prompt}</h2>
@@ -400,41 +554,6 @@ export function QuizRunner({ courseId, quizId }: { courseId: string; quizId: str
               )}
             </div>
           </section>
-
-          <aside className="ap3-quiz-aside" aria-label={t('quiz.mapTitle')}>
-            <h3>{t('quiz.mapTitle')}</h3>
-            <p className="ap3-quiz-map-meta">
-              {t('quiz.mapSummary', {
-                answered: String(answeredCount),
-                pending: String(total - answeredCount),
-              })}
-            </p>
-            <div className="ap3-quiz-map">
-              {payload.questions.map((q, idx) => (
-                <button
-                  key={q.questionId}
-                  type="button"
-                  data-state={
-                    idx === index
-                      ? 'current'
-                      : hasAnswer(answers[q.questionId])
-                        ? 'answered'
-                        : 'pending'
-                  }
-                  aria-current={idx === index ? 'step' : undefined}
-                  onClick={() => setIndex(idx)}
-                >
-                  {idx + 1}
-                </button>
-              ))}
-            </div>
-            <div className="ap3-quiz-aside-actions">
-              <PillButton onClick={() => setStage('summary')} arrow="down">
-                {t('quiz.reviewBeforeSubmit')}
-              </PillButton>
-              <ArrowLink href={`/aula/cursos/${courseId}`}>{t('quiz.backToCourse')}</ArrowLink>
-            </div>
-          </aside>
         </div>
       ) : null}
     </div>

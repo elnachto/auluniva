@@ -1920,6 +1920,182 @@ describe('Respuestas escritas privadas y recepción por curso', { concurrency: f
       403,
     );
   });
+  test('tabla de revisión exige concesión por curso y no revela borradores', async () => {
+    const a = await makeScheduled(await scheduleFrom(600));
+    const draft = await saveFor(a);
+    const path = base(course, a);
+    assert.equal((await req(path + '/review-roster', 'GET', undefined, '')).status, 401);
+    assert.equal((await req(path + '/review-roster', 'GET', undefined, alice.cookie)).status, 403);
+    const roster = await json(await req(path + '/review-roster', 'GET', undefined, teacher));
+    const own = roster.students.find((row) => row.accountId === alice.account.id);
+    assert.equal(own.state, 'missing');
+    assert.equal(own.submissionId, null);
+    assert.equal(own.grade, null);
+    assert.ok(!JSON.stringify(roster).includes(draft.body));
+    assert.ok(!JSON.stringify(roster).includes(draft.id));
+    assert.ok(roster.students.every((row) => !('email' in row) && !('body' in row)));
+    assert.equal(
+      (await req(path + '/received-responses/' + draft.id, 'GET', undefined, teacher)).status,
+      404,
+    );
+    for (const c of [otherCourse, foreignCourse])
+      assert.equal(
+        (await req(base(c, a) + '/review-roster', 'GET', undefined, teacher)).status,
+        404,
+      );
+    for (const query of [
+      'state=draft',
+      'state=all',
+      'studentId=' + alice.account.id,
+      'q=' + encodeURIComponent('bad\u0000'),
+    ])
+      assert.equal(
+        (await req(path + '/review-roster?' + query, 'GET', undefined, teacher)).status,
+        400,
+      );
+    await changeGrant(['course:read']);
+    try {
+      assert.equal((await req(path + '/review-roster', 'GET', undefined, teacher)).status, 403);
+    } finally {
+      await changeGrant(['course:read', 'submission:review']);
+    }
+    const sent = (
+      await json(
+        await req(
+          path + '/my-response/send',
+          'POST',
+          { version: draft.version, assignmentVersion: a.version },
+          alice.cookie,
+        ),
+        201,
+      )
+    ).submission;
+    const detail = (
+      await json(await req(path + '/received-responses/' + sent.id, 'GET', undefined, teacher))
+    ).submission;
+    assert.equal(detail.body, draft.body);
+    assert.equal(detail.studentName, 'Alice');
+    assert.equal(
+      (await req(path + '/received-responses/' + sent.id, 'GET', undefined, bob.cookie)).status,
+      403,
+    );
+    assert.equal(
+      (
+        await req(
+          base(otherCourse, a) + '/received-responses/' + sent.id,
+          'GET',
+          undefined,
+          teacher,
+        )
+      ).status,
+      404,
+    );
+    let page = await json(
+      await req(path + '/review-roster?state=submitted', 'GET', undefined, teacher),
+    );
+    assert.ok(page.students.some((row) => row.accountId === alice.account.id));
+    await json(
+      await req(path + '/received-responses/' + sent.id + '/grade', 'POST', {
+        version: 0,
+        scoreUnits: 0,
+        reason: null,
+      }),
+      201,
+    );
+    page = await json(await req(path + '/review-roster?state=graded', 'GET', undefined, teacher));
+    assert.equal(
+      page.students.find((row) => row.accountId === alice.account.id).grade.scoreUnits,
+      0,
+    );
+    assert.ok(
+      !(
+        await json(await req(path + '/review-roster?state=submitted', 'GET', undefined, teacher))
+      ).students.some((row) => row.accountId === alice.account.id),
+    );
+  });
+  test('la tabla distingue atraso y conserva finales al retirar una matrícula', async () => {
+    const a = await makeScheduled(await scheduleFrom(-60, 600));
+    const draft = await saveFor(a, bob.cookie);
+    const path = base(course, a);
+    const sent = (
+      await json(
+        await req(
+          path + '/my-response/send',
+          'POST',
+          { version: draft.version, assignmentVersion: a.version },
+          bob.cookie,
+        ),
+        201,
+      )
+    ).submission;
+    assert.equal(sent.timingStatus, 'late');
+    await owner.query('UPDATE auluniva.course_enrollments SET active=false WHERE id=$1', [
+      bob.enrollment.id,
+    ]);
+    try {
+      const rows = (
+        await json(await req(path + '/review-roster?state=late', 'GET', undefined, teacher))
+      ).students;
+      assert.ok(
+        rows.some((row) => row.accountId === bob.account.id && row.submissionId === sent.id),
+      );
+      assert.equal(
+        (await req(path + '/received-responses/' + sent.id, 'GET', undefined, bob.cookie)).status,
+        403,
+      );
+    } finally {
+      await owner.query('UPDATE auluniva.course_enrollments SET active=true WHERE id=$1', [
+        bob.enrollment.id,
+      ]);
+    }
+  });
+  test('la búsqueda pagina antes de exponer metadatos y permite 40 estudiantes en una consulta', async () => {
+    const a = await makeScheduled(await scheduleFrom(600));
+    const hash = (
+      await owner.query('SELECT password_hash FROM auluniva.users WHERE email=$1', [
+        'alice@example.test',
+      ])
+    ).rows[0].password_hash;
+    for (let n = 0; n < 52; n++) {
+      const user = randomUUID(),
+        account = randomUUID();
+      await owner.query(
+        'INSERT INTO auluniva.users(id,name,email,password_hash) VALUES($1,$2,$3,$4)',
+        [user, 'Roster ' + String(n).padStart(2, '0'), 'roster-' + n + '@example.test', hash],
+      );
+      await owner.query(
+        "INSERT INTO auluniva.institution_memberships(institution_id,user_id,role,activated_at) VALUES($1,$2,'student',now())",
+        [institution, user],
+      );
+      await owner.query(
+        'INSERT INTO auluniva.student_accounts(id,institution_id,user_id) VALUES($1,$2,$3)',
+        [account, institution, user],
+      );
+      await owner.query(
+        'INSERT INTO auluniva.course_enrollments(institution_id,course_id,account_id) VALUES($1,$2,$3)',
+        [institution, course.id, account],
+      );
+    }
+    const path = base(course, a) + '/review-roster?q=Roster&state=missing';
+    const first = await json(await req(path, 'GET', undefined, teacher));
+    assert.equal(first.total, 52);
+    assert.equal(first.students.length, 50);
+    assert.ok(first.nextCursor);
+    assert.ok(
+      first.students.every(
+        (row) => row.studentName.startsWith('Roster ') && row.state === 'missing',
+      ),
+    );
+    const second = await json(
+      await req(path + '&after=' + first.nextCursor, 'GET', undefined, teacher),
+    );
+    assert.equal(second.students.length, 2);
+    assert.equal(second.nextCursor, null);
+    assert.equal(
+      new Set([...first.students, ...second.students].map((row) => row.accountId)).size,
+      52,
+    );
+  });
   test('GradeSource limita notas al propio estudiante y exige revisión por curso para ver el grupo', async () => {
     const source = app.get(GRADE_SOURCE),
       token = (cookie) => cookie.slice(cookie.indexOf('=') + 1);
@@ -2048,6 +2224,66 @@ describe('Respuestas escritas privadas y recepción por curso', { concurrency: f
         }),
       )
     ).enrollment;
+  });
+  test('el recibo congela HTML sanitizado y formato incluso si la tarea cambia', async () => {
+    const rich = (
+      await json(
+        await req('courses/' + course.id + '/assignments', 'POST', {
+          title: 'Rich instructions snapshot',
+          instructions: '<p>Safe <strong>instructions</strong><script>x()</script></p>',
+          format: 'html',
+          state: 'published',
+          dueDate: null,
+        }),
+        201,
+      )
+    ).assignment;
+    const path = 'courses/' + course.id + '/assignments/' + rich.id;
+    assert.equal((await req(path + '/my-response', 'GET', undefined, teacher)).status, 403);
+    const draft = (
+      await json(
+        await req(
+          path + '/my-response/draft',
+          'POST',
+          { body: 'Student answer', version: 0, assignmentVersion: rich.version },
+          alice.cookie,
+        ),
+        201,
+      )
+    ).submission;
+    assert.equal(draft.assignment.format, 'html');
+    assert.equal(draft.assignment.instructions, '<p>Safe <strong>instructions</strong></p>');
+    const receipt = (
+      await json(
+        await req(
+          path + '/my-response/send',
+          'POST',
+          { version: draft.version, assignmentVersion: rich.version },
+          alice.cookie,
+        ),
+        201,
+      )
+    ).submission;
+    const edited = await req(path, 'PATCH', {
+      title: rich.title,
+      instructions: 'Plain new instructions',
+      format: 'plain',
+      dueDate: null,
+      state: 'published',
+      version: rich.version,
+    });
+    await json(edited);
+    const mine = (await json(await req(path + '/my-response', 'GET', undefined, alice.cookie)))
+      .submission;
+    assert.equal(mine.assignment.format, 'html');
+    assert.equal(mine.assignment.instructions, receipt.assignment.instructions);
+    await assert.rejects(
+      runtime.query(
+        'UPDATE auluniva.assignment_submissions SET snapshot_content_format=$1 WHERE id=$2',
+        ['plain', receipt.id],
+      ),
+      (error) => error.code === '23514',
+    );
   });
   test('recibo conserva datos tras reinicio; no se reviven sesiones terminadas', async () => {
     await app.close();

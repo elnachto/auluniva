@@ -1,16 +1,16 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
+import { useLocale } from '../i18n/locale-provider';
 import type { Course } from '../lib/course-client';
 import {
   sectionMessageKeys,
   type CourseLayoutDocument,
   type CourseSectionKey,
 } from '../lib/course-structure-client';
-import { useLocale } from '../i18n/locale-provider';
+import { Tabs } from './apertura';
 import { CourseAnnouncements } from './course-announcements';
 import { CourseAssignments } from './course-assignments';
 import { CourseUnits } from './course-units';
-import { WorkspaceTabs } from './ui/workspace-tabs';
 export function CourseContent({
   course,
   layout,
@@ -30,7 +30,6 @@ export function CourseContent({
   const [selected, setSelected] = useState<CourseSectionKey | null>(null);
   const sections = layout.blocks.filter((b) => b.enabled);
   const active = sections.find((b) => b.key === selected) ?? sections[0];
-  const [wide, setWide] = useState(false);
   const root = useRef<HTMLDivElement>(null),
     focusPanel = useRef(false);
   const entry =
@@ -41,17 +40,7 @@ export function CourseContent({
       focusPanel.current = false;
     }
   }, [selected]);
-  useEffect(() => {
-    if (!readingLayout) {
-      setWide(false);
-      return;
-    }
-    const media = window.matchMedia('(min-width: 72rem)');
-    const update = () => setWide(media.matches);
-    update();
-    media.addEventListener('change', update);
-    return () => media.removeEventListener('change', update);
-  }, [readingLayout]);
+
   if (!active)
     return (
       <p className="responsibility-panel" role="status">
@@ -60,11 +49,10 @@ export function CourseContent({
     );
   return (
     <div ref={root} className="course-content course-content--modular">
-      <WorkspaceTabs
+      <Tabs
         label={t('structure.sections')}
         value={active.key}
         onChange={setSelected}
-        orientation={readingLayout && wide ? 'vertical' : 'horizontal'}
         items={sections.map((b) => {
           const name = b.label || t(sectionMessageKeys[b.key]);
           const content =

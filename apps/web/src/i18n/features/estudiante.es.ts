@@ -44,4 +44,7 @@ export const estudiante = {
     'Cuando el equipo docente abra un cuestionario en este curso, aparecerá aquí.',
   'studentCourse.takeQuiz': 'Rendir cuestionario',
   'studentCourse.openAssignment': 'Ver tarea',
+  'studentHome.viewCalendar': 'Ver calendario',
+  'studentCourse.journeyShort': 'Tu recorrido.',
+  'studentCourse.gradesTab': 'Mis notas',
 } as const;

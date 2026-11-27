@@ -305,7 +305,7 @@ export class QuizzesService {
 
   getQuiz(token: string, courseId: string, quizId: string) {
     const id = requireUuid(quizId, 'quizId');
-    return this.courses.withCourseAccess(token, courseId, 'course:read', false, async (client, institution, _user, course) => {
+    return this.courses.withCourseAccess(token, courseId, 'course:read', false, async (client, institution, user, course) => {
       const canManage = course.permissions.includes('quiz:manage');
       const res = await client.query<QuizRow>(
         `${QUIZ_SELECT}
@@ -316,7 +316,31 @@ export class QuizzesService {
       if (!res.rowCount) throw new NotFoundException({ errorCode: 'NOT_FOUND', message: 'Cuestionario no disponible.' });
       const quiz = projectQuiz(res.rows[0]);
       if (!canManage) {
-        return { quiz };
+        let myAttempts = { count: 0, inProgressId: null as string | null, bestScoreUnits: null as number | null };
+        const studentRes = await client.query<{ id: string }>(
+          'SELECT id FROM auluniva.student_accounts WHERE institution_id=$1 AND user_id=$2 AND active',
+          [institution, user],
+        );
+        if (studentRes.rowCount) {
+          const attemptRows = (
+            await client.query<{ id: string; state: string; total_score_units: number }>(
+              `SELECT id, state, total_score_units FROM auluniva.quiz_attempts
+               WHERE institution_id=$1 AND course_id=$2 AND quiz_id=$3 AND account_id=$4`,
+              [institution, courseId, id, studentRes.rows[0].id],
+            )
+          ).rows;
+          for (const a of attemptRows) {
+            myAttempts.count += 1;
+            if (a.state === 'in_progress') myAttempts.inProgressId = a.id;
+            if (a.state === 'submitted') {
+              myAttempts.bestScoreUnits =
+                myAttempts.bestScoreUnits === null
+                  ? a.total_score_units
+                  : Math.max(myAttempts.bestScoreUnits, a.total_score_units);
+            }
+          }
+        }
+        return { quiz: { ...quiz, myAttempts } };
       }
       const items = (
         await client.query<{

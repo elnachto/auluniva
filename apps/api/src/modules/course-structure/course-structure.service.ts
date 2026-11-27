@@ -21,6 +21,7 @@ interface UnitRow {
   id: string;
   title: string;
   content: string;
+  content_format: 'plain' | 'html';
   state: UnitInput['state'];
   position: number;
   version: number;
@@ -28,12 +29,14 @@ interface UnitRow {
   updated_at: Date;
   last_position: number;
 }
-const columns = 'u.id,u.title,u.content,u.state,u.position,u.version,u.created_at,u.updated_at';
+const columns =
+  'u.id,u.title,u.content,u.content_format,u.state,u.position,u.version,u.created_at,u.updated_at';
 const select = `SELECT ${columns},(SELECT max(position) FROM auluniva.course_units WHERE institution_id=u.institution_id AND course_id=u.course_id) AS last_position FROM auluniva.course_units u`;
 const unit = (r: UnitRow, manage: boolean) => ({
   id: r.id,
   title: r.title,
   content: r.content,
+  format: r.content_format,
   state: r.state,
   version: r.version,
   createdAt: r.created_at.toISOString(),
@@ -150,8 +153,8 @@ export class CourseStructureService {
       );
       const r = (
         await c.query<{ id: string }>(
-          'INSERT INTO auluniva.course_units(institution_id,course_id,title,content,state,position) VALUES($1,$2,$3,$4,$5,$6) RETURNING id',
-          [i, id, input.title, input.content, input.state, position],
+          'INSERT INTO auluniva.course_units(institution_id,course_id,title,content,state,position,content_format) VALUES($1,$2,$3,$4,$5,$6,$7) RETURNING id',
+          [i, id, input.title, input.content, input.state, position, input.format ?? 'plain'],
         )
       ).rows[0];
       await this.event(c, i, id, u, r.id, 'unit.created', {
@@ -167,8 +170,8 @@ export class CourseStructureService {
       const before = await this.getUnit(c, i, id, unitId);
       if (before.version !== input.version) throw conflict();
       await c.query(
-        'UPDATE auluniva.course_units SET title=$4,content=$5,state=$6,version=version+1,updated_at=now() WHERE institution_id=$1 AND course_id=$2 AND id=$3',
-        [i, id, unitId, input.title, input.content, input.state],
+        'UPDATE auluniva.course_units SET title=$4,content=$5,state=$6,content_format=$7,version=version+1,updated_at=now() WHERE institution_id=$1 AND course_id=$2 AND id=$3',
+        [i, id, unitId, input.title, input.content, input.state, input.format ?? 'plain'],
       );
       await this.event(c, i, id, u, unitId, 'unit.updated', {
         before: { version: before.version, state: before.state },
@@ -176,6 +179,7 @@ export class CourseStructureService {
         fields: [
           ...(before.title !== input.title ? ['title'] : []),
           ...(before.content !== input.content ? ['content'] : []),
+          ...(before.content_format !== (input.format ?? 'plain') ? ['format'] : []),
           ...(before.state !== input.state ? ['state'] : []),
         ],
       });

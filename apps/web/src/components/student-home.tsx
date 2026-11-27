@@ -1,11 +1,11 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { formatDeadline } from '@auluniva/scheduling';
+import { formatDate, formatDateTime, formatRelativeDays } from '../lib/format-date';
 import { useLocale } from '../i18n/locale-provider';
 import type { AccountSession } from '../lib/identity-client';
 import { readCourseOverview, type CourseOverview } from '../lib/course-client';
-import { daysUntilDate, readCalendarEvents, type CalendarEvent } from '../lib/calendar-client';
+import { readCalendarEvents, type CalendarEvent } from '../lib/calendar-client';
 import {
   ArrowLink,
   EmptyState,
@@ -54,13 +54,6 @@ export function StudentHome({ session }: { session: AccountSession }) {
   const courses = overview?.courses ?? [];
   const firstCourse = courses[0] ?? null;
 
-  function countdownLabel(dueDate: string): string {
-    const delta = daysUntilDate(dueDate);
-    if (delta <= 0) return t('studentHome.today');
-    if (delta === 1) return t('studentHome.tomorrow');
-    return t('studentHome.daysLeft', { count: String(delta) });
-  }
-
   return (
     <div className="ap3-canvas ap3-student-home">
       <PageHeading
@@ -85,8 +78,13 @@ export function StudentHome({ session }: { session: AccountSession }) {
 
       <section className="ap3-home-section" aria-labelledby="upcoming-heading">
         <div className="ap3-home-section-head">
-          <h2 id="upcoming-heading">{t('studentHome.upcomingTitle')}</h2>
-          <p>{t('studentHome.upcomingNote')}</p>
+          <div>
+            <h2 id="upcoming-heading">{t('studentHome.upcomingTitle')}</h2>
+            <p>{t('studentHome.upcomingNote')}</p>
+          </div>
+          <ArrowLink href="/aula/calendario" tone="brand">
+            {t('studentHome.viewCalendar')}
+          </ArrowLink>
         </div>
 
         {loading ? (
@@ -98,22 +96,23 @@ export function StudentHome({ session }: { session: AccountSession }) {
             description={t('studentHome.upcomingEmptyBody')}
             action={
               <ArrowLink href="/aula/calendario" tone="brand">
-                {t('calendar.title')}
+                {t('studentHome.viewCalendar')}
               </ArrowLink>
             }
           />
         ) : (
           <StackDeck
             ariaLabel={t('studentHome.upcomingTitle')}
-            items={events.slice(0, 6).map((ev) => ({
+            items={events.slice(0, 4).map((ev) => ({
               id: `${ev.source}-${ev.id}`,
               kind: ev.source === 'quiz' ? 'quiz' : 'assignment',
               kindLabel: t(ev.source === 'quiz' ? 'calendar.sourceQuiz' : 'calendar.sourceAssignment'),
               title: ev.title,
               course: ev.courseName,
-              dueLabel:
-                ev.at && ev.timeZone ? formatDeadline(locale, ev.at, ev.timeZone) : ev.dueDate,
-              countdown: countdownLabel(ev.dueDate),
+              dueLabel: ev.at
+                ? formatDateTime(ev.at, locale, ev.timeZone ?? undefined)
+                : formatDate(ev.dueDate, locale),
+              countdown: formatRelativeDays(ev.dueDate, locale),
               actionLabel: t('studentHome.openActivity'),
               href:
                 ev.source === 'quiz'

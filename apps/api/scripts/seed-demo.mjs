@@ -1,4 +1,6 @@
-import { existsSync, readFileSync } from 'node:fs';
+import { createHash, randomUUID } from 'node:crypto';
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { Client } from 'pg';
 import { hashPassword } from '../dist/modules/identity/identity.security.js';
@@ -607,6 +609,79 @@ async function run() {
             ],
           );
         }
+      }
+
+      const storageRoot = resolve(process.env.FILE_STORAGE_DIR || join(ROOT_DIR, 'apps', 'api', 'storage', 'files'));
+      const pdfTitle = `Guía de estudio · ${spec.nombre}`;
+      const existingPdfMat = await client.query(
+        'SELECT id FROM auluniva.course_materials WHERE institution_id=$1 AND course_id=$2 AND title=$3',
+        [institutionId, courseId, pdfTitle],
+      );
+      if (!existingPdfMat.rowCount) {
+        const pdfBytes = Buffer.from(
+          `%PDF-1.4\n1 0 obj << /Type /Catalog /Pages 2 0 R >> endobj\n2 0 obj << /Type /Pages /Kids [3 0 R] /Count 1 >> endobj\n3 0 obj << /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] >> endobj\ntrailer << /Root 1 0 R >>\n%%EOF\n`,
+          'utf8',
+        );
+        const fileId = randomUUID();
+        const storageKey = `${institutionId}/${courseId}/${fileId}.pdf`;
+        const diskPath = join(storageRoot, storageKey);
+        mkdirSync(dirname(diskPath), { recursive: true });
+        writeFileSync(diskPath, pdfBytes);
+        const sha256 = createHash('sha256').update(pdfBytes).digest('hex');
+        await client.query(
+          `INSERT INTO auluniva.stored_files (
+             id, institution_id, course_id, owner_user_id, purpose, original_name, mime_type, byte_size, sha256, storage_key
+           ) VALUES ($1,$2,$3,$4,'material',$5,'application/pdf',$6,$7,$8)`,
+          [fileId, institutionId, courseId, teacherUserId, `guia-${courseCode}.pdf`, pdfBytes.length, sha256, storageKey],
+        );
+        await client.query(
+          `INSERT INTO auluniva.course_materials (
+             institution_id, course_id, unit_id, title, description, kind, file_id, state, position, created_by
+           ) VALUES ($1,$2,$3,$4,$5,'file',$6,'published',1,$7)`,
+          [
+            institutionId,
+            courseId,
+            unitIds[0],
+            pdfTitle,
+            `Lectura introductoria y ejercicios resueltos de ${spec.nombre}.`,
+            fileId,
+            teacherUserId,
+          ],
+        );
+      }
+
+      const linkTitle = `Documentación de referencia (${spec.codigo})`;
+      const existingLinkMat = await client.query(
+        'SELECT id FROM auluniva.course_materials WHERE institution_id=$1 AND course_id=$2 AND title=$3',
+        [institutionId, courseId, linkTitle],
+      );
+      if (!existingLinkMat.rowCount) {
+        await client.query(
+          `INSERT INTO auluniva.course_materials (
+             institution_id, course_id, unit_id, title, description, kind, external_url, state, position, created_by
+           ) VALUES ($1,$2,$3,$4,$5,'link',$6,'published',2,$7)`,
+          [
+            institutionId,
+            courseId,
+            unitIds[1],
+            linkTitle,
+            'Guía interactiva y referencia oficial de estándares.',
+            'https://developer.mozilla.org/es/',
+            teacherUserId,
+          ],
+        );
+      }
+
+      const existingCats = await client.query(
+        'SELECT count(*)::int AS c FROM auluniva.course_grade_categories WHERE institution_id=$1 AND course_id=$2',
+        [institutionId, courseId],
+      );
+      if (existingCats.rows[0].c === 0) {
+        await client.query(
+          `INSERT INTO auluniva.course_grade_categories (institution_id, course_id, name, source, weight_percent, position)
+           VALUES ($1,$2,'Tareas','assignment',60,1), ($1,$2,'Cuestionarios','quiz',40,2)`,
+          [institutionId, courseId],
+        );
       }
     }
 

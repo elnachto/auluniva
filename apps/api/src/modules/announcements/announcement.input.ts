@@ -1,6 +1,8 @@
+import { contentFormat, richText, type ContentFormat } from '../../contracts/rich-text.js';
 import { BadRequestException } from '@nestjs/common';
 import { parseCourseId } from '../courses/course.input.js';
 export interface AnnouncementInput {
+  format?: ContentFormat;
   title: string;
   body: string;
 }
@@ -22,7 +24,7 @@ function text(value: Record<string, unknown>): AnnouncementInput {
   if (typeof value.title !== 'string' || typeof value.body !== 'string')
     throw new BadRequestException();
   const title = value.title.trim(),
-    body = value.body.trim();
+    body = richText(value.body, contentFormat(value.format));
   const controls = /[\u0000-\u001f\u007f-\u009f\u202a-\u202e\u2066-\u2069]/u;
   if (
     title.length < 2 ||
@@ -33,13 +35,13 @@ function text(value: Record<string, unknown>): AnnouncementInput {
     controls.test(body.replace(/[\n\r\t]/g, ''))
   )
     throw new BadRequestException();
-  return { title, body };
+  return { title, body, format: contentFormat(value.format) };
 }
 export function announcementInput(value: unknown) {
-  return text(fields(value, ['title', 'body']));
+  return text(fields(value, ['format', 'title', 'body']));
 }
 export function announcementUpdate(value: unknown): AnnouncementUpdate {
-  const v = fields(value, ['title', 'body', 'active', 'version']);
+  const v = fields(value, ['format', 'title', 'body', 'active', 'version']);
   if (
     typeof v.active !== 'boolean' ||
     !Number.isSafeInteger(v.version) ||

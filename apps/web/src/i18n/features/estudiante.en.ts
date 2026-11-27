@@ -46,4 +46,7 @@ export const estudiante: Record<keyof typeof spanish, string> = {
     'When the teaching team opens a quiz in this course, it will appear here.',
   'studentCourse.takeQuiz': 'Take quiz',
   'studentCourse.openAssignment': 'Open assignment',
+  'studentHome.viewCalendar': 'View calendar',
+  'studentCourse.journeyShort': 'Your journey.',
+  'studentCourse.gradesTab': 'My grades',
 };

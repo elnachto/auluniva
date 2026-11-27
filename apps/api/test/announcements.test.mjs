@@ -574,4 +574,24 @@ describe('Anuncios y autorización por curso', { concurrency: false }, () => {
     await owner.query('UPDATE auluniva.sessions SET expires_at=now() WHERE token_hash=$1', [hash]);
     assert.equal((await request(base(), 'GET', undefined, editor)).status, 401);
   });
+  test('HTML de anuncio se limpia al guardar y exige gestión', async () => {
+    const data = {
+      title: 'Rich announcement',
+      body: '<p>Safe <strong>news</strong><img src="javascript:x" alt="x"></p>',
+      format: 'html',
+    };
+    assert.equal((await request(base(), 'POST', data, '')).status, 401);
+    assert.equal((await request(base(), 'POST', data, reader)).status, 403);
+    const row = (await json(await request(base(), 'POST', data), 201)).announcement;
+    assert.equal(row.body, '<p>Safe <strong>news</strong></p>');
+    assert.equal(row.format, 'html');
+    const stored = (
+      await owner.query(
+        'SELECT body,content_format FROM auluniva.course_announcements WHERE id=$1',
+        [row.id],
+      )
+    ).rows[0];
+    assert.equal(stored.body, row.body);
+    assert.equal(stored.content_format, 'html');
+  });
 });

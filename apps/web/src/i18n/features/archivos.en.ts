@@ -1,3 +1,30 @@
 import type { archivos as spanish } from './archivos.es.ts';
 
-export const archivos: Record<keyof typeof spanish, string> = {};
+export const archivos: Record<keyof typeof spanish, string> = {
+  'files.title': 'Materials and files',
+  'files.headingPrimary': 'Materials.',
+  'files.headingSecondary': 'Files and links.',
+  'files.dropPrompt': 'Drag files here or click to browse.',
+  'files.dropHelp': 'Up to {maxFiles} files · Max 25 MB each (PDF, images, Office, ZIP, or text).',
+  'files.chooseFiles': 'Choose files',
+  'files.uploading': 'Uploading {name} ({percent}%)…',
+  'files.remove': 'Remove',
+  'files.download': 'Download',
+  'files.openLink': 'Open link',
+  'files.materialLabel': 'Material',
+  'files.limitReached': 'Maximum of {maxFiles} attachments reached.',
+  'files.tooLarge': 'File exceeds the 25 MB limit.',
+  'files.addMaterial': 'Add material',
+  'files.kindFile': 'File',
+  'files.kindLink': 'External link',
+  'files.titleLabel': 'Material title',
+  'files.descriptionLabel': 'Short description',
+  'files.urlLabel': 'Web address (https://...)',
+  'files.unitLabel': 'Unit',
+  'files.noUnitOption': 'No unit',
+  'files.publishNow': 'Publish',
+  'files.draftState': 'Draft',
+  'files.publishedState': 'Published',
+  'files.emptyTitle': 'No materials in this course yet.',
+  'files.emptyBody': 'Upload PDF guides, notes, or external links to show them in the course journey.',
+};

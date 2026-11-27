@@ -28,6 +28,7 @@ export function ChoiceField<T extends string>({
               type="radio"
               name={name}
               value={option.value}
+              aria-label={typeof option.label === 'string' ? option.label : undefined}
               checked={value === option.value}
               onChange={() => onChange(option.value)}
             />
