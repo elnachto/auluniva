@@ -49,4 +49,16 @@ export const estudiante: Record<keyof typeof spanish, string> = {
   'studentHome.viewCalendar': 'View calendar',
   'studentCourse.journeyShort': 'Your journey.',
   'studentCourse.gradesTab': 'My grades',
+  'demoAccounts.title': 'Try the demo.',
+  'demoAccounts.subtitle': 'Three roles ready to explore.',
+  'demoAccounts.note':
+    'Public demonstration accounts with sample data. Copy each credential and sign in from Access.',
+  'demoAccounts.roleStudent': 'Student',
+  'demoAccounts.roleTeacher': 'Teacher',
+  'demoAccounts.roleAdmin': 'Administration',
+  'demoAccounts.emailLabel': 'Email',
+  'demoAccounts.passwordLabel': 'Password',
+  'demoAccounts.copy': 'Copy',
+  'demoAccounts.copied': 'Copied',
+  'demoAccounts.goToAccess': 'Go to Sign in',
 };

@@ -95,3 +95,20 @@ Roles probados: **Estudiante** (`ana.quispe@demo.auluniva.test`), **Docente** (`
 | Calendario (`/aula/calendario` y `/administracion/calendario`) | OK | OK | Agenda y vista mes, sin ISO ni `GMT-4` |
 | Editor enriquecido (TipTap en *Nueva tarea*) | OK | OK | Barra con 9 controles funcionales |
 | Administración: Docentes, CSV estudiantes, Matrícula masiva, Planificación, Organización, Studio | OK | OK | Sin desbordamiento ni errores de consola (salvo `QA-01`..`QA-04` anotados arriba) |
+
+---
+
+## 5. Barrido final de presentación (Ronda 9)
+
+Fecha: 2026-11-27 · Rama: `ronda9/detalles` (base `8306a13`).
+
+- **Estado de hallazgos previos (`QA-01` a `QA-05`):** todos resueltos y verificados en vivo:
+  - `QA-01`: `0` respuestas `403` en `/administracion/cursos` como docente.
+  - `QA-02`: `0` fechas con segundos o `GMT` en `/administracion` y todo el LMS.
+  - `QA-03`: `.institutional-shell` en `#ffffff` (`rgb(255, 255, 255)`) en los tres roles.
+  - `QA-04`: enlace **Docentes** presente en la barra lateral de administración.
+  - `QA-05`: selección inicial y atajos `J`/`K`/`N` activos al abrir *Entregas recibidas*; filas compactas, fechas en una línea (`24 nov · 01:03`), `—` cuando no hay nota y `::backdrop` desenfocado sin texto legible detrás del diálogo.
+- **Barrido automatizado (37 combinaciones ruta × viewport a 1280 px y 375 px):**
+  - Portada pública (`/`, `/acceso`), Estudiante (`/aula`, `/aula/calendario`, `/aula/cursos/[id]`), Docente (`/administracion`, `/administracion/cursos`, *Entregas recibidas*, `/calificaciones`, `/materiales`, `/cuestionarios`, `/foros`) y Administración (`/administracion`, `/cursos`, `/docentes`, `/estudiantes`, `/asignaturas`, `/planificacion`, `/organizacion`).
+  - **Resultado:** `37/37` en verde (`0` desbordamientos horizontales, `0` alertas `[role="alert"]`, `0` errores API `>= 400`, `0` celdas rotas ni botones recortados, y todos los estados vacíos de las zonas propias renderizan `EmptyState` con `VolumeObject`).
+  - **Pendientes fuera de zonas propias:** ninguno bloqueante detectado en este barrido.

@@ -164,12 +164,22 @@ html:has(.submission-dialog[open]) {
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
+.submission-dialog::backdrop {
+  background: rgb(17 17 17 / 58%);
+  backdrop-filter: blur(8px);
+}
+@media (prefers-reduced-transparency: reduce) {
+  .submission-dialog::backdrop {
+    backdrop-filter: none;
+    background: rgb(17 17 17 / 78%);
+  }
+}
 .submission-dialog--review {
   width: min(80rem, calc(100% - 2rem));
 }
 .submission-review-layout {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr);
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 1.2fr);
   gap: var(--space-8);
 }
 .submission-review-layout > * {
@@ -180,7 +190,7 @@ html:has(.submission-dialog[open]) {
   flex-wrap: wrap;
   align-items: end;
   gap: var(--space-4);
-  margin-block: var(--space-6);
+  margin-block: var(--space-5);
 }
 .submission-review-search > div {
   flex: 1 1 10rem;
@@ -193,21 +203,23 @@ html:has(.submission-dialog[open]) {
 .submission-review-search select {
   width: 100%;
 }
+.submission-review-table-wrap {
+  overflow-x: auto;
+}
 .submission-review-table {
   width: 100%;
-  table-layout: fixed;
   border-collapse: collapse;
+  font-size: 0.875rem;
 }
 .submission-review-table caption {
   text-align: start;
-  padding-block: var(--space-4);
+  padding-block: var(--space-3);
 }
 .submission-review-table th,
 .submission-review-table td {
   text-align: start;
-  vertical-align: top;
-  overflow-wrap: anywhere;
-  padding: var(--space-3);
+  vertical-align: middle;
+  padding: 0.45rem 0.625rem;
   border-bottom: 1px solid var(--ap3-line);
 }
 .submission-review-table tr[data-selected='true'] {
@@ -215,11 +227,16 @@ html:has(.submission-dialog[open]) {
 }
 .submission-review-table button {
   max-width: 100%;
+  min-height: 2.125rem;
+  padding: 0.35rem 0.75rem;
+  font-size: 0.875rem;
   text-align: start;
   overflow-wrap: anywhere;
 }
-.submission-review-table th:first-child {
-  width: 32%;
+.submission-review-date,
+.submission-review-grade {
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
 }
 @media (max-width: 64rem) {
   .submission-review-layout {

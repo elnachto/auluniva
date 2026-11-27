@@ -1,8 +1,12 @@
 import Link from 'next/link';
+import { cookies, headers } from 'next/headers';
 import { CustomizationAccent } from '../components/customization-accent';
+import { DemoAccountsSection } from '../components/demo-accounts-section';
 import { MotionFrame } from '../components/motion-frame';
 import { SiteHeader, SiteFooter } from '../components/site-chrome';
 import { IdentitySculpture } from '../components/identity-sculpture';
+import { localeCookie, resolveLocale } from '../i18n/catalog';
+import { isPublicDemoAccountsEnabled } from '../lib/demo-accounts';
 
 const SHOWCASE_ITEMS = [
   {
@@ -37,7 +41,14 @@ const SHOWCASE_ITEMS = [
   },
 ] as const;
 
-export default function ProjectPage() {
+export default async function ProjectPage() {
+  const showDemoAccounts = isPublicDemoAccountsEnabled(process.env);
+  const locale = showDemoAccounts
+    ? resolveLocale(
+        (await cookies()).get(localeCookie)?.value,
+        (await headers()).get('accept-language') ?? '',
+      )
+    : 'es';
   return (
     <div className="public-shell">
       <SiteHeader />
@@ -227,6 +238,8 @@ export default function ProjectPage() {
               </div>
             </dl>
           </section>
+
+          {showDemoAccounts ? <DemoAccountsSection locale={locale} /> : null}
 
           <section className="closing-invitation" aria-labelledby="closing-title">
             <h2 id="closing-title">
