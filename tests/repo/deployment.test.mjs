@@ -28,6 +28,15 @@ test('Compose mantiene DB/API privadas y añade únicamente la entrada HTTPS del
   assert.equal(vps.services.api.ports, undefined);
 });
 
+test('Caddy envía www al dominio principal conservando la ruta', () => {
+  const source = read('deploy/Caddyfile').replaceAll('\r\n', '\n');
+  assert.match(
+    source,
+    /^www\.auluniva\.org \{\n  redir https:\/\/auluniva\.org\{uri\} permanent\n\}$/m,
+  );
+  assert.match(source, /^auluniva\.org \{$/m);
+});
+
 test('Git ignora datos privados y conserva las plantillas de entorno', () => {
   const paths = [
     '.env',

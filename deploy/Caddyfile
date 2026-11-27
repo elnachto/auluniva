@@ -1,3 +1,7 @@
+www.auluniva.org {
+  redir https://auluniva.org{uri} permanent
+}
+
 auluniva.org {
   encode zstd gzip
 
