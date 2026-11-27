@@ -7,6 +7,8 @@
     "node": ">=24.15.0 <25"
   },
   "scripts": {
+    "test:aula": "pnpm --filter @auluniva/web exec node --test test/draft-autosave.test.mjs test/submission-decision.test.mjs test/choice-field-accessibility.test.mjs",
+    "test:submission-roster": "pnpm --filter @auluniva/api build && pnpm --filter @auluniva/api exec node --test test/submission-roster-input.test.mjs",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "lint": "eslint . --max-warnings 0",
@@ -43,12 +45,7 @@
     "test:apertura": "pnpm --filter @auluniva/web test:apertura"
   },
   "devDependencies": {
-    "@typescript-eslint/parser": "8.48.0",
-    "eslint": "9.39.1",
-    "prettier": "3.7.4"
-  },
-  "devDependencies": {
-    "@typescript-eslint/parser": "8.48.0",
+    "@typescript-eslint/parser": "8.74.0",
     "eslint": "9.39.1",
     "prettier": "3.7.4"
   },

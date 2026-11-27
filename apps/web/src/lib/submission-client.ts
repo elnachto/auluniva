@@ -268,3 +268,29 @@ export async function publishGrade(
   if (!result || !grade(result.grade)) throw new UiError('error.unconfirmed');
   return result.grade;
 }
+
+export async function readReceivedResponse(
+  course: string,
+  assignmentId: string,
+  submissionId: string,
+  signal?: AbortSignal,
+) {
+  const result = (await request(
+    course,
+    assignmentId,
+    'received-responses/' + encodeURIComponent(submissionId),
+    undefined,
+    signal,
+  )) as { submission: unknown } | null;
+  if (
+    !result ||
+    !submission(result.submission) ||
+    result.submission.state !== 'submitted' ||
+    !('studentName' in result.submission) ||
+    typeof result.submission.studentName !== 'string'
+  )
+    throw new UiError('error.unexpected');
+  return result.submission as WrittenSubmission & { studentName: string };
+}
+
+export { request as requestSubmission, grade as isSubmissionGrade };

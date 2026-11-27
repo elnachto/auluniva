@@ -10,12 +10,14 @@ import { GRADE_SOURCE } from '../../contracts/grade-source.js';
 import { AGENDA_SOURCE } from '../../contracts/agenda-source.js';
 import { AssignmentGradesSource } from './assignment-grades.source.js';
 import { AssignmentAgendaSource } from './assignment-agenda.source.js';
+import { SubmissionRosterService } from './submission-roster.service.js';
 @Module({
   imports: [CoursesModule, DatabaseModule, IdentityModule],
   controllers: [AssignmentsController, SubmissionsController],
   providers: [
     AssignmentsService,
     SubmissionsService,
+    SubmissionRosterService,
     AssignmentGradesSource,
     AssignmentAgendaSource,
     { provide: GRADE_SOURCE, useExisting: AssignmentGradesSource },

@@ -303,6 +303,41 @@ export class SubmissionsService {
       },
     );
   }
+  readReceived(token: string, courseId: string, assignmentId: string, submissionId: string) {
+    return this.courses.withCourseAccess(
+      token,
+      courseId,
+      'submission:review',
+      false,
+      async (client, institution) => {
+        await this.assignment(client, institution, courseId, assignmentId, false);
+        const row = (
+          await client.query<ResponseRow>(
+            `SELECT ${columns},person.name AS student_name
+        FROM auluniva.assignment_submissions s JOIN auluniva.users person ON person.id=s.user_id
+        WHERE s.institution_id=$1 AND s.course_id=$2 AND s.assignment_id=$3 AND s.id=$4 AND s.state='submitted'`,
+            [institution, courseId, assignmentId, submissionId],
+          )
+        ).rows[0];
+        if (!row) throw new NotFoundException({ errorCode: 'ASSIGNMENT_UNAVAILABLE' });
+        return {
+          submission: {
+            ...project(row),
+            studentName: row.student_name!,
+            feedback: await this.feedback(
+              client,
+              institution,
+              courseId,
+              assignmentId,
+              submissionId,
+            ),
+            grade: await this.grade(client, institution, courseId, assignmentId, submissionId),
+          },
+        };
+      },
+    );
+  }
+
   private async latestGrades(
     client: PoolClient,
     institution: string,
