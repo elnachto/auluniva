@@ -2,7 +2,7 @@ import { Controller, Get, Query, Req } from '@nestjs/common';
 import { RequirePermission, type AuthorizedRequest } from '../identity/access.policy.js';
 import { CalendarService } from './calendar.service.js';
 
-@Controller('v1/calendar')
+@Controller('calendar')
 export class CalendarController {
   constructor(private readonly calendar: CalendarService) {}
 

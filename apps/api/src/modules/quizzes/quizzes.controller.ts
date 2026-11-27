@@ -2,7 +2,7 @@ import { Body, Controller, Delete, Get, Param, Patch, Post, Put, Query, Req } fr
 import { RequirePermission, type AuthorizedRequest } from '../identity/access.policy.js';
 import { QuizzesService } from './quizzes.service.js';
 
-@Controller('v1/courses/:courseId')
+@Controller('courses/:courseId')
 export class QuizzesController {
   constructor(private readonly quizzes: QuizzesService) {}
 
