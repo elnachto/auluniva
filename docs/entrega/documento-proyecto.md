@@ -272,30 +272,43 @@ Todos los roles ingresan desde `/acceso` con su correo y contraseña. El sistema
 
 ![Recorrido del curso para estudiante](capturas/03-estudiante-curso.png)
 
-![Foro de consultas con respuestas anidadas](capturas/04-estudiante-foros.png)
+![Rendición de cuestionario en curso con mapa de preguntas](capturas/04-estudiante-cuestionario-curso.png)
 
-![Panel de notificaciones en móvil 375 px](capturas/05-estudiante-notificaciones-movil.png)
+![Resultado de cuestionario enviado](capturas/05-estudiante-cuestionario-resultado.png)
+
+![Mis notas del estudiante](capturas/06-estudiante-mis-notas.png)
+
+![Foro de consultas con respuestas anidadas](capturas/07-estudiante-foros.png)
+
+![Panel de notificaciones en móvil 375 px](capturas/08-estudiante-notificaciones-movil.png)
 
 ### 9.3 Rol Docente (`/administracion`)
 El docente accede únicamente a los cursos donde tiene concesión activa (`teaching_grants`). Desde cada curso puede gestionar:
 - **Materiales (`/administracion/cursos/:id/materiales`):** subir archivos (arrastrar y soltar con progreso real) o añadir enlaces externos por unidad, publicar o mantener en borrador.
-- **Tareas y entregas:** crear tareas con horarios/cierres, revisar el listado de entregas recibidas, descargar adjuntos de entregas enviadas, publicar devoluciones y calificar con historial versionado.
+- **Tareas y entregas:** crear tareas con horarios/cierres, revisar el listado de entregas recibidas con atajos `J`/`K`/`N`, descargar adjuntos de entregas enviadas, publicar devoluciones y calificar con historial versionado.
 - **Cuestionarios:** administrar banco de preguntas, configurar políticas de intentos/resultados, revisar estadísticas y calificar preguntas de ensayo.
 - **Libro de calificaciones (`/administracion/cursos/:id/calificaciones`):** ponderar categorías (tareas/cuestionarios), ver promedios finales y exportar CSV para Excel en español.
 - **Foros (`/administracion/cursos/:id/foros`):** crear foros de anuncios o debate y moderar temas/respuestas (`Fijar`, `Cerrar`, `Ocultar`).
 
-![Libro de calificaciones docente](capturas/06-docente-calificaciones.png)
+![Tabla de corrección docente con entregas recibidas y adjuntos](capturas/09-docente-correccion.png)
 
-![Gestión docente de materiales y archivos](capturas/07-docente-materiales.png)
+![Libro de calificaciones docente](capturas/10-docente-calificaciones.png)
+
+![Gestión docente de materiales y archivos](capturas/11-docente-materiales.png)
 
 ### 9.4 Rol Administración (`/administracion`)
 La cuenta administradora centraliza la configuración institucional:
-- **Sedes y áreas (`/administracion/organizacion`):** estructura organizativa y responsables por área.
-- **Asignaturas y Planificación (`/administracion/asignaturas`, `/administracion/planificacion`):** catálogo académico, periodos, grupos e integrantes.
-- **Estudiantes (`/administracion/estudiantes`) y Cursos (`/administracion/cursos`):** invitaciones, matrículas y concesiones docentes.
+- **Inicio (`/administracion`):** indicadores de cursos, estudiantes, docentes, entregas calificadas y actividad reciente.
+- **Docentes (`/administracion/docentes`):** invitación individual o por CSV y asignación de cursos con plantillas de acceso.
+- **Estudiantes (`/administracion/estudiantes`):** importación masiva desde CSV con vista previa, invitaciones y matrícula masiva desde cada curso.
+- **Sedes y áreas (`/administracion/organizacion`), Asignaturas y Periodos:** estructura organizativa, catálogo académico y planificación.
 - **Apariencia (`/administracion/apariencia`):** Auluniva Studio para personalizar y publicar el tema institucional.
 
-![Inicio de administración](capturas/08-admin-inicio.png)
+![Inicio de administración con indicadores en vivo](capturas/12-admin-inicio.png)
+
+![Gestión e invitación de docentes](capturas/13-admin-docentes.png)
+
+![Importación masiva de estudiantes desde CSV](capturas/14-admin-importar-csv.png)
 
 ---
 
