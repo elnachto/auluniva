@@ -27,6 +27,7 @@ export const apiPostgresTests = [
   'group-members.test.mjs',
   'identity.test.mjs',
   'installation.test.mjs',
+  'integration.test.mjs',
   'organization-structure.test.mjs',
   'organization.test.mjs',
   'responsibilities.test.mjs',
