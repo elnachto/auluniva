@@ -7,6 +7,11 @@
     "node": ">=24.15.0 <25"
   },
   "scripts": {
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "lint": "eslint . --max-warnings 0",
+    "test:base": "node --test apps/web/test/session-store.test.mjs apps/web/test/i18n-features.test.mjs apps/web/test/course-code.test.mjs",
+    "db:prepare:gpt": "node apps/api/scripts/prepare-gpt-database.mjs",
     "dev": "pnpm --parallel --filter @auluniva/api --filter @auluniva/web run dev",
     "build": "pnpm -r run build",
     "typecheck": "pnpm -r run typecheck",
@@ -35,6 +40,11 @@
     "test:course-structure": "pnpm --filter @auluniva/appearance test && pnpm --filter @auluniva/api build && pnpm --filter @auluniva/api test:course-structure",
     "test:submissions": "pnpm --filter @auluniva/api build && pnpm --filter @auluniva/api test:submissions",
     "test:scheduling": "pnpm --filter @auluniva/scheduling test"
+  },
+  "devDependencies": {
+    "@typescript-eslint/parser": "8.48.0",
+    "eslint": "9.39.1",
+    "prettier": "3.7.4"
   },
   "license": "GPL-3.0-or-later",
   "pnpm": {

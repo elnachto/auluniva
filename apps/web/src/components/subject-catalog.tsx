@@ -1,27 +1,38 @@
 'use client';
+import { useSession } from './session-provider';
 import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react';
 import { useLocale } from '../i18n/locale-provider';
 import type { MessageKey } from '../i18n/catalog';
 import Link from 'next/link';
-import { can, readAccountSession, type AccountSession } from '../lib/identity-client';
+import { can, type AccountSession } from '../lib/identity-client';
 import { createSubject, readSubjects, updateSubject, SubjectAccessError, type Subject, type SubjectPage, type SubjectDraft } from '../lib/subjects-client';
 import { errorKey } from '../lib/ui-error';
 const blank = (): SubjectDraft => ({ name: '', code: '', description: '' });
 export function SubjectCatalog() {
+  const { session: currentSession, loading: sessionLoading } = useSession();
   const { t, date } = useLocale();
   const [session,setSession]=useState<AccountSession|null>(null);
   const mayManage=!!session && can(session,'subject:update') && can(session,'subject:create');
   const onAccessLost=useCallback(()=>{setSession(null);},[]);
-  const [page,setPage]=useState<SubjectPage|null>(null); const [after,setAfter]=useState<string|null>(null); const [attempt,setAttempt]=useState(0);
-  const [loading,setLoading]=useState(true); const [busy,setBusy]=useState(false); const [editor,setEditor]=useState<{ row: Subject|null }|null>(null);
-  const [draft,setDraft]=useState<SubjectDraft>(blank); const [active,setActive]=useState(true); const [blocked,setBlocked]=useState(false);
-  const [error,setError]=useState<MessageKey|null>(null); const [saved,setSaved]=useState(false);
+  const [page,setPage]=useState<SubjectPage|null>(null);
+  const [after,setAfter]=useState<string|null>(null);
+  const [attempt,setAttempt]=useState(0);
+  const [loading,setLoading]=useState(true);
+  const [busy,setBusy]=useState(false);
+  const [editor,setEditor]=useState<{ row: Subject|null }|null>(null);
+  const [draft,setDraft]=useState<SubjectDraft>(blank);
+  const [active,setActive]=useState(true);
+  const [blocked,setBlocked]=useState(false);
+  const [error,setError]=useState<MessageKey|null>(null);
+  const [saved,setSaved]=useState(false);
   const dialog=useRef<HTMLDialogElement>(null); const first=useRef<HTMLInputElement>(null); const opener=useRef('subject-add'); const returnFocus=useRef(false);
   const reload=useCallback(()=>{setPage(null);setLoading(true);setAttempt(v=>v+1);},[]);
   useEffect(()=>{
+    if (sessionLoading) return;
+    setSession(currentSession);
     const controller=new AbortController(); setPage(null);setLoading(true);
     void (async()=>{
-      const current=await readAccountSession(controller.signal);
+      const current = currentSession;
       if(controller.signal.aborted)return;
       if(!current || !can(current,'subject:read'))throw new SubjectAccessError();
       const data=await readSubjects(after,controller.signal);
@@ -30,12 +41,8 @@ export function SubjectCatalog() {
       if(!controller.signal.aborted){setError(errorKey(cause));setPage(null);setEditor(null);setDraft(blank());onAccessLost();}
     }).finally(()=>{if(!controller.signal.aborted)setLoading(false);});
     return()=>controller.abort();
-  },[after,attempt,onAccessLost]);
-  useEffect(()=>{
-    const refresh=()=>{if(!busy && document.visibilityState==='visible')reload();};
-    window.addEventListener('focus',refresh);document.addEventListener('visibilitychange',refresh);
-    return()=>{window.removeEventListener('focus',refresh);document.removeEventListener('visibilitychange',refresh);};
-  },[busy,reload]);
+  },[after,attempt,onAccessLost, currentSession, sessionLoading]);
+
   useEffect(()=>{
     if(!session)return;
     const timer=window.setTimeout(()=>{setSession(null);setPage(null);setEditor(null);setDraft(blank());setError('error.access');},Math.max(0,Date.parse(session.expiresAt)-Date.now()));

@@ -1,0 +1,40 @@
+import type { estudiantes as spanish } from './estudiantes.es.ts';
+
+export const estudiantes: Record<keyof typeof spanish, string> = {
+  'student.title': 'Students',
+  'student.name': 'Student name',
+  'student.emptyCoursesTitle': 'Your learning starts here.',
+  'student.intro': 'Accounts and access to learning.',
+  'student.accounts': 'Student accounts',
+  'student.help': 'Invite students; enroll them from each course.',
+  'student.invite': 'Invite student',
+  'student.inviteHelp': 'Use a new email address and confirm identity before sharing the link.',
+  'student.invitationHelp':
+    'Share it privately. No email is sent automatically and the link is only shown now.',
+  'student.invited': 'Invitation ready for {name}.',
+  'student.empty': 'There are no students to show.',
+  'student.search': 'Find a student',
+  'student.searchHelp': 'Name or email',
+  'student.person': 'Student',
+  'student.choose': 'Choose a student',
+  'student.option': '{name} · {email}',
+  'student.pages': 'Student pages',
+  'student.access': 'Account and access',
+  'student.editLabel': 'Review account for {name}',
+  'student.enabled': 'Account enabled',
+  'student.suspended': 'Account suspended',
+  'student.activated': 'Account activated',
+  'student.pending': 'Awaiting activation',
+  'student.saved': 'The account has been saved.',
+  'student.suspendHelp':
+    'Suspending removes access and ends their sessions. Restoring keeps enrollments; they must sign in again.',
+  'student.conflict': 'The record changed. Refresh before saving.',
+  'student.duplicate':
+    'The record could not be created. Check the details, existing accounts and enrollments.',
+  'student.unavailable': 'The record is unavailable.',
+  'student.role': 'Student',
+  'student.welcome': 'Your learning space at {name}.',
+  'student.courses': 'My courses',
+  'student.coursesHelp': 'Keep learning in the courses you are enrolled in.',
+  'student.noCourses': 'You have no active enrollments yet. Contact your institution.',
+};
