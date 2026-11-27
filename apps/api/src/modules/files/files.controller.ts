@@ -1,3 +1,4 @@
+import { ApiTags, ApiCookieAuth, ApiBody, ApiConsumes, ApiHeader } from '@nestjs/swagger';
 import type { ServerResponse } from 'node:http';
 import {
   BadRequestException,
@@ -41,10 +42,24 @@ function readRawBuffer(req: AuthorizedRequest, limit: number): Promise<Buffer> {
   });
 }
 
+@ApiTags('files')
 @Controller('courses/:courseId')
 export class FilesController {
   constructor(private readonly files: FilesService) {}
 
+  @ApiCookieAuth('aulunivaSession')
+  @ApiConsumes('application/octet-stream')
+  @ApiBody({ schema: { type: 'string', format: 'binary' } })
+  @ApiHeader({
+    name: 'x-file-name',
+    required: false,
+    description: 'Nombre del archivo codificado con encodeURIComponent; por defecto archivo.',
+  })
+  @ApiHeader({
+    name: 'x-file-purpose',
+    required: false,
+    schema: { type: 'string', enum: ['material', 'submission', 'general'] },
+  })
   @Post('files')
   @RequirePermission('course:read')
   async upload(@Req() req: AuthorizedRequest, @Param('courseId') courseId: string) {
@@ -63,6 +78,7 @@ export class FilesController {
     return this.files.uploadFile(req.sessionToken, courseId, decodedName, purpose, buffer);
   }
 
+  @ApiCookieAuth('aulunivaSession')
   @Get('files/:fileId/download')
   @RequirePermission('course:read')
   async download(
@@ -82,6 +98,7 @@ export class FilesController {
     data.stream.pipe(res);
   }
 
+  @ApiCookieAuth('aulunivaSession')
   @Get('materials')
   @RequirePermission('course:read')
   listMaterials(
@@ -92,6 +109,20 @@ export class FilesController {
     return this.files.listMaterials(req.sessionToken, courseId, publishedOnly === 'true');
   }
 
+  @ApiBody({
+    schema: {
+      type: 'object',
+      example: {
+        title: 'Material de prueba',
+        description: 'PDF de apoyo',
+        kind: 'file',
+        fileId: '{{fileId}}',
+        unitId: '{{unitId}}',
+        state: 'draft',
+      },
+    },
+  })
+  @ApiCookieAuth('aulunivaSession')
   @Post('materials')
   @RequirePermission('course:read')
   createMaterial(
@@ -102,6 +133,8 @@ export class FilesController {
     return this.files.createMaterial(req.sessionToken, courseId, body);
   }
 
+  @ApiBody({ schema: { type: 'object', example: { state: 'published' } } })
+  @ApiCookieAuth('aulunivaSession')
   @Patch('materials/:materialId')
   @RequirePermission('course:read')
   updateMaterialState(
@@ -114,6 +147,7 @@ export class FilesController {
     return this.files.updateMaterialState(req.sessionToken, courseId, materialId, state);
   }
 
+  @ApiCookieAuth('aulunivaSession')
   @Delete('materials/:materialId')
   @RequirePermission('course:read')
   deleteMaterial(
@@ -124,6 +158,7 @@ export class FilesController {
     return this.files.deleteMaterial(req.sessionToken, courseId, materialId);
   }
 
+  @ApiCookieAuth('aulunivaSession')
   @Get('assignments/:assignmentId/submissions/:submissionId/attachments')
   @RequirePermission('course:read')
   listSubmissionAttachments(
@@ -140,6 +175,8 @@ export class FilesController {
     );
   }
 
+  @ApiBody({ schema: { type: 'object', example: { fileIds: ['{{fileId}}'] } } })
+  @ApiCookieAuth('aulunivaSession')
   @Put('assignments/:assignmentId/submissions/:submissionId/attachments')
   @RequirePermission('course:read')
   setSubmissionAttachments(

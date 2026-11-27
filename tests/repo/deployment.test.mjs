@@ -1,0 +1,70 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import { readFileSync } from 'node:fs';
+import { createRequire } from 'node:module';
+import { execFileSync, spawnSync } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
+
+const root = fileURLToPath(new URL('../../', import.meta.url));
+const require = createRequire(new URL('../../package.json', import.meta.url));
+const yaml = createRequire(require.resolve('eslint/package.json'))('js-yaml');
+const read = (path) => readFileSync(new URL('../../' + path, import.meta.url), 'utf8');
+
+test('Compose mantiene DB/API privadas y añade únicamente la entrada HTTPS del VPS', () => {
+  const base = yaml.load(read('compose.prod.yaml'));
+  const vps = yaml.load(read('compose.vps.yaml'));
+  assert.equal(base.services.postgres.ports, undefined);
+  assert.equal(base.services.api.ports, undefined);
+  assert.equal(base.services.web.ports.length, 1);
+  assert.ok(base.services.web.ports[0].startsWith('${WEB_BIND_HOST:-127.0.0.1}:'));
+  assert.deepEqual(vps.services.caddy.ports, ['80:80', '443:443', '443:443/udp']);
+  assert.ok(
+    vps.services.caddy.volumes.some((volume) => volume.endsWith('/etc/caddy/Caddyfile:ro')),
+  );
+  for (const name of ['caddy_data', 'caddy_config']) assert.ok(Object.hasOwn(vps.volumes, name));
+  assert.equal(base.services.api.environment.SWAGGER_ENABLED, '${SWAGGER_ENABLED:-false}');
+});
+
+test('Git ignora datos privados y conserva las plantillas de entorno', () => {
+  const paths = [
+    '.env',
+    '.env.production',
+    'apps/api/.env',
+    'apps/web/.env.local',
+    'storage/demo.pdf',
+    'apps/api/storage/files/demo.pdf',
+    'volumes/data',
+    'pgdata/PG_VERSION',
+    '.ucb26-transfer/export.json',
+    '.cloudflared/cert.pem',
+  ];
+  const ignored = execFileSync('git', ['check-ignore', '--no-index', ...paths], {
+    cwd: root,
+    encoding: 'utf8',
+  })
+    .trim()
+    .split(/\r?\n/);
+  assert.deepEqual(ignored, paths);
+  for (const template of [
+    '.env.example',
+    '.env.production.example',
+    'apps/api/.env.example',
+    'apps/api/.env.migration.example',
+  ]) {
+    assert.equal(
+      spawnSync('git', ['check-ignore', '--no-index', template], { cwd: root }).status,
+      1,
+      template,
+    );
+  }
+});
+
+test('el script preparado preserva volúmenes y usa finales LF', () => {
+  const source = read('deploy/vps-setup.sh');
+  assert.ok(source.startsWith('#!/usr/bin/env bash\n'));
+  assert.ok(!source.includes('\r'));
+  assert.doesNotMatch(source, /down\s+-v|volume\s+(rm|prune)|rm\s+-rf/);
+  assert.ok(source.includes('NODE_ENV=production'));
+  assert.ok(source.includes('WEB_ORIGIN=https://auluniva.org'));
+  assert.ok(source.includes('SWAGGER_ENABLED=false'));
+});

@@ -83,6 +83,11 @@ export function CalendarView({ role }: { role: 'student' | 'staff' }) {
       kind="assignment"
       title={t('calendar.emptyTitle')}
       description={t('calendar.emptyBody')}
+      action={
+        <ArrowLink href={role === 'student' ? '/aula/cursos' : '/administracion/cursos'} tone="brand">
+          {t('course.title')}
+        </ArrowLink>
+      }
     />
   ) : (
     <ul className="ap3-calendar-agenda">

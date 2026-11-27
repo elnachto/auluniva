@@ -1,11 +1,13 @@
 import { ForbiddenException, Injectable } from '@nestjs/common';
 import type { GradeEntry, GradeItem, GradeSource } from '../../contracts/grade-source.js';
 import { CoursesService } from '../courses/courses.service.js';
-import { aggregateAttempts, type GradingPolicy } from './quiz-scoring.js';
+import { aggregateAttempts, canRevealScore, type GradingPolicy, type ResultsPolicy } from './quiz-scoring.js';
 
 interface QuizGradeRow {
   quiz_id: string;
   grading_policy: GradingPolicy;
+  results_policy: ResultsPolicy;
+  close_at: Date | null;
   student_id: string;
   student_name: string;
   attempt_id: string | null;
@@ -24,7 +26,7 @@ export class QuizGradesSource implements GradeSource {
       const rows = (
         await client.query<{ id: string; title: string; max_score_units: number }>(
           `SELECT q.id, q.title,
-             COALESCE((SELECT sum(i.points_units)::int FROM auluniva.course_quiz_items i WHERE i.institution_id=q.institution_id AND i.course_id=q.course_id AND i.quiz_id=q.id), 10000) AS max_score_units
+             COALESCE((SELECT sum(i.points_units)::int FROM auluniva.course_quiz_items i WHERE i.institution_id=q.institution_id AND i.course_id=q.course_id AND i.quiz_id=q.id), 10000)::int AS max_score_units
            FROM auluniva.course_quizzes q
            LEFT JOIN auluniva.course_units u ON (u.institution_id, u.course_id, u.id) = (q.institution_id, q.course_id, q.unit_id)
            WHERE q.institution_id=$1 AND q.course_id=$2
@@ -58,7 +60,7 @@ export class QuizGradesSource implements GradeSource {
       }
       const rows = (
         await client.query<QuizGradeRow>(
-          `SELECT q.id AS quiz_id, q.grading_policy, account.id AS student_id, person.name AS student_name,
+          `SELECT q.id AS quiz_id, q.grading_policy, q.results_policy, q.close_at, account.id AS student_id, person.name AS student_name,
              att.id AS attempt_id, att.submitted_at, att.total_score_units, att.graded_at
            FROM auluniva.course_quizzes q
            LEFT JOIN auluniva.course_units u ON (u.institution_id, u.course_id, u.id) = (q.institution_id, q.course_id, q.unit_id)
@@ -82,15 +84,17 @@ export class QuizGradesSource implements GradeSource {
         grouped.set(key, bucket);
       }
 
+      const now = new Date();
       const result: GradeEntry[] = [];
       for (const { meta, attempts } of grouped.values()) {
+        const reveal = canGrade || canRevealScore(meta.results_policy, 'submitted', meta.close_at, now);
         const scored = attempts
           .filter((a) => a.total_score_units !== null && a.submitted_at !== null)
           .map((a) => ({
-            scoreUnits: a.total_score_units!,
+            scoreUnits: Number(a.total_score_units),
             submittedAtMs: a.submitted_at!.getTime(),
           }));
-        const finalScore = aggregateAttempts(meta.grading_policy, scored);
+        const finalScore = reveal ? aggregateAttempts(meta.grading_policy, scored) : null;
         const latest = attempts.sort(
           (a, b) => (b.submitted_at?.getTime() ?? 0) - (a.submitted_at?.getTime() ?? 0),
         )[0];
@@ -102,7 +106,9 @@ export class QuizGradesSource implements GradeSource {
           submittedAt: latest?.submitted_at?.toISOString() ?? null,
           timingStatus: latest ? 'on_time' : null,
           scoreUnits: finalScore,
-          publishedAt: latest?.graded_at?.toISOString() ?? latest?.submitted_at?.toISOString() ?? null,
+          publishedAt: reveal
+            ? latest?.graded_at?.toISOString() ?? latest?.submitted_at?.toISOString() ?? null
+            : null,
         });
       }
       return result;

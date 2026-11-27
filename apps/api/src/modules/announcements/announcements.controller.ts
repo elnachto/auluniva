@@ -1,11 +1,14 @@
+import { ApiTags, ApiCookieAuth, ApiBody } from '@nestjs/swagger';
 import { Body, Controller, Get, Param, Patch, Post, Query, Req } from '@nestjs/common';
 import { RequirePermission, type AuthorizedRequest } from '../identity/access.policy.js';
 import { parseCourseId, requireEmptyCourseQuery } from '../courses/course.input.js';
 import { announcementInput, announcementUpdate, announcementQuery } from './announcement.input.js';
 import { AnnouncementsService } from './announcements.service.js';
+@ApiTags('announcements')
 @Controller('courses/:courseId/announcements')
 export class AnnouncementsController {
   constructor(private readonly announcements: AnnouncementsService) {}
+  @ApiCookieAuth('aulunivaSession')
   @Get()
   @RequirePermission('course:read')
   list(
@@ -21,6 +24,17 @@ export class AnnouncementsController {
       query.publishedOnly,
     );
   }
+  @ApiBody({
+    schema: {
+      type: 'object',
+      example: {
+        title: 'Aviso de prueba',
+        body: '<p>Próxima sesión de trabajo.</p>',
+        format: 'html',
+      },
+    },
+  })
+  @ApiCookieAuth('aulunivaSession')
   @Post()
   @RequirePermission('announcement:manage')
   create(
@@ -36,6 +50,7 @@ export class AnnouncementsController {
       announcementInput(body),
     );
   }
+  @ApiCookieAuth('aulunivaSession')
   @Patch(':id')
   @RequirePermission('announcement:manage')
   update(

@@ -341,6 +341,13 @@ export function CourseForums({
           kind="forum"
           title={t('forums.emptyForumsTitle')}
           description={t('forums.emptyForumsBody')}
+          action={
+            canModerate ? (
+              <PillButton size="sm" onClick={() => setShowNewForum(true)}>
+                {t('forums.createForum')}
+              </PillButton>
+            ) : undefined
+          }
         />
       ) : (
         <>
@@ -566,6 +573,13 @@ export function CourseForums({
                   kind="forum"
                   title={t('forums.emptyTopicsTitle')}
                   description={t('forums.emptyTopicsBody')}
+                  action={
+                    topicsData.canPost ? (
+                      <PillButton size="sm" onClick={() => setShowNewTopic(true)}>
+                        {t('forums.createTopic')}
+                      </PillButton>
+                    ) : undefined
+                  }
                 />
               ) : (
                 <ul className="ap3-journey-rows">

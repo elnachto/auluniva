@@ -97,6 +97,11 @@ export function StudentCourseJourney({ id }: { id: string }) {
         kind="material"
         title={t('studentCourse.emptyUnitsTitle')}
         description={t('studentCourse.emptyUnitsBody')}
+        action={
+          <ArrowLink href="/aula/cursos" tone="brand">
+            {t('course.back')}
+          </ArrowLink>
+        }
       />
     ) : (
       <div className="ap3-journey-units">
@@ -233,6 +238,11 @@ export function StudentCourseJourney({ id }: { id: string }) {
         kind="quiz"
         title={t('studentCourse.emptyQuizzesTitle')}
         description={t('studentCourse.emptyQuizzesBody')}
+        action={
+          <ArrowLink onClick={() => setTab('units')} tone="brand">
+            {t('studentCourse.unitsTab')}
+          </ArrowLink>
+        }
       />
     ) : (
       <ul className="ap3-journey-rows">

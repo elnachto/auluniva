@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react';
 import { useLocale } from '../i18n/locale-provider';
 import { formatDateTime } from '../lib/format-date';
 import { readStudentOwnGrades, type StudentOwnGrades } from '../lib/gradebook-client';
-import { ActivityMark, EmptyState, ProgressRing, VolumeObject } from './apertura';
+import { ActivityMark, ArrowLink, EmptyState, ProgressRing, VolumeObject } from './apertura';
 
 export function StudentGradesView({ courseId }: { courseId: string }) {
   const { t, locale } = useLocale();
@@ -32,6 +32,11 @@ export function StudentGradesView({ courseId }: { courseId: string }) {
         kind="grade"
         title={t('gradebook.myAverage')}
         description={t('gradebook.myGradesEmpty')}
+        action={
+          <ArrowLink href="/aula/calendario" tone="brand">
+            {t('studentHome.viewCalendar')}
+          </ArrowLink>
+        }
       />
     );
   }

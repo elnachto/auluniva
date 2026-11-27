@@ -4,17 +4,15 @@
 
 ## Portada
 
+- **Universidad:** Universidad Católica Boliviana "San Pablo"
+- **Carrera:** Carrera de Ingeniería de Sistemas
+- **Asignatura:** Tecnologías Web II
 - **Proyecto:** Auluniva — Sistema de Gestión de Aprendizaje (LMS) institucional
-- **Versión del documento:** 1.0 (Ronda 3 · Entrega)
+- **Docente:** Ing. Miguel Ángel Pacheco Arteaga
+- **Estudiante:** Ignacio Joaquín Sanga Olmos
+- **Semestre:** Sexto semestre
+- **Sede y fecha:** La Paz, noviembre de 2026
 - **Licencia del código fuente:** GNU GPL v3 o posterior (`GPL-3.0-or-later`)
-- **Equipo de desarrollo:**
-  - `[Integrante 1 — Nombre completo y código]`
-  - `[Integrante 2 — Nombre completo y código]`
-  - `[Integrante 3 — Nombre completo y código]`
-- **Docente / Tutor:** `[Nombre del docente]`
-- **Asignatura / Carrera:** `[Nombre de la asignatura · Ingeniería de Sistemas]`
-- **Institución:** `[Nombre de la universidad o institución]`
-- **Fecha:** `[DD/MM/AAAA]`
 
 ---
 

@@ -46,6 +46,7 @@ services:
       DATABASE_URL: postgresql://auluniva_app:${AULUNIVA_APP_PASSWORD}@postgres:5432/${POSTGRES_DB}
       FILE_STORAGE_DIR: /data/files
       SETUP_TOKEN: ${SETUP_TOKEN:-}
+      SWAGGER_ENABLED: ${SWAGGER_ENABLED:-false}
     volumes:
       - files_prod_data:/data/files
     depends_on:

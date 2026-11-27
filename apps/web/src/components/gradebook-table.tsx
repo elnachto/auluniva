@@ -118,6 +118,11 @@ export function GradebookTable({ courseId }: { courseId: string }) {
           kind="grade"
           title={t('gradebook.emptyTitle')}
           description={t('gradebook.emptyBody')}
+          action={
+            <ArrowLink href={`/administracion/cursos/${courseId}`} tone="brand">
+              {t('course.back')}
+            </ArrowLink>
+          }
         />
       ) : (
         <div className="ap3-gradebook-scroll">

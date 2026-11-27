@@ -72,4 +72,7 @@ export const cuestionarios: Record<keyof typeof spanish, string> = {
   'quiz.resultsScoreOnly': 'Score only upon submission',
   'quiz.resultsNever': 'Hidden from students',
   'quiz.exhausted': 'You have used all available attempts for this quiz.',
+  'quiz.emptyQuizzesBody': 'Create a quiz using the form and attach questions from the course bank.',
+  'quiz.emptyBankBody': 'Add single choice, multiple choice, true/false, short text, numeric, or essay questions.',
+  'quiz.emptyEssaysBody': 'Once a student submits an open essay question, it will appear here for grading.',
 };

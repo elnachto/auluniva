@@ -275,9 +275,10 @@ export class QuizzesService {
         );
         if (studentRes.rowCount) {
           const accountId = studentRes.rows[0].id;
+          const now = new Date();
           const attemptRows = (
-            await client.query<{ quiz_id: string; id: string; state: string; total_score_units: number }>(
-              `SELECT quiz_id, id, state, total_score_units FROM auluniva.quiz_attempts
+            await client.query<{ quiz_id: string; id: string; state: string; deadline_at: Date | null; total_score_units: number }>(
+              `SELECT quiz_id, id, state, deadline_at, total_score_units FROM auluniva.quiz_attempts
                WHERE institution_id=$1 AND course_id=$2 AND account_id=$3`,
               [institution, courseId, accountId],
             )
@@ -285,7 +286,9 @@ export class QuizzesService {
           for (const a of attemptRows) {
             const cur = myAttemptsByQuiz.get(a.quiz_id) ?? { count: 0, inProgressId: null, bestScoreUnits: null };
             cur.count += 1;
-            if (a.state === 'in_progress') cur.inProgressId = a.id;
+            if (a.state === 'in_progress' && !isAttemptLate(now, a.deadline_at)) {
+              cur.inProgressId = a.id;
+            }
             if (a.state === 'submitted') {
               cur.bestScoreUnits = cur.bestScoreUnits === null ? a.total_score_units : Math.max(cur.bestScoreUnits, a.total_score_units);
             }
@@ -322,16 +325,19 @@ export class QuizzesService {
           [institution, user],
         );
         if (studentRes.rowCount) {
+          const now = new Date();
           const attemptRows = (
-            await client.query<{ id: string; state: string; total_score_units: number }>(
-              `SELECT id, state, total_score_units FROM auluniva.quiz_attempts
+            await client.query<{ id: string; state: string; deadline_at: Date | null; total_score_units: number }>(
+              `SELECT id, state, deadline_at, total_score_units FROM auluniva.quiz_attempts
                WHERE institution_id=$1 AND course_id=$2 AND quiz_id=$3 AND account_id=$4`,
               [institution, courseId, id, studentRes.rows[0].id],
             )
           ).rows;
           for (const a of attemptRows) {
             myAttempts.count += 1;
-            if (a.state === 'in_progress') myAttempts.inProgressId = a.id;
+            if (a.state === 'in_progress' && !isAttemptLate(now, a.deadline_at)) {
+              myAttempts.inProgressId = a.id;
+            }
             if (a.state === 'submitted') {
               myAttempts.bestScoreUnits =
                 myAttempts.bestScoreUnits === null

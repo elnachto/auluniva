@@ -327,7 +327,16 @@ export function QuizManager({ courseId }: { courseId: string }) {
 
                 <div>
                   {quizzes.length === 0 ? (
-                    <EmptyState kind="quiz" title={t('quiz.noQuizzes')} description="" />
+                    <EmptyState
+                      kind="quiz"
+                      title={t('quiz.noQuizzes')}
+                      description={t('quiz.emptyQuizzesBody')}
+                      action={
+                        <ArrowLink onClick={() => setTab('bank')} tone="brand">
+                          {t('quiz.bankTitle')}
+                        </ArrowLink>
+                      }
+                    />
                   ) : (
                     <ul className="ap3-journey-rows">
                       {quizzes.map((q) => (
@@ -473,7 +482,16 @@ export function QuizManager({ courseId }: { courseId: string }) {
 
                 <div>
                   {bank.length === 0 ? (
-                    <EmptyState kind="quiz" title={t('quiz.noQuestions')} description="" />
+                    <EmptyState
+                      kind="quiz"
+                      title={t('quiz.noQuestions')}
+                      description={t('quiz.emptyBankBody')}
+                      action={
+                        <ArrowLink onClick={() => setTab('quizzes')} tone="brand">
+                          {t('quiz.title')}
+                        </ArrowLink>
+                      }
+                    />
                   ) : (
                     <ul className="ap3-journey-rows">
                       {bank.map((q) => (
@@ -541,7 +559,16 @@ export function QuizManager({ courseId }: { courseId: string }) {
                 </ul>
               </div>
             ) : (
-              <EmptyState kind="grade" title={t('quiz.statsTitle')} description={t('quiz.noQuizzes')} />
+              <EmptyState
+                kind="grade"
+                title={t('quiz.statsTitle')}
+                description={t('quiz.emptyQuizzesBody')}
+                action={
+                  <ArrowLink onClick={() => setTab('quizzes')} tone="brand">
+                    {t('quiz.title')}
+                  </ArrowLink>
+                }
+              />
             ),
           },
           {
@@ -550,7 +577,16 @@ export function QuizManager({ courseId }: { courseId: string }) {
             count: essays.filter((e) => e.awardedUnits === null).length,
             content:
               essays.length === 0 ? (
-                <EmptyState kind="assignment" title={t('quiz.noEssays')} description="" />
+                <EmptyState
+                  kind="assignment"
+                  title={t('quiz.noEssays')}
+                  description={t('quiz.emptyEssaysBody')}
+                  action={
+                    <ArrowLink onClick={() => setTab('stats')} tone="brand">
+                      {t('quiz.statsTitle')}
+                    </ArrowLink>
+                  }
+                />
               ) : (
                 <ul className="ap3-journey-rows">
                   {essays.map((item) => {

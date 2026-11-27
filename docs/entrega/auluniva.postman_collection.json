@@ -1,0 +1,2115 @@
+{
+  "info": {
+    "name": "Auluniva — API principal",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "Importar y ejecutar solicitudes individualmente sobre una instalación de prueba. No ejecutar toda la colección como flujo automático: hay mutaciones definitivas y roles distintos. Iniciar sesión, mantener activado el cookie jar y rellenar IDs/versiones vigentes desde las respuestas. baseUrl termina en /api/v1; webOrigin debe coincidir con WEB_ORIGIN del servidor. Login no devuelve token CSRF: se usan Origin y X-Auluniva-Client. Credenciales iniciales exclusivas de demo; vaciar sessionCookie al exportar."
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://127.0.0.1:3000/api/v1",
+      "type": "string"
+    },
+    {
+      "key": "webOrigin",
+      "value": "http://127.0.0.1:3000",
+      "type": "string"
+    },
+    {
+      "key": "email",
+      "value": "admin@demo.auluniva.test",
+      "type": "string"
+    },
+    {
+      "key": "password",
+      "value": "AdminDemo2026!Auluniva",
+      "type": "string"
+    },
+    {
+      "key": "sessionCookie",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "courseId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "unitId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "assignmentId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "submissionId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "quizId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "attemptId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "questionId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "fileId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "materialId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "forumId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "topicId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "postId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "notificationId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "accountId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "grantId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "subjectId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "periodId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "assignmentVersion",
+      "value": "1",
+      "type": "string"
+    },
+    {
+      "key": "submissionVersion",
+      "value": "0",
+      "type": "string"
+    },
+    {
+      "key": "unitVersion",
+      "value": "1",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "Identidad",
+      "item": [
+        {
+          "name": "Estado de instalación",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Origin",
+                "value": "{{webOrigin}}"
+              },
+              {
+                "key": "X-Auluniva-Client",
+                "value": "web"
+              }
+            ],
+            "url": "{{baseUrl}}/identity/setup",
+            "description": ""
+          },
+          "response": []
+        },
+        {
+          "name": "Iniciar sesión (cambiar credenciales para cada rol)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Origin",
+                "value": "{{webOrigin}}"
+              },
+              {
+                "key": "X-Auluniva-Client",
+                "value": "web"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/identity/login",
+            "description": "Postman conserva la cookie en su cookie jar. CSRF: Origin debe coincidir con WEB_ORIGIN y X-Auluniva-Client debe ser web. No hay token CSRF adicional. No exportes la colección con secretos después de iniciar sesión.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{email}}\",\n  \"password\": \"{{password}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Sesión iniciada', () => pm.response.to.have.status(200));",
+                  "if (pm.response.code === 200) {",
+                  "  const header = pm.response.headers.get('Set-Cookie') || '';",
+                  "  const cookie = header.split(';')[0];",
+                  "  pm.test('Cookie de sesión presente', () => pm.expect(cookie).to.match(/^(?:__Host-)?auluniva_session=/));",
+                  "  pm.collectionVariables.set('sessionCookie', cookie);",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Consultar sesión",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Origin",
+                "value": "{{webOrigin}}"
+              },
+              {
+                "key": "X-Auluniva-Client",
+                "value": "web"
+              }
+            ],
+            "url": "{{baseUrl}}/identity/session",
+            "description": ""
+          },
+          "response": []
+        },
+        {
+          "name": "Cerrar sesión",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Origin",
+                "value": "{{webOrigin}}"
+              },
+              {
+                "key": "X-Auluniva-Client",
+                "value": "web"
+              }
+            ],
+            "url": "{{baseUrl}}/identity/logout",
+            "description": "Ejecutar al terminar; invalida la sesión en servidor."
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 200) pm.collectionVariables.unset('sessionCookie');"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Cursos",
+      "item": [
+        {
+          "name": "Listar cursos",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Origin",
+                "value": "{{webOrigin}}"
+              },
+              {
+                "key": "X-Auluniva-Client",
+                "value": "web"
+              }
+            ],
+            "url": "{{baseUrl}}/courses",
+            "description": ""
+          },
+          "response": []
+        },
+        {
+          "name": "Inicio administrativo real",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Origin",
+                "value": "{{webOrigin}}"
+              },
+              {
+                "key": "X-Auluniva-Client",
+                "value": "web"
+              }
+            ],
+            "url": "{{baseUrl}}/courses/summary",
+            "description": ""
+          },
+          "response": []
+        },
+        {
+          "name": "Leer curso",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Origin",
+                "value": "{{webOrigin}}"
+              },
+              {
+                "key": "X-Auluniva-Client",
+                "value": "web"
+              }
+            ],
+            "url": "{{baseUrl}}/courses/{{courseId}}",
+            "description": ""
+          },
+          "response": []
+        },
+        {
+          "name": "Crear curso",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Origin",
+                "value": "{{webOrigin}}"
+              },
+              {
+                "key": "X-Auluniva-Client",
+                "value": "web"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/courses",
+            "description": "Selecciona asignatura y periodo reales o usa null.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Curso de prueba Postman\",\n  \"code\": \"postman-demo\",\n  \"description\": \"Curso creado manualmente para evaluación\",\n  \"subjectId\": \"{{subjectId}}\",\n  \"periodId\": \"{{periodId}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code >= 200 && pm.response.code < 300) {",
+                  "  const data = pm.response.json();",
+                  "  const value = data.course;",
+                  "  if (value && value.id) pm.collectionVariables.set('courseId', value.id);",
+                  "}"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Unidades",
+      "item": [
+        {
+          "name": "Leer estructura",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Origin",
+                "value": "{{webOrigin}}"
+              },
+              {
+                "key": "X-Auluniva-Client",
+                "value": "web"
+              }
+            ],
+            "url": "{{baseUrl}}/courses/{{courseId}}/structure",
+            "description": ""
+          },
+          "response": []
+        },
+        {
+          "name": "Listar unidades",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Origin",
+                "value": "{{webOrigin}}"
+              },
+              {
+                "key": "X-Auluniva-Client",
+                "value": "web"
+              }
+            ],
+            "url": "{{baseUrl}}/courses/{{courseId}}/units",
+            "description": ""
+          },
+          "response": []
+        },
+        {
+          "name": "Crear unidad con HTML",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Origin",
+                "value": "{{webOrigin}}"
+              },
+              {
+                "key": "X-Auluniva-Client",
+                "value": "web"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/courses/{{courseId}}/units",
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Unidad de prueba\",\n  \"content\": \"<p>Lectura con <strong>formato</strong>.</p>\",\n  \"format\": \"html\",\n  \"state\": \"draft\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code >= 200 && pm.response.code < 300) {",
+                  "  const data = pm.response.json();",
+                  "  const value = data.unit;",
+                  "  if (value && value.id) pm.collectionVariables.set('unitId', value.id);",
+                  "  if (value && value.version) pm.collectionVariables.set('unitVersion', String(value.version));",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Editar unidad",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Origin",
+                "value": "{{webOrigin}}"
+              },
+              {
+                "key": "X-Auluniva-Client",
+                "value": "web"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/courses/{{courseId}}/units/{{unitId}}",
+            "description": "Copia la versión vigente antes de editar.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Unidad de prueba\",\n  \"content\": \"<p>Contenido actualizado.</p>\",\n  \"format\": \"html\",\n  \"state\": \"published\",\n  \"version\": {{unitVersion}}\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Anuncios",
+      "item": [
+        {
+          "name": "Listar anuncios",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Origin",
+                "value": "{{webOrigin}}"
+              },
+              {
+                "key": "X-Auluniva-Client",
+                "value": "web"
+              }
+            ],
+            "url": "{{baseUrl}}/courses/{{courseId}}/announcements",
+            "description": ""
+          },
+          "response": []
+        },
+        {
+          "name": "Publicar anuncio",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Origin",
+                "value": "{{webOrigin}}"
+              },
+              {
+                "key": "X-Auluniva-Client",
+                "value": "web"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/courses/{{courseId}}/announcements",
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Aviso de prueba\",\n  \"body\": \"<p>Próxima sesión de trabajo.</p>\",\n  \"format\": \"html\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Tareas y entregas",
+      "item": [
+        {
+          "name": "Listar tareas",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Origin",
+                "value": "{{webOrigin}}"
+              },
+              {
+                "key": "X-Auluniva-Client",
+                "value": "web"
+              }
+            ],
+            "url": "{{baseUrl}}/courses/{{courseId}}/assignments",
+            "description": ""
+          },
+          "response": []
+        },
+        {
+          "name": "Crear tarea",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Origin",
+                "value": "{{webOrigin}}"
+              },
+              {
+                "key": "X-Auluniva-Client",
+                "value": "web"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/courses/{{courseId}}/assignments",
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Práctica de prueba\",\n  \"instructions\": \"<p>Explica tu solución y añade pruebas.</p>\",\n  \"format\": \"html\",\n  \"dueDate\": null,\n  \"state\": \"published\",\n  \"unitId\": null,\n  \"acceptingResponses\": true,\n  \"schedule\": null\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code >= 200 && pm.response.code < 300) {",
+                  "  const data = pm.response.json();",
+                  "  const value = data.assignment;",
+                  "  if (value && value.id) pm.collectionVariables.set('assignmentId', value.id);",
+                  "  if (value && value.version) pm.collectionVariables.set('assignmentVersion', String(value.version));",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Mi respuesta (estudiante matriculado)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Origin",
+                "value": "{{webOrigin}}"
+              },
+              {
+                "key": "X-Auluniva-Client",
+                "value": "web"
+              }
+            ],
+            "url": "{{baseUrl}}/courses/{{courseId}}/assignments/{{assignmentId}}/my-response",
+            "description": ""
+          },
+          "response": []
+        },
+        {
+          "name": "Guardar borrador privado",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Origin",
+                "value": "{{webOrigin}}"
+              },
+              {
+                "key": "X-Auluniva-Client",
+                "value": "web"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/courses/{{courseId}}/assignments/{{assignmentId}}/my-response/draft",
+            "description": "Versión 0 únicamente si no existe borrador. Copia las versiones vigentes de las respuestas de la API.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"body\": \"Respuesta de prueba\",\n  \"version\": {{submissionVersion}},\n  \"assignmentVersion\": {{assignmentVersion}}\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code >= 200 && pm.response.code < 300) {",
+                  "  const data = pm.response.json();",
+                  "  const value = data.submission;",
+                  "  if (value && value.id) pm.collectionVariables.set('submissionId', value.id);",
+                  "  if (value && value.version) pm.collectionVariables.set('submissionVersion', String(value.version));",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Enviar definitivamente",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Origin",
+                "value": "{{webOrigin}}"
+              },
+              {
+                "key": "X-Auluniva-Client",
+                "value": "web"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/courses/{{courseId}}/assignments/{{assignmentId}}/my-response/send",
+            "description": "Envía la versión guardada: no admite modificaciones después. Ejecutar individualmente con intención de enviar.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"version\": {{submissionVersion}},\n  \"assignmentVersion\": {{assignmentVersion}}\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Tabla de corrección docente",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Origin",
+                "value": "{{webOrigin}}"
+              },
+              {
+                "key": "X-Auluniva-Client",
+                "value": "web"
+              }
+            ],
+            "url": "{{baseUrl}}/courses/{{courseId}}/assignments/{{assignmentId}}/review-roster?state=submitted&q=",
+            "description": ""
+          },
+          "response": []
+        },
+        {
+          "name": "Leer entrega final",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Origin",
+                "value": "{{webOrigin}}"
+              },
+              {
+                "key": "X-Auluniva-Client",
+                "value": "web"
+              }
+            ],
+            "url": "{{baseUrl}}/courses/{{courseId}}/assignments/{{assignmentId}}/received-responses/{{submissionId}}",
+            "description": ""
+          },
+          "response": []
+        },
+        {
+          "name": "Publicar devolución",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Origin",
+                "value": "{{webOrigin}}"
+              },
+              {
+                "key": "X-Auluniva-Client",
+                "value": "web"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/courses/{{courseId}}/assignments/{{assignmentId}}/received-responses/{{submissionId}}/feedback",
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"body\": \"Buena explicación de los casos borde.\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Publicar primera calificación",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Origin",
+                "value": "{{webOrigin}}"
+              },
+              {
+                "key": "X-Auluniva-Client",
+                "value": "web"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/courses/{{courseId}}/assignments/{{assignmentId}}/received-responses/{{submissionId}}/grade",
+            "description": "scoreUnits usa centésimas: 8500 equivale a 85/100. Las correcciones exigen versión vigente y motivo.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"version\": 0,\n  \"scoreUnits\": 8500,\n  \"reason\": null\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Cuestionarios e intentos",
+      "item": [
+        {
+          "name": "Banco de preguntas",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Origin",
+                "value": "{{webOrigin}}"
+              },
+              {
+                "key": "X-Auluniva-Client",
+                "value": "web"
+              }
+            ],
+            "url": "{{baseUrl}}/courses/{{courseId}}/quiz-bank",
+            "description": ""
+          },
+          "response": []
+        },
+        {
+          "name": "Crear pregunta de opción única",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Origin",
+                "value": "{{webOrigin}}"
+              },
+              {
+                "key": "X-Auluniva-Client",
+                "value": "web"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/courses/{{courseId}}/quiz-bank",
+            "description": "Solo gestión de cuestionarios; la clave correcta no se envía al estudiante.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"kind\": \"single_choice\",\n  \"prompt\": \"¿Cuál es el resultado de 2 + 2?\",\n  \"pointsUnits\": 1000,\n  \"options\": [\n    {\n      \"id\": \"a\",\n      \"label\": \"3\"\n    },\n    {\n      \"id\": \"b\",\n      \"label\": \"4\"\n    }\n  ],\n  \"answerKey\": {\n    \"optionIds\": [\n      \"b\"\n    ]\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code >= 200 && pm.response.code < 300) {",
+                  "  const data = pm.response.json();",
+                  "  const value = data;",
+                  "  if (value && value.id) pm.collectionVariables.set('questionId', value.id);",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Listar cuestionarios",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Origin",
+                "value": "{{webOrigin}}"
+              },
+              {
+                "key": "X-Auluniva-Client",
+                "value": "web"
+              }
+            ],
+            "url": "{{baseUrl}}/courses/{{courseId}}/quizzes",
+            "description": ""
+          },
+          "response": []
+        },
+        {
+          "name": "Crear cuestionario",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Origin",
+                "value": "{{webOrigin}}"
+              },
+              {
+                "key": "X-Auluniva-Client",
+                "value": "web"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/courses/{{courseId}}/quizzes",
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Cuestionario de prueba\",\n  \"instructions\": \"Resuelve los ejercicios.\",\n  \"unitId\": null,\n  \"state\": \"draft\",\n  \"openAt\": null,\n  \"closeAt\": null,\n  \"timeZone\": null,\n  \"timeLimitMinutes\": 20,\n  \"maxAttempts\": 2,\n  \"gradingPolicy\": \"best\",\n  \"shuffleQuestions\": false,\n  \"shuffleOptions\": false,\n  \"resultsPolicy\": \"immediate\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Asignar preguntas",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Origin",
+                "value": "{{webOrigin}}"
+              },
+              {
+                "key": "X-Auluniva-Client",
+                "value": "web"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/courses/{{courseId}}/quizzes/{{quizId}}/items",
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"items\": [\n    {\n      \"questionId\": \"{{questionId}}\",\n      \"pointsUnits\": 1000\n    }\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Publicar cuestionario",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Origin",
+                "value": "{{webOrigin}}"
+              },
+              {
+                "key": "X-Auluniva-Client",
+                "value": "web"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/courses/{{courseId}}/quizzes/{{quizId}}",
+            "description": "Asigna primero las preguntas; este cuerpo completo usa el contrato real de actualización.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Cuestionario de prueba\",\n  \"instructions\": \"Resuelve los ejercicios.\",\n  \"unitId\": null,\n  \"state\": \"published\",\n  \"openAt\": null,\n  \"closeAt\": null,\n  \"timeZone\": null,\n  \"timeLimitMinutes\": 20,\n  \"maxAttempts\": 2,\n  \"gradingPolicy\": \"best\",\n  \"shuffleQuestions\": false,\n  \"shuffleOptions\": false,\n  \"resultsPolicy\": \"immediate\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Leer vista previa sin crear intento",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Origin",
+                "value": "{{webOrigin}}"
+              },
+              {
+                "key": "X-Auluniva-Client",
+                "value": "web"
+              }
+            ],
+            "url": "{{baseUrl}}/courses/{{courseId}}/quizzes/{{quizId}}",
+            "description": ""
+          },
+          "response": []
+        },
+        {
+          "name": "Iniciar o recuperar intento",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Origin",
+                "value": "{{webOrigin}}"
+              },
+              {
+                "key": "X-Auluniva-Client",
+                "value": "web"
+              }
+            ],
+            "url": "{{baseUrl}}/courses/{{courseId}}/quizzes/{{quizId}}/attempts",
+            "description": "Requiere estudiante matriculado y cuestionario publicado. Copia attemptId de la respuesta."
+          },
+          "response": []
+        },
+        {
+          "name": "Guardar respuesta de opción única",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Origin",
+                "value": "{{webOrigin}}"
+              },
+              {
+                "key": "X-Auluniva-Client",
+                "value": "web"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/courses/{{courseId}}/quizzes/{{quizId}}/attempts/{{attemptId}}/answers/{{questionId}}",
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"optionId\": \"b\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Enviar intento",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Origin",
+                "value": "{{webOrigin}}"
+              },
+              {
+                "key": "X-Auluniva-Client",
+                "value": "web"
+              }
+            ],
+            "url": "{{baseUrl}}/courses/{{courseId}}/quizzes/{{quizId}}/attempts/{{attemptId}}/submit",
+            "description": ""
+          },
+          "response": []
+        },
+        {
+          "name": "Estadísticas docentes",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Origin",
+                "value": "{{webOrigin}}"
+              },
+              {
+                "key": "X-Auluniva-Client",
+                "value": "web"
+              }
+            ],
+            "url": "{{baseUrl}}/courses/{{courseId}}/quizzes/{{quizId}}/statistics",
+            "description": ""
+          },
+          "response": []
+        },
+        {
+          "name": "Cola de ensayos",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Origin",
+                "value": "{{webOrigin}}"
+              },
+              {
+                "key": "X-Auluniva-Client",
+                "value": "web"
+              }
+            ],
+            "url": "{{baseUrl}}/courses/{{courseId}}/quizzes/{{quizId}}/essays",
+            "description": ""
+          },
+          "response": []
+        },
+        {
+          "name": "Calificar ensayo",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Origin",
+                "value": "{{webOrigin}}"
+              },
+              {
+                "key": "X-Auluniva-Client",
+                "value": "web"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/courses/{{courseId}}/quizzes/{{quizId}}/attempts/{{attemptId}}/essays/{{questionId}}/grade",
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"awardedUnits\": 800,\n  \"feedback\": \"Explicación adecuada.\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Archivos y materiales",
+      "item": [
+        {
+          "name": "Subir archivo binario",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Origin",
+                "value": "{{webOrigin}}"
+              },
+              {
+                "key": "X-Auluniva-Client",
+                "value": "web"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/octet-stream"
+              },
+              {
+                "key": "x-file-name",
+                "value": "material.pdf"
+              },
+              {
+                "key": "x-file-purpose",
+                "value": "material"
+              }
+            ],
+            "url": "{{baseUrl}}/courses/{{courseId}}/files",
+            "description": "Selecciona un archivo local en Body > binary. Máximo 25 MB; magic bytes determinan el tipo. No es multipart. Codifica x-file-name como encodeURIComponent(nombre).",
+            "body": {
+              "mode": "file",
+              "file": {
+                "src": null
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Descargar con permiso",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Origin",
+                "value": "{{webOrigin}}"
+              },
+              {
+                "key": "X-Auluniva-Client",
+                "value": "web"
+              }
+            ],
+            "url": "{{baseUrl}}/courses/{{courseId}}/files/{{fileId}}/download",
+            "description": ""
+          },
+          "response": []
+        },
+        {
+          "name": "Listar materiales",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Origin",
+                "value": "{{webOrigin}}"
+              },
+              {
+                "key": "X-Auluniva-Client",
+                "value": "web"
+              }
+            ],
+            "url": "{{baseUrl}}/courses/{{courseId}}/materials",
+            "description": ""
+          },
+          "response": []
+        },
+        {
+          "name": "Crear material de enlace",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Origin",
+                "value": "{{webOrigin}}"
+              },
+              {
+                "key": "X-Auluniva-Client",
+                "value": "web"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/courses/{{courseId}}/materials",
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Documentación de PostgreSQL\",\n  \"description\": \"Referencia de consulta\",\n  \"kind\": \"link\",\n  \"externalUrl\": \"https://www.postgresql.org/docs/\",\n  \"unitId\": \"{{unitId}}\",\n  \"state\": \"draft\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Crear material de archivo",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Origin",
+                "value": "{{webOrigin}}"
+              },
+              {
+                "key": "X-Auluniva-Client",
+                "value": "web"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/courses/{{courseId}}/materials",
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Material de prueba\",\n  \"description\": \"PDF de apoyo\",\n  \"kind\": \"file\",\n  \"fileId\": \"{{fileId}}\",\n  \"unitId\": \"{{unitId}}\",\n  \"state\": \"draft\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Publicar material",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Origin",
+                "value": "{{webOrigin}}"
+              },
+              {
+                "key": "X-Auluniva-Client",
+                "value": "web"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/courses/{{courseId}}/materials/{{materialId}}",
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"state\": \"published\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Ver adjuntos de entrega",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Origin",
+                "value": "{{webOrigin}}"
+              },
+              {
+                "key": "X-Auluniva-Client",
+                "value": "web"
+              }
+            ],
+            "url": "{{baseUrl}}/courses/{{courseId}}/assignments/{{assignmentId}}/submissions/{{submissionId}}/attachments",
+            "description": ""
+          },
+          "response": []
+        },
+        {
+          "name": "Adjuntar a borrador propio",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Origin",
+                "value": "{{webOrigin}}"
+              },
+              {
+                "key": "X-Auluniva-Client",
+                "value": "web"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/courses/{{courseId}}/assignments/{{assignmentId}}/submissions/{{submissionId}}/attachments",
+            "description": "Hasta 5 archivos propios, subidos con x-file-purpose: submission. Se congelan al enviar.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"fileIds\": [\n    \"{{fileId}}\"\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Calificaciones",
+      "item": [
+        {
+          "name": "Libro del curso",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Origin",
+                "value": "{{webOrigin}}"
+              },
+              {
+                "key": "X-Auluniva-Client",
+                "value": "web"
+              }
+            ],
+            "url": "{{baseUrl}}/courses/{{courseId}}/gradebook",
+            "description": ""
+          },
+          "response": []
+        },
+        {
+          "name": "Mis notas (estudiante)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Origin",
+                "value": "{{webOrigin}}"
+              },
+              {
+                "key": "X-Auluniva-Client",
+                "value": "web"
+              }
+            ],
+            "url": "{{baseUrl}}/courses/{{courseId}}/gradebook/me",
+            "description": ""
+          },
+          "response": []
+        },
+        {
+          "name": "CSV para Excel",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Origin",
+                "value": "{{webOrigin}}"
+              },
+              {
+                "key": "X-Auluniva-Client",
+                "value": "web"
+              }
+            ],
+            "url": "{{baseUrl}}/courses/{{courseId}}/gradebook/csv",
+            "description": ""
+          },
+          "response": []
+        },
+        {
+          "name": "Guardar ponderaciones",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Origin",
+                "value": "{{webOrigin}}"
+              },
+              {
+                "key": "X-Auluniva-Client",
+                "value": "web"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/courses/{{courseId}}/gradebook/categories",
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"categories\": [\n    {\n      \"name\": \"Tareas\",\n      \"source\": \"assignment\",\n      \"weightPercent\": 60\n    },\n    {\n      \"name\": \"Cuestionarios\",\n      \"source\": \"quiz\",\n      \"weightPercent\": 40\n    }\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Foros",
+      "item": [
+        {
+          "name": "Listar foros",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Origin",
+                "value": "{{webOrigin}}"
+              },
+              {
+                "key": "X-Auluniva-Client",
+                "value": "web"
+              }
+            ],
+            "url": "{{baseUrl}}/courses/{{courseId}}/forums",
+            "description": ""
+          },
+          "response": []
+        },
+        {
+          "name": "Crear foro",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Origin",
+                "value": "{{webOrigin}}"
+              },
+              {
+                "key": "X-Auluniva-Client",
+                "value": "web"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/courses/{{courseId}}/forums",
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Consultas\",\n  \"description\": \"Preguntas del curso\",\n  \"kind\": \"discussion\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Listar temas",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Origin",
+                "value": "{{webOrigin}}"
+              },
+              {
+                "key": "X-Auluniva-Client",
+                "value": "web"
+              }
+            ],
+            "url": "{{baseUrl}}/courses/{{courseId}}/forums/{{forumId}}/topics",
+            "description": ""
+          },
+          "response": []
+        },
+        {
+          "name": "Crear tema",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Origin",
+                "value": "{{webOrigin}}"
+              },
+              {
+                "key": "X-Auluniva-Client",
+                "value": "web"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/courses/{{courseId}}/forums/{{forumId}}/topics",
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Consulta de prueba\",\n  \"body\": \"¿Cómo abordar el caso vacío?\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Leer hilo",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Origin",
+                "value": "{{webOrigin}}"
+              },
+              {
+                "key": "X-Auluniva-Client",
+                "value": "web"
+              }
+            ],
+            "url": "{{baseUrl}}/courses/{{courseId}}/forums/{{forumId}}/topics/{{topicId}}",
+            "description": ""
+          },
+          "response": []
+        },
+        {
+          "name": "Responder",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Origin",
+                "value": "{{webOrigin}}"
+              },
+              {
+                "key": "X-Auluniva-Client",
+                "value": "web"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/courses/{{courseId}}/forums/{{forumId}}/topics/{{topicId}}/posts",
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"body\": \"Comienza definiendo el resultado esperado.\",\n  \"parentPostId\": null\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Moderar tema",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Origin",
+                "value": "{{webOrigin}}"
+              },
+              {
+                "key": "X-Auluniva-Client",
+                "value": "web"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/courses/{{courseId}}/forums/{{forumId}}/topics/{{topicId}}",
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"pinned\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Notificaciones",
+      "item": [
+        {
+          "name": "Mis notificaciones",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Origin",
+                "value": "{{webOrigin}}"
+              },
+              {
+                "key": "X-Auluniva-Client",
+                "value": "web"
+              }
+            ],
+            "url": "{{baseUrl}}/notifications?limit=30",
+            "description": ""
+          },
+          "response": []
+        },
+        {
+          "name": "Marcar una leída",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Origin",
+                "value": "{{webOrigin}}"
+              },
+              {
+                "key": "X-Auluniva-Client",
+                "value": "web"
+              }
+            ],
+            "url": "{{baseUrl}}/notifications/{{notificationId}}/read",
+            "description": ""
+          },
+          "response": []
+        },
+        {
+          "name": "Marcar todas leídas",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Origin",
+                "value": "{{webOrigin}}"
+              },
+              {
+                "key": "X-Auluniva-Client",
+                "value": "web"
+              }
+            ],
+            "url": "{{baseUrl}}/notifications/read-all",
+            "description": ""
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Calendario",
+      "item": [
+        {
+          "name": "Próximos eventos",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Origin",
+                "value": "{{webOrigin}}"
+              },
+              {
+                "key": "X-Auluniva-Client",
+                "value": "web"
+              }
+            ],
+            "url": "{{baseUrl}}/calendar/events?limit=20",
+            "description": ""
+          },
+          "response": []
+        },
+        {
+          "name": "Eventos de un curso",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Origin",
+                "value": "{{webOrigin}}"
+              },
+              {
+                "key": "X-Auluniva-Client",
+                "value": "web"
+              }
+            ],
+            "url": "{{baseUrl}}/calendar/events?courseId={{courseId}}&limit=20",
+            "description": ""
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Administración",
+      "item": [
+        {
+          "name": "Áreas organizativas",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Origin",
+                "value": "{{webOrigin}}"
+              },
+              {
+                "key": "X-Auluniva-Client",
+                "value": "web"
+              }
+            ],
+            "url": "{{baseUrl}}/organization/units",
+            "description": ""
+          },
+          "response": []
+        },
+        {
+          "name": "Asignaturas",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Origin",
+                "value": "{{webOrigin}}"
+              },
+              {
+                "key": "X-Auluniva-Client",
+                "value": "web"
+              }
+            ],
+            "url": "{{baseUrl}}/subjects",
+            "description": ""
+          },
+          "response": []
+        },
+        {
+          "name": "Periodos",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Origin",
+                "value": "{{webOrigin}}"
+              },
+              {
+                "key": "X-Auluniva-Client",
+                "value": "web"
+              }
+            ],
+            "url": "{{baseUrl}}/academics/periods",
+            "description": ""
+          },
+          "response": []
+        },
+        {
+          "name": "Crear periodo",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Origin",
+                "value": "{{webOrigin}}"
+              },
+              {
+                "key": "X-Auluniva-Client",
+                "value": "web"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/academics/periods",
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Gestión de prueba\",\n  \"code\": \"demo-2027\",\n  \"startsOn\": \"2027-02-01\",\n  \"endsOn\": \"2027-07-01\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Directorio docente",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Origin",
+                "value": "{{webOrigin}}"
+              },
+              {
+                "key": "X-Auluniva-Client",
+                "value": "web"
+              }
+            ],
+            "url": "{{baseUrl}}/teaching/accounts",
+            "description": ""
+          },
+          "response": []
+        },
+        {
+          "name": "Invitar docente sin área",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Origin",
+                "value": "{{webOrigin}}"
+              },
+              {
+                "key": "X-Auluniva-Client",
+                "value": "web"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/teaching/directory",
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Docente de Prueba\",\n  \"email\": \"nuevo.docente@example.test\",\n  \"category\": \"Auxiliar\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Previsualizar docentes en lote",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Origin",
+                "value": "{{webOrigin}}"
+              },
+              {
+                "key": "X-Auluniva-Client",
+                "value": "web"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/teaching/directory/batch",
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"rows\": [\n    {\n      \"name\": \"Docente de Prueba\",\n      \"email\": \"nuevo.docente@example.test\"\n    }\n  ],\n  \"dryRun\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Conceder solo lectura en un curso",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Origin",
+                "value": "{{webOrigin}}"
+              },
+              {
+                "key": "X-Auluniva-Client",
+                "value": "web"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/teaching/grants",
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"accountId\": \"{{accountId}}\",\n  \"courseId\": \"{{courseId}}\",\n  \"capabilities\": [\n    \"course:read\"\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Estudiantes",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Origin",
+                "value": "{{webOrigin}}"
+              },
+              {
+                "key": "X-Auluniva-Client",
+                "value": "web"
+              }
+            ],
+            "url": "{{baseUrl}}/students/accounts",
+            "description": ""
+          },
+          "response": []
+        },
+        {
+          "name": "Previsualizar estudiantes en lote",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Origin",
+                "value": "{{webOrigin}}"
+              },
+              {
+                "key": "X-Auluniva-Client",
+                "value": "web"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/students/accounts/batch",
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"rows\": [\n    {\n      \"name\": \"Estudiante de Prueba\",\n      \"email\": \"nuevo.estudiante@example.test\"\n    }\n  ],\n  \"dryRun\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Previsualizar matrícula masiva",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Origin",
+                "value": "{{webOrigin}}"
+              },
+              {
+                "key": "X-Auluniva-Client",
+                "value": "web"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/students/enrollments/batch",
+            "description": "Cambiar dryRun a false aplica las matrículas revisadas. accountId es una cuenta estudiantil.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"courseId\": \"{{courseId}}\",\n  \"accountIds\": [\n    \"{{accountId}}\"\n  ],\n  \"emails\": [],\n  \"dryRun\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Salud",
+      "item": [
+        {
+          "name": "API viva",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Origin",
+                "value": "{{webOrigin}}"
+              },
+              {
+                "key": "X-Auluniva-Client",
+                "value": "web"
+              }
+            ],
+            "url": "{{baseUrl}}/health/live",
+            "description": ""
+          },
+          "response": []
+        },
+        {
+          "name": "Base disponible",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Origin",
+                "value": "{{webOrigin}}"
+              },
+              {
+                "key": "X-Auluniva-Client",
+                "value": "web"
+              }
+            ],
+            "url": "{{baseUrl}}/health/ready",
+            "description": ""
+          },
+          "response": []
+        }
+      ]
+    }
+  ]
+}

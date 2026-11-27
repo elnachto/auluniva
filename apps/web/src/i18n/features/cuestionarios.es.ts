@@ -70,4 +70,7 @@ export const cuestionarios = {
   'quiz.resultsScoreOnly': 'Solo puntaje al enviar',
   'quiz.resultsNever': 'Ocultos para estudiantes',
   'quiz.exhausted': 'Ya utilizaste todos los intentos disponibles para este cuestionario.',
+  'quiz.emptyQuizzesBody': 'Crea un cuestionario con el formulario lateral y selecciona preguntas del banco.',
+  'quiz.emptyBankBody': 'Añade preguntas de opción única, múltiple, verdadero/falso, texto, número o ensayo.',
+  'quiz.emptyEssaysBody': 'Cuando un estudiante envíe una pregunta abierta, aparecerá aquí lista para calificar.',
 } as const;

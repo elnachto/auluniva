@@ -45,6 +45,10 @@ const config: NextConfig = {
   async rewrites() {
     return [
       {
+        source: '/api/docs/:path*',
+        destination: apiOrigin.origin + '/api/docs/:path*',
+      },
+      {
         source: '/api/v1/:path*',
         destination: apiOrigin.origin + '/api/v1/:path*',
       },

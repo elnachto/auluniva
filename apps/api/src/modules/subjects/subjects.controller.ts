@@ -1,3 +1,4 @@
+import { ApiTags, ApiCookieAuth } from '@nestjs/swagger';
 import { Body, Controller, Get, HttpCode, Param, Patch, Post, Query, Req } from '@nestjs/common';
 import { RequirePermission, type AuthorizedRequest } from '../identity/access.policy.js';
 import { SubjectsService } from './subjects.service.js';
@@ -9,14 +10,17 @@ import {
   parseSubjectUpdate,
   requireEmptySubjectQuery,
 } from './subjects.input.js';
+@ApiTags('subjects')
 @Controller('subjects')
 export class SubjectsController {
   constructor(private readonly service: SubjectsService) {}
+  @ApiCookieAuth('aulunivaSession')
   @Get()
   @RequirePermission('subject:read')
   list(@Req() req: AuthorizedRequest, @Query() query: Record<string, unknown>) {
     return this.service.list(req.sessionToken, parseSubjectCursor(query));
   }
+  @ApiCookieAuth('aulunivaSession')
   @Get(':id')
   @RequirePermission('subject:read')
   read(
@@ -27,6 +31,7 @@ export class SubjectsController {
     requireEmptySubjectQuery(query);
     return this.service.read(req.sessionToken, parseSubjectId(id));
   }
+  @ApiCookieAuth('aulunivaSession')
   @Post()
   @RequirePermission('subject:create')
   create(
@@ -37,6 +42,7 @@ export class SubjectsController {
     requireEmptySubjectQuery(query);
     return this.service.create(req.sessionToken, parseSubjectInput(body));
   }
+  @ApiCookieAuth('aulunivaSession')
   @Post('batch')
   @HttpCode(200)
   @RequirePermission('subject:create')
@@ -48,6 +54,7 @@ export class SubjectsController {
     requireEmptySubjectQuery(query);
     return this.service.batch(req.sessionToken, parseSubjectBatch(body));
   }
+  @ApiCookieAuth('aulunivaSession')
   @Patch(':id')
   @RequirePermission('subject:update')
   update(
