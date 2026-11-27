@@ -937,7 +937,7 @@ export class QuizzesService {
 
       const updated = await client.query(
         `UPDATE auluniva.quiz_attempt_answers
-         SET awarded_units=$6, is_correct=($6 >= $7), feedback=$8, graded_by=$9, graded_at=clock_timestamp()
+         SET awarded_units=$6::int, is_correct=($6::int >= $7::int), feedback=$8, graded_by=$9, graded_at=clock_timestamp()
          WHERE institution_id=$1 AND course_id=$2 AND quiz_id=$3 AND attempt_id=$4 AND question_id=$5`,
         [institution, courseId, qId, aId, questionUuid, grade.awardedUnits, itemRes.rows[0].points_units, grade.feedback, user],
       );
