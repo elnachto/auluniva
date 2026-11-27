@@ -34,8 +34,12 @@ export function RichContent({ value, format }: { value: string; format?: Content
       const language = Array.from(code.classList)
         .find((name) => name.startsWith('language-'))
         ?.slice(9);
-      if (!language || !lowlight.registered(language)) return;
-      const tree = lowlight.highlight(language, code.textContent ?? '');
+      const text = code.textContent ?? '';
+      if (!text.trim()) return;
+      const tree =
+        language && lowlight.registered(language)
+          ? lowlight.highlight(language, text)
+          : lowlight.highlightAuto(text);
       const fragment = document.createDocumentFragment();
       appendTokens(fragment, tree.children);
       code.replaceChildren(fragment);

@@ -186,5 +186,6 @@ export const admin = {
   'admin.heading.studioAccent': 'Colores, letras y formas propias.',
   'admin.pages.first': 'Primera página',
   'admin.pages.next': 'Página siguiente',
+  'admin.editor.italic': 'Cursiva',
   'admin.teachingOption': '{name} · {email}',
 } as const;

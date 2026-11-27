@@ -659,7 +659,7 @@ describe('Estructura modular y unidades', { concurrency: false }, () => {
       format: 'html',
     };
     assert.equal((await request(base() + '/units', 'POST', data, '')).status, 401);
-    assert.equal((await request(base() + '/units', 'POST', data, reader)).status, 403);
+    assert.equal((await request(base() + '/units', 'POST', data, reader.cookie)).status, 403);
     const row = (await json(await request(base() + '/units', 'POST', data), 201)).unit;
     assert.equal(row.content, '<p>Safe <strong>unit</strong></p>');
     assert.equal(row.format, 'html');

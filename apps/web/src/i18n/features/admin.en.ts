@@ -188,5 +188,6 @@ export const admin: Record<keyof typeof spanish, string> = {
   'admin.heading.studioAccent': 'Your own colors, type and shapes.',
   'admin.pages.first': 'First page',
   'admin.pages.next': 'Next page',
+  'admin.editor.italic': 'Italic',
   'admin.teachingOption': '{name} · {email}',
 };

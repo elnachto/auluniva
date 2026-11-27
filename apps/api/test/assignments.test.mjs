@@ -315,6 +315,7 @@ describe('Tareas y autorización por curso', { concurrency: false }, () => {
       'acceptingResponses',
       'createdAt',
       'dueDate',
+      'format',
       'id',
       'instructions',
       'reception',
@@ -623,7 +624,7 @@ describe('Tareas y autorización por curso', { concurrency: false }, () => {
       state: 'published',
     };
     assert.equal((await request(base(), 'POST', data, '')).status, 401);
-    assert.equal((await request(base(), 'POST', data, reader)).status, 403);
+    assert.equal((await request(base(), 'POST', data, reader.cookie)).status, 403);
     const row = (await json(await request(base(), 'POST', data), 201)).assignment;
     assert.equal(row.format, 'html');
     assert.equal(row.instructions, '<p>Safe <strong>task</strong></p>');

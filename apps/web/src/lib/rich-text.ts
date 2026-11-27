@@ -6,6 +6,7 @@ export function isContentFormat(value: unknown): value is ContentFormat | undefi
 
 export function editorHtml(value: string, format?: ContentFormat): string {
   if (format === 'html') return value;
+  if (!value.trim()) return '';
   const escaped = value
     .replace(/&/g, '&amp;')
     .replace(/</g, '&lt;')
@@ -13,7 +14,7 @@ export function editorHtml(value: string, format?: ContentFormat): string {
     .replace(/"/g, '&quot;');
   return escaped
     .split(/\r?\n/)
-    .map((line) => `<p>${line || '<br>'}</p>`)
+    .map((line) => `<p>${line}</p>`)
     .join('');
 }
 

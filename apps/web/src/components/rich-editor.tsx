@@ -76,6 +76,14 @@ export function RichEditor({
           <button
             type="button"
             disabled={disabled}
+            aria-pressed={editor.isActive('italic')}
+            onClick={() => editor.chain().focus().toggleItalic().run()}
+          >
+            {t('admin.editor.italic')}
+          </button>
+          <button
+            type="button"
+            disabled={disabled}
             aria-pressed={editor.isActive('bulletList')}
             onClick={() => editor.chain().focus().toggleBulletList().run()}
           >
