@@ -2040,3 +2040,15 @@
   font-size: 0.85rem;
   color: var(--color-muted);
 }
+
+@media (max-width: 52rem) {
+  .ap3-notif-popover {
+    position: fixed;
+    left: 0.75rem;
+    right: 0.75rem;
+    top: var(--ap3-notif-top, 4.75rem);
+    width: auto;
+    max-width: none;
+    max-height: calc(100dvh - var(--ap3-notif-top, 4.75rem) - 1rem);
+  }
+}

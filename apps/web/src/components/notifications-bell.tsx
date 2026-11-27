@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { useLocale } from '../i18n/locale-provider';
 import type { MessageKey } from '../i18n/catalog';
 import { formatDateTime } from '../lib/format-date';
@@ -27,7 +27,9 @@ export function NotificationsBell() {
   const [items, setItems] = useState<AppNotification[]>([]);
   const [unreadCount, setUnreadCount] = useState(0);
   const [busy, setBusy] = useState(false);
+  const [popoverTop, setPopoverTop] = useState(76);
   const wrapRef = useRef<HTMLDivElement | null>(null);
+  const triggerRef = useRef<HTMLButtonElement | null>(null);
 
   async function refresh(signal?: AbortSignal) {
     try {
@@ -45,19 +47,32 @@ export function NotificationsBell() {
 
   useEffect(() => {
     if (!open) return;
-    function onKey(e: KeyboardEvent) {
-      if (e.key === 'Escape') setOpen(false);
+    function updatePosition() {
+      const header = triggerRef.current?.closest('header');
+      const rect = header?.getBoundingClientRect() ?? triggerRef.current?.getBoundingClientRect();
+      if (rect) setPopoverTop(Math.max(56, Math.round(rect.bottom + 8)));
     }
-    function onClickOutside(e: MouseEvent) {
+    updatePosition();
+    function onKey(e: KeyboardEvent) {
+      if (e.key === 'Escape') {
+        setOpen(false);
+        triggerRef.current?.focus();
+      }
+    }
+    function onPointerDown(e: Event) {
       if (wrapRef.current && !wrapRef.current.contains(e.target as Node)) {
         setOpen(false);
       }
     }
     document.addEventListener('keydown', onKey);
-    document.addEventListener('mousedown', onClickOutside);
+    document.addEventListener('pointerdown', onPointerDown);
+    window.addEventListener('resize', updatePosition);
+    window.addEventListener('scroll', updatePosition, true);
     return () => {
       document.removeEventListener('keydown', onKey);
-      document.removeEventListener('mousedown', onClickOutside);
+      document.removeEventListener('pointerdown', onPointerDown);
+      window.removeEventListener('resize', updatePosition);
+      window.removeEventListener('scroll', updatePosition, true);
     };
   }, [open]);
 
@@ -97,6 +112,7 @@ export function NotificationsBell() {
   return (
     <div ref={wrapRef} className="ap3-notif-wrap">
       <button
+        ref={triggerRef}
         type="button"
         className="ap3-notif-trigger"
         aria-expanded={open}
@@ -134,6 +150,7 @@ export function NotificationsBell() {
       {open ? (
         <div
           className="ap3-notif-popover"
+          style={{ '--ap3-notif-top': `${popoverTop}px` } as CSSProperties}
           role="dialog"
           aria-label={t('notifications.title')}
         >
