@@ -283,14 +283,16 @@ export function GroupMembers({
             </p>
           )}
         </div>
-        <button
-          type="button"
-          className="organization-text-button"
-          disabled={loading || busy}
-          onClick={reload}
-        >
-          {t('account.refresh')}
-        </button>
+        {error && (
+          <button
+            type="button"
+            className="organization-text-button"
+            disabled={loading || busy}
+            onClick={reload}
+          >
+            {t('account.refresh')}
+          </button>
+        )}
       </div>
       {loading && <p role="status">{t('academic.loading')}</p>}
       {page && !page.members.length && (
@@ -376,7 +378,7 @@ export function GroupMembers({
             disabled={loading || busy || !after}
             onClick={() => setAfter(null)}
           >
-            {t('organization.firstPage')}
+            {t('admin.pages.first')}
           </button>
           <button
             type="button"
@@ -384,7 +386,7 @@ export function GroupMembers({
             disabled={loading || busy || !page.nextCursor}
             onClick={() => setAfter(page.nextCursor)}
           >
-            {t('organization.nextPage')}
+            {t('admin.pages.next')}
           </button>
         </nav>
       )}

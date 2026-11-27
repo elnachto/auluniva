@@ -283,6 +283,7 @@ describe('Anuncios y autorización por curso', { concurrency: false }, () => {
       'active',
       'body',
       'createdAt',
+      'format',
       'id',
       'title',
       'updatedAt',
@@ -581,7 +582,7 @@ describe('Anuncios y autorización por curso', { concurrency: false }, () => {
       format: 'html',
     };
     assert.equal((await request(base(), 'POST', data, '')).status, 401);
-    assert.equal((await request(base(), 'POST', data, reader)).status, 403);
+    assert.equal((await request(base(), 'POST', data, reader.cookie)).status, 403);
     const row = (await json(await request(base(), 'POST', data), 201)).announcement;
     assert.equal(row.body, '<p>Safe <strong>news</strong></p>');
     assert.equal(row.format, 'html');

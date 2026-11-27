@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import { AcademicPlanner } from '../../../components/academic-planner';
-import { WorkspaceIntro } from '../../../components/workspace-intro';
+import { AdminHeading } from '../../../components/admin-heading';
 import { requestLocale } from '../../../i18n/server';
 import { translate } from '../../../i18n/catalog';
 export async function generateMetadata(): Promise<Metadata> {
@@ -12,7 +12,7 @@ export async function generateMetadata(): Promise<Metadata> {
 export default function PlanningPage() {
   return (
     <>
-      <WorkspaceIntro section="academic" />
+      <AdminHeading section="academic" />
       <AcademicPlanner />
     </>
   );

@@ -1,4 +1,5 @@
 'use client';
+import { InvitationLink } from './invitation-link';
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import {
   studentAccounts,
@@ -238,14 +239,14 @@ export function StudentDirectory() {
             disabled={busy || !after}
             onClick={() => setAfter(null)}
           >
-            {t('organization.firstPage')}
+            {t('admin.pages.first')}
           </button>
           <button
             className="institution-refresh"
             disabled={busy || !page.nextCursor}
             onClick={() => setAfter(page.nextCursor)}
           >
-            {t('organization.nextPage')}
+            {t('admin.pages.next')}
           </button>
         </nav>
       )}
@@ -259,13 +260,6 @@ export function StudentDirectory() {
           {t(error)}
         </p>
       )}
-      <button
-        className="organization-text-button"
-        disabled={busy || loading}
-        onClick={() => setAttempt((v) => v + 1)}
-      >
-        {t('account.refresh')}
-      </button>
       <dialog
         ref={dialog}
         className="workspace-dialog responsibility-dialog"
@@ -294,24 +288,11 @@ export function StudentDirectory() {
             {invitation ? (
               <>
                 <p>{t('student.invited', { name: invitation.account.name })}</p>
-                <div className="institution-field">
-                  <label htmlFor="student-invitation">{t('responsibility.link')}</label>
-                  <input
-                    id="student-invitation"
-                    readOnly
-                    value={
-                      typeof window === 'undefined'
-                        ? ''
-                        : window.location.origin +
-                          '/activar-estudiante#' +
-                          invitation.invitation.token
-                    }
-                    onFocus={(e) => e.target.select()}
-                  />
-                </div>
-                <p>
-                  {t('responsibility.expires', { date: date(invitation.invitation.expiresAt) })}
-                </p>
+                <InvitationLink
+                  kind="student"
+                  token={invitation.invitation.token}
+                  expiresAt={invitation.invitation.expiresAt}
+                />
                 <p className="teacher-note">{t('student.invitationHelp')}</p>
                 <button className="check-button" onClick={close}>
                   {t('organization.close')}

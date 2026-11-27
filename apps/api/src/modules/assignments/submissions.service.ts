@@ -8,6 +8,7 @@ import type { PoolClient } from 'pg';
 import type { ReceptionState } from '@auluniva/scheduling';
 import { scheduleProjection, receptionSQL, type ScheduleRow } from './assignment-schedule.js';
 import { CoursesService } from '../courses/courses.service.js';
+import { readRichText } from '../../contracts/rich-text.js';
 import type { GradeInput, SubmissionVersion } from './submission.input.js';
 interface Assignment extends ScheduleRow {
   reception: ReceptionState;
@@ -73,7 +74,7 @@ const project = (s: ResponseRow) => ({
   assignment: {
     version: s.assignment_version,
     title: s.snapshot_title,
-    instructions: s.snapshot_instructions,
+    instructions: readRichText(s.snapshot_instructions, s.snapshot_content_format),
     format: s.snapshot_content_format,
     dueDate: s.snapshot_due_date,
     schedule: scheduleProjection({
@@ -156,7 +157,7 @@ export class SubmissionsService {
         assignment: {
           version: a.version,
           title: a.title,
-          instructions: a.instructions,
+          instructions: readRichText(a.instructions, a.content_format),
           format: a.content_format,
           dueDate: a.due_date,
           schedule: scheduleProjection(a),

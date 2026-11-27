@@ -313,16 +313,16 @@ describe('Acceso docente y permisos por curso', { concurrency: false }, () => {
     ).rows[0];
     assert.equal(saved.token_hash, digest(r.invitation.token));
     assert.notEqual(saved.token_hash, r.invitation.token);
-    assert.equal(
-      (
-        await request('teaching/grants', 'POST', {
-          accountId: r.account.id,
-          courseId: course.id,
-          capabilities: ['course:read'],
-        })
-      ).status,
-      409,
+    const pendingGrant = await json(
+      await request('teaching/grants', 'POST', {
+        accountId: r.account.id,
+        courseId: course.id,
+        capabilities: ['course:read'],
+      }),
+      201,
     );
+    assert.equal(pendingGrant.grant.effective, false);
+    assert.equal(pendingGrant.grant.pending, true);
     const rotated = await json(
       await request('teaching/accounts/' + r.account.id + '/invitation', 'POST', {
         version: r.account.version,

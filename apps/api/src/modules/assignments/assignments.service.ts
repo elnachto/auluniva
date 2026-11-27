@@ -8,6 +8,7 @@ import {
   type ScheduleRow,
 } from './assignment-schedule.js';
 import { CoursesService } from '../courses/courses.service.js';
+import { readRichText } from '../../contracts/rich-text.js';
 import type { AssignmentInput, AssignmentUpdate, AssignmentState } from './assignment.input.js';
 interface Row extends ScheduleRow {
   reception: ReceptionState;
@@ -30,7 +31,7 @@ const columns = `id,title,instructions,content_format,due_date::text,accepting_r
 const projection = (r: Row) => ({
   id: r.id,
   title: r.title,
-  instructions: r.instructions,
+  instructions: readRichText(r.instructions, r.content_format),
   format: r.content_format,
   dueDate: r.due_date,
   acceptingResponses: r.accepting_responses,

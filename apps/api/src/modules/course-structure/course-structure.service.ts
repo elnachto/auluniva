@@ -11,6 +11,7 @@ import {
   type CourseLayoutDocument,
 } from '@auluniva/appearance/course-layout';
 import { CoursesService } from '../courses/courses.service.js';
+import { readRichText } from '../../contracts/rich-text.js';
 import type { UnitInput } from './course-structure.input.js';
 interface LayoutRow {
   document: CourseLayoutDocument;
@@ -35,7 +36,7 @@ const select = `SELECT ${columns},(SELECT max(position) FROM auluniva.course_uni
 const unit = (r: UnitRow, manage: boolean) => ({
   id: r.id,
   title: r.title,
-  content: r.content,
+  content: readRichText(r.content, r.content_format),
   format: r.content_format,
   state: r.state,
   version: r.version,

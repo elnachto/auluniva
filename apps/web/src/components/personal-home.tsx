@@ -161,13 +161,6 @@ function StaffPersonalHome({ session, busy, onRefresh, onLogout }: Props) {
         ? session.responsibilities.map((r) => r.title).join(' · ')
         : t('teaching.staff');
   const actions = shortcuts.filter((action) => can(session, action.permission));
-  const initials = session.user.name
-    .trim()
-    .split(/\s+/u)
-    .slice(0, 2)
-    .map((part) => Array.from(part)[0])
-    .join('')
-    .toLocaleUpperCase(locale);
   return (
     <div className="personal-home" aria-busy={busy}>
       <div className="personal-home-main">
@@ -436,9 +429,6 @@ function StaffPersonalHome({ session, busy, onRefresh, onLogout }: Props) {
       <aside className="personal-home-side" aria-label={t('dashboard.personalPanel')}>
         <section className="personal-profile" aria-labelledby={prefix + '-account'}>
           <div className="personal-profile-heading">
-            <div className="personal-avatar" aria-hidden="true">
-              {initials}
-            </div>
             <div>
               <h2 id={prefix + '-account'}>{session.user.name}</h2>
               <p>{role}</p>

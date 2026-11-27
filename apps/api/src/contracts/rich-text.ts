@@ -64,3 +64,7 @@ export function richText(value: unknown, format: ContentFormat): string {
     throw new BadRequestException();
   return result;
 }
+
+export function readRichText(value: string, format: ContentFormat): string {
+  return format === 'html' ? sanitizeRichHtml(value) : value;
+}

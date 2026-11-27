@@ -1,9 +1,12 @@
 'use client';
 import { CourseEnrollmentsDialog } from './course-enrollments-dialog';
 import { useCourseEnrollments } from './use-course-enrollments';
+import { useState } from 'react';
+import { CourseBulkEnrollment } from './course-bulk-enrollment';
 
 export function CourseEnrollments({ courseId }: { courseId: string }) {
   const model = useCourseEnrollments({ courseId });
+  const [bulk, setBulk] = useState(false);
   const {
     t,
     page,
@@ -38,7 +41,26 @@ export function CourseEnrollments({ courseId }: { courseId: string }) {
         >
           {t('enrollment.add')}
         </button>
+        <button
+          className="organization-text-button"
+          type="button"
+          aria-expanded={bulk}
+          aria-controls={'bulk-' + courseId}
+          onClick={() => setBulk((v) => !v)}
+        >
+          {t('admin.bulk.open')}
+        </button>
       </div>
+      {saved && (
+        <p className="institution-feedback" role="status">
+          {t('enrollment.saved')}
+        </p>
+      )}
+      {bulk && (
+        <div id={'bulk-' + courseId}>
+          <CourseBulkEnrollment courseId={courseId} onDone={() => setAttempt((v) => v + 1)} />
+        </div>
+      )}
       {loading && <p role="status">{t('account.loading')}</p>}
       {page && !page.enrollments.length && (
         <p className="responsibility-empty">{t('enrollment.empty')}</p>
@@ -86,7 +108,7 @@ export function CourseEnrollments({ courseId }: { courseId: string }) {
               setAfter(null);
             }}
           >
-            {t('organization.firstPage')}
+            {t('admin.pages.first')}
           </button>
           <button
             className="institution-refresh"
@@ -96,28 +118,15 @@ export function CourseEnrollments({ courseId }: { courseId: string }) {
               setAfter(page.nextCursor);
             }}
           >
-            {t('organization.nextPage')}
+            {t('admin.pages.next')}
           </button>
         </nav>
-      )}
-      {saved && (
-        <p className="institution-feedback" role="status">
-          {t('enrollment.saved')}
-        </p>
       )}
       {error && !editor && (
         <p className="status-message" data-state="unavailable" role="alert">
           {t(error)}
         </p>
       )}
-      <button
-        className="organization-text-button"
-        type="button"
-        disabled={busy || loading}
-        onClick={() => setAttempt((v) => v + 1)}
-      >
-        {t('account.refresh')}
-      </button>
       <CourseEnrollmentsDialog model={model} />
     </section>
   );

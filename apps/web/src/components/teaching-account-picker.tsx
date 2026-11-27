@@ -88,12 +88,14 @@ export function TeachingAccountPicker({
       >
         <option value="">{t('teaching.choose')}</option>
         {options.map((r) => (
-          <option key={r.id} value={r.id} disabled={!r.active || !r.teacherActive || !r.activated}>
-            {t('teaching.option', { name: r.name, unit: r.unitName, email: r.email })}
+          <option key={r.id} value={r.id} disabled={!r.active || !r.teacherActive}>
+            {r.unitName
+              ? t('teaching.option', { name: r.name, unit: r.unitName, email: r.email })
+              : t('admin.teachingOption', { name: r.name, email: r.email })}
           </option>
         ))}
       </select>
-      <p>{t('teaching.pickerHelp')}</p>
+      <p>{t('admin.pickerHelp')}</p>
       {loading && <p role="status">{t('account.loading')}</p>}
       {error && <p role="alert">{t(error)}</p>}
       {page && (after || page.nextCursor) && (
@@ -104,7 +106,7 @@ export function TeachingAccountPicker({
             disabled={disabled || loading || !after}
             onClick={() => setAfter(null)}
           >
-            {t('organization.firstPage')}
+            {t('admin.pages.first')}
           </button>
           <button
             type="button"
@@ -112,7 +114,7 @@ export function TeachingAccountPicker({
             disabled={disabled || loading || !page.nextCursor}
             onClick={() => setAfter(page.nextCursor)}
           >
-            {t('organization.nextPage')}
+            {t('admin.pages.next')}
           </button>
         </div>
       )}

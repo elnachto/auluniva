@@ -1,8 +1,9 @@
 import { Body, Controller, Get, Param, Patch, Post, Query, Req } from '@nestjs/common';
 import { RequirePermission, type AuthorizedRequest } from '../identity/access.policy.js';
 import { CoursesService } from './courses.service.js';
+import { CoursesSummaryService } from './courses-summary.service.js';
 import {
-  parseCourseCursor,
+  parseCourseListQuery,
   parseCourseId,
   parseCourseInput,
   parseCourseUpdate,
@@ -11,16 +12,25 @@ import {
 } from './course.input.js';
 @Controller('courses')
 export class CoursesController {
-  constructor(private readonly courses: CoursesService) {}
+  constructor(
+    private readonly courses: CoursesService,
+    private readonly summaries: CoursesSummaryService,
+  ) {}
   @Get()
   @RequirePermission('course:read')
   list(@Req() request: AuthorizedRequest, @Query() query: Record<string, unknown>) {
-    return this.courses.list(request.sessionToken, parseCourseCursor(query));
+    return this.courses.list(request.sessionToken, parseCourseListQuery(query));
   }
   @Get('overview')
   @RequirePermission('course:read')
   overview(@Req() request: AuthorizedRequest, @Query() query: Record<string, unknown>) {
     return this.courses.overview(request.sessionToken, parseOverviewQuery(query));
+  }
+  @Get('summary')
+  @RequirePermission('course:read')
+  summary(@Req() request: AuthorizedRequest, @Query() query: Record<string, unknown>) {
+    requireEmptyCourseQuery(query);
+    return this.summaries.summary(request.sessionToken);
   }
   @Get(':id')
   @RequirePermission('course:read')

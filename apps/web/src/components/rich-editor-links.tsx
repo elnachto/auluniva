@@ -15,7 +15,12 @@ export function RichEditorLinks({ editor, disabled }: { editor: Editor; disabled
       return;
     }
     if (mode === 'image')
-      editor.chain().focus().setImage({ src: draft.url, alt: draft.alt.trim() }).run();
+      editor
+        .chain()
+        .focus()
+        .setTextSelection(editor.state.selection.to)
+        .setImage({ src: draft.url, alt: draft.alt.trim() })
+        .run();
     else editor.chain().focus().extendMarkRange('link').setLink({ href: draft.url }).run();
     setMode(null);
   }

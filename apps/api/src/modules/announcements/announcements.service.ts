@@ -1,6 +1,7 @@
 import { ConflictException, Injectable, NotFoundException } from '@nestjs/common';
 import type { PoolClient } from 'pg';
 import { CoursesService } from '../courses/courses.service.js';
+import { readRichText } from '../../contracts/rich-text.js';
 import type { AnnouncementInput, AnnouncementUpdate } from './announcement.input.js';
 interface Row {
   id: string;
@@ -16,7 +17,7 @@ const columns = 'id,title,body,content_format,active,version,created_at,updated_
 const projection = (r: Row) => ({
   id: r.id,
   title: r.title,
-  body: r.body,
+  body: readRichText(r.body, r.content_format),
   format: r.content_format,
   active: r.active,
   version: r.version,

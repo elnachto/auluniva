@@ -6,6 +6,41 @@
 .rich-content-plain {
   white-space: pre-wrap;
 }
+.rich-content :is(ul, ol),
+.rich-editor .tiptap :is(ul, ol) {
+  margin-block: var(--space-2);
+  padding-inline-start: 1.5rem;
+}
+.rich-content ul,
+.rich-editor .tiptap ul {
+  list-style: disc;
+}
+.rich-content ol,
+.rich-editor .tiptap ol {
+  list-style: decimal;
+}
+.rich-content li + li,
+.rich-editor .tiptap li + li {
+  margin-block-start: var(--space-1);
+}
+.rich-content :is(p, h2, h3, blockquote) + :is(p, h2, h3, ul, ol, pre, blockquote),
+.rich-editor .tiptap :is(p, h2, h3, blockquote) + :is(p, h2, h3, ul, ol, pre, blockquote) {
+  margin-block-start: var(--space-3);
+}
+.rich-content blockquote,
+.rich-editor .tiptap blockquote {
+  padding-inline-start: var(--space-4);
+  color: var(--color-muted);
+  font-style: italic;
+}
+.rich-content em,
+.rich-editor .tiptap em {
+  font-style: italic;
+}
+.rich-content strong,
+.rich-editor .tiptap strong {
+  font-weight: 700;
+}
 .rich-content img,
 .rich-editor img {
   max-width: 100%;

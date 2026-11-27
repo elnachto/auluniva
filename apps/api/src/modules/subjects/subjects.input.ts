@@ -40,3 +40,21 @@ export function parseSubjectCursor(query: Record<string, unknown>) {
 export function requireEmptySubjectQuery(query: Record<string, unknown>) {
   if (Object.keys(query).length) throw new BadRequestException();
 }
+export function parseSubjectBatch(body: unknown) {
+  if (
+    !body ||
+    typeof body !== 'object' ||
+    Array.isArray(body) ||
+    Object.keys(body).some((key) => !['rows', 'dryRun'].includes(key))
+  )
+    throw new BadRequestException();
+  const v = body as Record<string, unknown>;
+  if (
+    typeof v.dryRun !== 'boolean' ||
+    !Array.isArray(v.rows) ||
+    v.rows.length < 1 ||
+    v.rows.length > 300
+  )
+    throw new BadRequestException();
+  return { rows: v.rows.map(parseSubjectInput), dryRun: v.dryRun };
+}

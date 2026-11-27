@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import { AcademicOrganization } from '../../../components/academic-organization';
-import { WorkspaceIntro } from '../../../components/workspace-intro';
+import { AdminHeading } from '../../../components/admin-heading';
 import { requestLocale } from '../../../i18n/server';
 import { translate } from '../../../i18n/catalog';
 
@@ -13,7 +13,7 @@ export async function generateMetadata(): Promise<Metadata> {
 export default function OrganizationPage() {
   return (
     <>
-      <WorkspaceIntro section="organization" />
+      <AdminHeading section="organization" />
       <AcademicOrganization />
     </>
   );

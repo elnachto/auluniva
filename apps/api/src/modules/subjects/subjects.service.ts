@@ -166,4 +166,51 @@ export class SubjectsService {
       }),
     );
   }
+  batch(token: string, input: { rows: SubjectInput[]; dryRun: boolean }) {
+    return this.execute(() =>
+      this.database.transaction(async (client) => {
+        const session = await this.authorize(token, client, 'subject:create');
+        const i = session.institution.id;
+        const existing = new Set(
+          (
+            await client.query<{ code: string }>(
+              'SELECT code FROM auluniva.subjects WHERE institution_id=$1 AND code=ANY($2::text[])',
+              [i, input.rows.map((r) => r.code)],
+            )
+          ).rows.map((r) => r.code),
+        );
+        const seen = new Set<string>();
+        const results = [];
+        for (const [index, row] of input.rows.entries()) {
+          const issue = existing.has(row.code) ? 'exists' : seen.has(row.code) ? 'duplicate' : null;
+          seen.add(row.code);
+          if (issue || input.dryRun) {
+            results.push({ index, code: row.code, name: row.name, issue, subject: null });
+            continue;
+          }
+          const saved = (
+            await client.query<Row>(
+              `INSERT INTO auluniva.subjects(institution_id,name,code,description) VALUES($1,$2,$3,$4) RETURNING ${columns}`,
+              [i, row.name, row.code, row.description],
+            )
+          ).rows[0];
+          await client.query(
+            "INSERT INTO auluniva.subject_events(institution_id,subject_id,actor_user_id,action,changes) VALUES($1,$2,$3,'subject.created',$4::jsonb)",
+            [
+              i,
+              saved.id,
+              session.user.id,
+              JSON.stringify({ after: snapshot(saved), source: 'batch' }),
+            ],
+          );
+          results.push({ index, code: row.code, name: row.name, issue, subject: project(saved) });
+        }
+        return {
+          dryRun: input.dryRun,
+          ready: results.filter((r) => !r.issue).length,
+          results,
+        };
+      }),
+    );
+  }
 }

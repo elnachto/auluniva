@@ -13,7 +13,7 @@ import { DatabaseService } from '../../infrastructure/database/database.service.
 import { IdentityService } from '../identity/identity.service.js';
 import { createCourseEnrollment, changeCourseEnrollmentState } from './enrollment.persistence.js';
 import { digest, hashPassword } from '../identity/identity.security.js';
-interface Account {
+export interface Account {
   id: string;
   user_id: string;
   name: string;
@@ -34,9 +34,9 @@ interface Enrollment {
   account_active: boolean;
   activated_at: Date | null;
 }
-const accounts = `SELECT a.id,a.user_id,u.name,u.email,a.active,a.version,m.activated_at,i.expires_at FROM auluniva.student_accounts a JOIN auluniva.users u ON u.id=a.user_id JOIN auluniva.institution_memberships m ON (m.institution_id,m.user_id)=(a.institution_id,a.user_id) AND m.role='student' LEFT JOIN auluniva.student_invitations i ON (i.institution_id,i.account_id)=(a.institution_id,a.id)`;
+export const accounts = `SELECT a.id,a.user_id,u.name,u.email,a.active,a.version,m.activated_at,i.expires_at FROM auluniva.student_accounts a JOIN auluniva.users u ON u.id=a.user_id JOIN auluniva.institution_memberships m ON (m.institution_id,m.user_id)=(a.institution_id,a.user_id) AND m.role='student' LEFT JOIN auluniva.student_invitations i ON (i.institution_id,i.account_id)=(a.institution_id,a.id)`;
 const enrollments = `SELECT e.id,e.account_id,e.course_id,u.name,u.email,e.active,e.version,a.active AS account_active,m.activated_at FROM auluniva.course_enrollments e JOIN auluniva.student_accounts a ON (a.institution_id,a.id)=(e.institution_id,e.account_id) JOIN auluniva.users u ON u.id=a.user_id JOIN auluniva.institution_memberships m ON (m.institution_id,m.user_id)=(a.institution_id,a.user_id) AND m.role='student'`;
-const project = (r: Account) => ({
+export const project = (r: Account) => ({
   id: r.id,
   userId: r.user_id,
   name: r.name,

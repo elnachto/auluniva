@@ -1,4 +1,5 @@
 'use client';
+import { InvitationLink } from './invitation-link';
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import type { Teacher } from '../lib/teachers-client';
 import {
@@ -187,27 +188,13 @@ export function TeacherAccountAccess({ teacher }: { teacher: Teacher }) {
           )
         )}
         {invitation && (
-          <div className="institution-field teaching-invitation">
-            <label htmlFor={'teaching-link-' + teacher.id}>{t('responsibility.link')}</label>
-            <input
-              id={'teaching-link-' + teacher.id}
-              readOnly
-              value={
-                (typeof window === 'undefined' ? '' : window.location.origin) +
-                '/activar-docente#' +
-                invitation.invitation.token
-              }
-              onFocus={(e) => e.target.select()}
+          <div className="teaching-invitation">
+            <InvitationLink
+              kind="teacher"
+              token={invitation.invitation.token}
+              expiresAt={invitation.invitation.expiresAt}
             />
             <p>{t('responsibility.linkHelp')}</p>
-            <p>
-              {t('responsibility.expires', {
-                date: new Intl.DateTimeFormat(locale, {
-                  dateStyle: 'medium',
-                  timeStyle: 'short',
-                }).format(new Date(invitation.invitation.expiresAt)),
-              })}
-            </p>
           </div>
         )}
         {error && (

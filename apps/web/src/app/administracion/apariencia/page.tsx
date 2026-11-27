@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import { requestLocale } from '../../../i18n/server';
 import { translate } from '../../../i18n/catalog';
 import { AppearanceEditor } from '../../../components/appearance-editor';
-import { WorkspaceIntro } from '../../../components/workspace-intro';
+import { AdminHeading } from '../../../components/admin-heading';
 export async function generateMetadata(): Promise<Metadata> {
   return {
     title: translate(await requestLocale(), 'appearance.title'),
@@ -12,7 +12,7 @@ export async function generateMetadata(): Promise<Metadata> {
 export default function AppearancePage() {
   return (
     <>
-      <WorkspaceIntro section="studio" />
+      <AdminHeading section="studio" />
       <AppearanceEditor />
     </>
   );

@@ -1,23 +1,12 @@
 'use client';
 import { CourseTeachingAccessDialog } from './course-teaching-access-dialog';
 import { useCourseTeachingAccess } from './use-course-teaching-access';
+import { templateLabel } from './teaching-template-picker';
+import { templateOf } from '../lib/teaching-templates';
 
 export function CourseTeachingAccess({ courseId }: { courseId: string }) {
   const model = useCourseTeachingAccess({ courseId });
-  const {
-    t,
-    page,
-    after,
-    setAfter,
-    setAttempt,
-    loading,
-    busy,
-    error,
-    editor,
-    active,
-    saved,
-    open,
-  } = model;
+  const { t, page, after, setAfter, loading, busy, error, editor, active, saved, open } = model;
   return (
     <section
       className="responsibility-panel teaching-course-panel"
@@ -39,6 +28,11 @@ export function CourseTeachingAccess({ courseId }: { courseId: string }) {
           {t('teaching.assign')}
         </button>
       </div>
+      {saved && (
+        <p className="institution-feedback" role="status">
+          {t('teaching.saved')}
+        </p>
+      )}
       {loading && <p role="status">{t('account.loading')}</p>}
       {page && !page.grants.length && <p className="responsibility-empty">{t('teaching.empty')}</p>}
       {page && !!page.grants.length && (
@@ -49,33 +43,23 @@ export function CourseTeachingAccess({ courseId }: { courseId: string }) {
                 <h3>{r.name}</h3>
                 <p>{r.email}</p>
                 <p>
-                  {t(
-                    r.capabilities.includes('course:update')
-                      ? 'teaching.readEdit'
-                      : 'teaching.readOnly',
-                  )}
+                  {t('admin.template.current', {
+                    template: t(
+                      templateOf(r.capabilities)
+                        ? templateLabel[templateOf(r.capabilities)!]
+                        : 'admin.template.custom',
+                    ),
+                  })}
                 </p>
-                {r.capabilities.includes('announcement:manage') && (
-                  <p>{t('announcement.managePermission')}</p>
-                )}
-                {r.capabilities.includes('assignment:manage') && (
-                  <p>{t('assignment.managePermission')}</p>
-                )}
-                {r.capabilities.includes('course:structure') && <p>{t('structure.permission')}</p>}
-                {r.capabilities.includes('submission:review') && (
-                  <p>{t('submission.reviewPermission')}</p>
-                )}
-                {r.capabilities.includes('submission:feedback') && (
-                  <p>{t('feedback.permission')}</p>
-                )}
-                {r.capabilities.includes('submission:grade') && <p>{t('grade.permission')}</p>}
                 <span className="responsibility-state">
                   {t(
                     !r.active
                       ? 'teaching.revoked'
                       : r.effective
                         ? 'teaching.effective'
-                        : 'teaching.unavailableAccount',
+                        : r.pending
+                          ? 'admin.template.pending'
+                          : 'teaching.unavailableAccount',
                   )}
                 </span>
               </div>
@@ -105,7 +89,7 @@ export function CourseTeachingAccess({ courseId }: { courseId: string }) {
               setAfter(null);
             }}
           >
-            {t('organization.firstPage')}
+            {t('admin.pages.first')}
           </button>
           <button
             className="institution-refresh"
@@ -115,28 +99,15 @@ export function CourseTeachingAccess({ courseId }: { courseId: string }) {
               setAfter(page.nextCursor);
             }}
           >
-            {t('organization.nextPage')}
+            {t('admin.pages.next')}
           </button>
         </nav>
-      )}
-      {saved && (
-        <p className="institution-feedback" role="status">
-          {t('teaching.saved')}
-        </p>
       )}
       {error && !editor && (
         <p className="status-message" data-state="unavailable" role="alert">
           {t(error)}
         </p>
       )}
-      <button
-        className="organization-text-button"
-        type="button"
-        disabled={busy || loading}
-        onClick={() => setAttempt((v) => v + 1)}
-      >
-        {t('account.refresh')}
-      </button>
       <CourseTeachingAccessDialog model={model} />
     </section>
   );

@@ -282,7 +282,7 @@ export function AreaResponsibilities({
             disabled={busy || loading || !after}
             onClick={() => setAfter(null)}
           >
-            {t('organization.firstPage')}
+            {t('admin.pages.first')}
           </button>
           <button
             className="institution-refresh"
@@ -290,21 +290,23 @@ export function AreaResponsibilities({
             disabled={busy || loading || !page.nextCursor}
             onClick={() => setAfter(page.nextCursor)}
           >
-            {t('organization.nextPage')}
+            {t('admin.pages.next')}
           </button>
         </nav>
       )}
-      <button
-        className="organization-text-button"
-        type="button"
-        disabled={busy || loading}
-        onClick={() => {
-          setError(null);
-          reload();
-        }}
-      >
-        {t('account.refresh')}
-      </button>
+      {error && (
+        <button
+          className="organization-text-button"
+          type="button"
+          disabled={busy || loading}
+          onClick={() => {
+            setError(null);
+            reload();
+          }}
+        >
+          {t('account.refresh')}
+        </button>
+      )}
       {saved && (
         <p className="institution-feedback" role="status">
           {t('responsibility.saved')}

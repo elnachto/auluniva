@@ -40,7 +40,7 @@ export function grantInput(value: unknown, update = false) {
   if (
     !Array.isArray(v.capabilities) ||
     !v.capabilities.includes('course:read') ||
-    v.capabilities.length > 8 ||
+    v.capabilities.length > 10 ||
     new Set(v.capabilities).size !== v.capabilities.length ||
     v.capabilities.some(
       (c) =>
@@ -53,6 +53,8 @@ export function grantInput(value: unknown, update = false) {
           'submission:review',
           'submission:feedback',
           'submission:grade',
+          'quiz:manage',
+          'quiz:grade',
         ].includes(c),
     )
   )

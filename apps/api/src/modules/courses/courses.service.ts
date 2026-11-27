@@ -11,7 +11,7 @@ import type { PoolClient } from 'pg';
 import { DatabaseService } from '../../infrastructure/database/database.service.js';
 import { IdentityService } from '../identity/identity.service.js';
 import type { Permission } from '../identity/access.policy.js';
-import type { CourseInput, CourseUpdate, OverviewQuery } from './course.input.js';
+import type { CourseInput, CourseListQuery, CourseUpdate, OverviewQuery } from './course.input.js';
 interface CourseRow {
   id: string;
   name: string;
@@ -20,6 +20,10 @@ interface CourseRow {
   created_at: Date;
   updated_at: Date;
   version: number;
+  subject_id: string | null;
+  period_id: string | null;
+  subject_name?: string | null;
+  period_name?: string | null;
   can_preview?: boolean;
   can_edit: boolean;
   can_announce: boolean;
@@ -31,7 +35,9 @@ interface CourseRow {
   can_manage_quizzes: boolean;
   can_grade_quizzes: boolean;
 }
-const columns = 'c.id,c.name,c.code,c.description,c.created_at,c.updated_at,c.version';
+const columns =
+  'c.id,c.name,c.code,c.description,c.created_at,c.updated_at,c.version,c.subject_id,c.period_id';
+const names = `(SELECT s.name FROM auluniva.subjects s WHERE s.institution_id=c.institution_id AND s.id=c.subject_id) AS subject_name,(SELECT p.name FROM auluniva.academic_periods p WHERE p.institution_id=c.institution_id AND p.id=c.period_id) AS period_name`;
 const grant = (cap: string) =>
   `EXISTS(SELECT 1 FROM auluniva.teaching_grants g JOIN auluniva.teaching_accounts a ON (a.institution_id,a.id)=(g.institution_id,g.account_id) JOIN auluniva.teachers t ON (t.institution_id,t.id)=(a.institution_id,a.teacher_id) WHERE g.institution_id=c.institution_id AND g.course_id=c.id AND a.user_id=$2 AND g.active AND a.active AND t.active AND '${cap}'=ANY(g.capabilities))`;
 const projection = (r: CourseRow) => ({
@@ -42,6 +48,10 @@ const projection = (r: CourseRow) => ({
   createdAt: r.created_at.toISOString(),
   updatedAt: r.updated_at.toISOString(),
   version: r.version,
+  subjectId: r.subject_id,
+  periodId: r.period_id,
+  subjectName: r.subject_name ?? null,
+  periodName: r.period_name ?? null,
   permissions: [
     'course:read',
     ...(r.can_preview !== false ? ['course:preview'] : []),
@@ -59,7 +69,7 @@ const projection = (r: CourseRow) => ({
 const enrollment = `EXISTS(SELECT 1 FROM auluniva.course_enrollments e JOIN auluniva.student_accounts a ON (a.institution_id,a.id)=(e.institution_id,e.account_id) JOIN auluniva.institution_memberships m ON (m.institution_id,m.user_id)=(a.institution_id,a.user_id) WHERE e.institution_id=c.institution_id AND e.course_id=c.id AND a.user_id=$2 AND e.active AND a.active AND m.role='student' AND m.activated_at IS NOT NULL)`;
 const access = (cap: string) =>
   cap === 'course:read' ? `(${grant(cap)} OR ${enrollment})` : grant(cap);
-const select = `SELECT ${columns},($3::boolean OR ${grant('course:read')}) AS can_preview,($3::boolean OR ${grant('course:update')}) AS can_edit,($3::boolean OR ${grant('announcement:manage')}) AS can_announce,($3::boolean OR ${grant('assignment:manage')}) AS can_assign,($3::boolean OR ${grant('course:structure')}) AS can_structure,($3::boolean OR ${grant('submission:review')}) AS can_review,($3::boolean OR ${grant('submission:feedback')}) AS can_feedback,($3::boolean OR ${grant('submission:grade')}) AS can_grade,($3::boolean OR ${grant('quiz:manage')}) AS can_manage_quizzes,($3::boolean OR ${grant('quiz:grade')}) AS can_grade_quizzes FROM auluniva.courses c`;
+const select = `SELECT ${columns},${names},($3::boolean OR ${grant('course:read')}) AS can_preview,($3::boolean OR ${grant('course:update')}) AS can_edit,($3::boolean OR ${grant('announcement:manage')}) AS can_announce,($3::boolean OR ${grant('assignment:manage')}) AS can_assign,($3::boolean OR ${grant('course:structure')}) AS can_structure,($3::boolean OR ${grant('submission:review')}) AS can_review,($3::boolean OR ${grant('submission:feedback')}) AS can_feedback,($3::boolean OR ${grant('submission:grade')}) AS can_grade,($3::boolean OR ${grant('quiz:manage')}) AS can_manage_quizzes,($3::boolean OR ${grant('quiz:grade')}) AS can_grade_quizzes FROM auluniva.courses c`;
 const absent = () =>
   new NotFoundException({ errorCode: 'NOT_FOUND', message: 'El curso no está disponible.' });
 @Injectable()
@@ -196,13 +206,38 @@ export class CoursesService {
       return fn(c, i, u, projection(row));
     });
   }
-  list(token: string, after: string | null) {
+  private async requireLinks(
+    c: PoolClient,
+    i: string,
+    input: { subjectId?: string | null; periodId?: string | null },
+  ) {
+    const checks: [string | null | undefined, string][] = [
+      [input.subjectId, 'subjects'],
+      [input.periodId, 'academic_periods'],
+    ];
+    for (const [id, table] of checks)
+      if (
+        id &&
+        !(
+          await c.query(
+            `SELECT 1 FROM auluniva.${table} WHERE institution_id=$1 AND id=$2 AND active`,
+            [i, id],
+          )
+        ).rowCount
+      )
+        throw new NotFoundException({
+          errorCode: 'COURSE_LINK_UNAVAILABLE',
+          message: 'La asignatura o el periodo no están disponibles.',
+        });
+  }
+  list(token: string, query: CourseListQuery) {
     return this.authorized(token, 'course:read', false, async (c, i, u, admin) => {
       const rows = (
         await c.query<CourseRow>(
           select +
-            ` WHERE c.institution_id=$1 AND ($3::boolean OR ${access('course:read')}) AND ($4::uuid IS NULL OR c.id>$4) ORDER BY c.id LIMIT 21`,
-          [i, u, admin, after],
+            ` WHERE c.institution_id=$1 AND ($3::boolean OR ${access('course:read')}) AND ($4::uuid IS NULL OR c.id>$4)
+    AND ($5::text IS NULL OR ($5='none' AND c.period_id IS NULL) OR c.period_id::text=$5) ORDER BY c.id LIMIT 21`,
+          [i, u, admin, query.after, query.periodId],
         )
       ).rows;
       return {
@@ -227,15 +262,23 @@ export class CoursesService {
   create(token: string, input: CourseInput) {
     return this.authorized(token, 'course:create', true, async (c, i, u, admin) => {
       if (!admin) throw new ForbiddenException();
+      await this.requireLinks(c, i, input);
       const r = (
         await c.query<CourseRow>(
-          `INSERT INTO auluniva.courses AS c(institution_id,name,code,description) VALUES($1,$2,$3,$4) RETURNING ${columns},true AS can_edit,true AS can_announce,true AS can_assign,true AS can_structure,true AS can_review,true AS can_feedback,true AS can_grade,true AS can_manage_quizzes,true AS can_grade_quizzes`,
-          [i, input.name, input.code, input.description],
+          `INSERT INTO auluniva.courses AS c(institution_id,name,code,description,subject_id,period_id) VALUES($1,$2,$3,$4,$5,$6) RETURNING ${columns},${names},true AS can_edit,true AS can_announce,true AS can_assign,true AS can_structure,true AS can_review,true AS can_feedback,true AS can_grade,true AS can_manage_quizzes,true AS can_grade_quizzes`,
+          [
+            i,
+            input.name,
+            input.code,
+            input.description,
+            input.subjectId ?? null,
+            input.periodId ?? null,
+          ],
         )
       ).rows[0];
       await c.query(
-        "INSERT INTO auluniva.course_events(institution_id,actor_user_id,course_id,action) VALUES($1,$2,$3,'course.created')",
-        [i, u, r.id],
+        "INSERT INTO auluniva.course_events(institution_id,actor_user_id,course_id,action,changes) VALUES($1,$2,$3,'course.created',$4::jsonb)",
+        [i, u, r.id, JSON.stringify({ after: { subjectId: r.subject_id, periodId: r.period_id } })],
       );
       return { course: projection(r) };
     });
@@ -255,10 +298,15 @@ export class CoursesService {
           errorCode: 'COURSE_CONFLICT',
           message: 'El curso cambió. Vuelve a consultar.',
         });
+      const linkChange = 'subjectId' in input || 'periodId' in input;
+      if (linkChange && !admin) throw new ForbiddenException();
+      await this.requireLinks(c, i, input);
+      const subjectId = 'subjectId' in input ? input.subjectId : before.subject_id;
+      const periodId = 'periodId' in input ? input.periodId : before.period_id;
       const r = (
         await c.query<CourseRow>(
-          `UPDATE auluniva.courses AS c SET name=$3,description=$4,version=version+1,updated_at=now() WHERE institution_id=$1 AND id=$2 RETURNING ${columns},true AS can_edit`,
-          [i, id, input.name, input.description],
+          `UPDATE auluniva.courses AS c SET name=$3,description=$4,subject_id=$5,period_id=$6,version=version+1,updated_at=now() WHERE institution_id=$1 AND id=$2 RETURNING ${columns},${names},true AS can_edit`,
+          [i, id, input.name, input.description, subjectId, periodId],
         )
       ).rows[0];
       await c.query(
@@ -268,8 +316,20 @@ export class CoursesService {
           u,
           id,
           JSON.stringify({
-            before: { name: before.name, description: before.description, version: before.version },
-            after: { name: r.name, description: r.description, version: r.version },
+            before: {
+              name: before.name,
+              description: before.description,
+              subjectId: before.subject_id,
+              periodId: before.period_id,
+              version: before.version,
+            },
+            after: {
+              name: r.name,
+              description: r.description,
+              subjectId: r.subject_id,
+              periodId: r.period_id,
+              version: r.version,
+            },
           }),
         ],
       );
@@ -283,6 +343,8 @@ export class CoursesService {
           can_review: before.can_review,
           can_feedback: before.can_feedback,
           can_grade: before.can_grade,
+          can_manage_quizzes: before.can_manage_quizzes,
+          can_grade_quizzes: before.can_grade_quizzes,
         }),
       };
     });

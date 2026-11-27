@@ -45,3 +45,13 @@ test('URL ejecutables, imágenes sin HTTPS y formatos desconocidos se rechazan',
   assert.equal(isContentFormat('html'), true);
   assert.equal(isContentFormat('markdown'), false);
 });
+test('el editor vacío no arrastra saltos de línea y las líneas en blanco son párrafos vacíos', () => {
+  assert.equal(editorHtml('', 'plain'), '');
+  assert.equal(editorHtml('   ', undefined), '');
+  assert.equal(editorHtml('a\n\nb', 'plain'), '<p>a</p><p></p><p>b</p>');
+  assert.equal(safeEditorUrl('data:image/png;base64,AAAA', true), false);
+  assert.equal(safeEditorUrl('http://example.test/a.png', true), false);
+  assert.equal(safeEditorUrl('https://example.test/a.png', true), true);
+  assert.equal(safeEditorUrl('javascript:alert(1)'), false);
+  assert.equal(safeEditorUrl('mailto:docente@example.test'), true);
+});

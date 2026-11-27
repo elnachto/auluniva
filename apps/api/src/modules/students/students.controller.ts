@@ -15,14 +15,34 @@ import {
   accountUpdate,
   enrollmentInput,
   enrollmentQuery,
+  batchEnrollmentInput,
 } from './students.input.js';
 import { StudentsService } from './students.service.js';
+import { StudentsBatchService } from './students-batch.service.js';
+import { parseRoster } from './roster.js';
 @Controller('students')
 export class StudentsController {
   constructor(
     private readonly service: StudentsService,
     private readonly config: ConfigService,
+    private readonly batch: StudentsBatchService,
   ) {}
+  @Post('accounts/batch') @HttpCode(200) @RequirePermission('student:manage') inviteMany(
+    @Req() r: AuthorizedRequest,
+    @Body() b: unknown,
+    @Query() q: Record<string, unknown>,
+  ) {
+    requireEmptyCourseQuery(q);
+    return this.batch.invite(r.sessionToken, parseRoster(b));
+  }
+  @Post('enrollments/batch') @HttpCode(200) @RequirePermission('student:manage') enrollMany(
+    @Req() r: AuthorizedRequest,
+    @Body() b: unknown,
+    @Query() q: Record<string, unknown>,
+  ) {
+    requireEmptyCourseQuery(q);
+    return this.batch.enroll(r.sessionToken, batchEnrollmentInput(b));
+  }
   @Get('accounts') @RequirePermission('student:read') list(
     @Req() r: AuthorizedRequest,
     @Query() q: Record<string, unknown>,

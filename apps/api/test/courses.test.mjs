@@ -226,10 +226,16 @@ describe('Cursos y vista previa con PostgreSQL aislado', { concurrency: false },
       'description',
       'id',
       'name',
+      'periodId',
+      'periodName',
       'permissions',
+      'subjectId',
+      'subjectName',
       'updatedAt',
       'version',
     ]);
+    assert.equal(course.subjectId, null);
+    assert.equal(course.periodId, null);
     assert.equal(course.code, input.code);
     assert.equal(course.description, input.description);
     const events = await owner.query(

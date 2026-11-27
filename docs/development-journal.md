@@ -3303,3 +3303,32 @@ fuera del sandbox. La prueba CSS de Apertura se ajustó para ambas comillas tras
 el formato global. Chrome no encontró servidor en 3100 al intentar la revisión.
 Guía, comandos, inventario y pendientes en deliveries/38-aula.md. Sin commit del
 bloque desde el asistente; no se da por terminada la ronda 1.
+
+## 27 de noviembre de 2026 · Ronda 2, bloque A: administración (Claude)
+
+Clon `Auluniva-claude`, rama `ronda2/admin`, web 3300, API 3301 y base aislada
+`auluniva_claude` (script `db:prepare:claude`, sin tocar `auluniva`). La aplicación
+original en 3000/3001 no se detuvo. Se integró main con el trabajo de ChatGPT y
+Gemini; su migración `1796000100000` es anterior a quizzes y `checkOrder` la rechaza:
+se aplicó una vez sin comprobar orden en la base aislada y se avisó al orquestador.
+
+Hecho: docentes sin área con invitación directa y plantillas de permisos; CSV de
+estudiantes y docentes con vista previa y errores por fila; matrícula masiva;
+cursos con asignatura y periodo y filtro; importación del plan de estudios; inicio
+de administración con datos reales; mensajes junto a la acción; cabeceras de dos
+tonos. Corregido el rechazo de `quiz:*` en el cliente web, que rompía Cursos e Inicio.
+
+Pruebas: API admin 7/7, teaching+courses 31/31, students/subjects/teachers/academics
+sin fallos; web 79/79; typecheck y lint correctos. Revisión en Chrome (escritorio) y
+Chrome headless a 375 px. Inglés no revisado en navegador. Detalle en entrega 43.
+
+## 27 de noviembre de 2026 · Ronda 2, bloque B: editor enriquecido (Claude)
+
+Se partió del editor que ChatGPT dejó en main (Tiptap, `content_format`,
+`sanitize-html` con lista blanca). Sin migración nueva. Añadidos: cursiva, imagen
+sin reemplazar la selección, editor vacío sin salto inicial, listas visibles,
+resaltado automático y limpieza también al leer en la API. Nuevas pruebas XSS
+(incluida inyección directa en PostgreSQL). Cinco pruebas de main que ya fallaban
+(cookie del lector y clave `format`) se corrigieron. API 34/34 en anuncios, tareas
+y estructura; editor 7/7 API y 4/4 web. La vista del estudiante muestra HTML literal
+en el resumen de unidades: corrección propuesta a Gemini en la entrega 43.

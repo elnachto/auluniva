@@ -109,7 +109,7 @@ export function StudentAccountPicker({
               setAfter(null);
             }}
           >
-            {t('organization.firstPage')}
+            {t('admin.pages.first')}
           </button>
           <button
             type="button"
@@ -120,7 +120,7 @@ export function StudentAccountPicker({
               setAfter(page.nextCursor);
             }}
           >
-            {t('organization.nextPage')}
+            {t('admin.pages.next')}
           </button>
         </div>
       )}

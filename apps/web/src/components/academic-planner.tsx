@@ -346,7 +346,7 @@ function AcademicCatalog({ kind }: { kind: AcademicKind }) {
               disabled={busy || loading || !after}
               onClick={() => setAfter(null)}
             >
-              {t('organization.firstPage')}
+              {t('admin.pages.first')}
             </button>
             <button
               type="button"
@@ -354,18 +354,20 @@ function AcademicCatalog({ kind }: { kind: AcademicKind }) {
               disabled={busy || loading || !page.nextCursor}
               onClick={() => setAfter(page.nextCursor)}
             >
-              {t('organization.nextPage')}
+              {t('admin.pages.next')}
             </button>
           </nav>
         )}
-        <button
-          type="button"
-          className="organization-text-button"
-          disabled={busy || loading}
-          onClick={reload}
-        >
-          {t('account.refresh')}
-        </button>
+        {error && (
+          <button
+            type="button"
+            className="organization-text-button"
+            disabled={busy || loading}
+            onClick={reload}
+          >
+            {t('account.refresh')}
+          </button>
+        )}
       </div>
       {saved && (
         <p className="institution-feedback" role="status">
