@@ -18,6 +18,7 @@ import { CourseStructureModule } from './modules/course-structure/course-structu
 import { StudentsModule } from './modules/students/students.module.js';
 import { AssignmentsModule } from './modules/assignments/assignments.module.js';
 import { QuizzesModule } from './modules/quizzes/quizzes.module.js';
+import { CalendarModule } from './modules/calendar/calendar.module.js';
 
 @Module({
   imports: [
@@ -42,6 +43,7 @@ import { QuizzesModule } from './modules/quizzes/quizzes.module.js';
     StudentsModule,
     CourseStructureModule,
     QuizzesModule,
+    CalendarModule,
   ],
 })
 export class AppModule implements NestModule {

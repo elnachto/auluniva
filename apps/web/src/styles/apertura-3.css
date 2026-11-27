@@ -851,3 +851,147 @@
     display: none;
   }
 }
+
+.ap3-calendar-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem 1.25rem;
+  margin-bottom: 1.5rem;
+}
+
+.ap3-calendar-filter-label {
+  font-size: 0.9375rem;
+  font-weight: 600;
+  color: var(--color-muted);
+}
+
+.ap3-calendar-select {
+  width: min(100%, 20rem);
+}
+
+.ap3-calendar-agenda {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  border-top: 1px solid var(--ap3-line);
+}
+
+.ap3-calendar-row {
+  display: grid;
+  grid-template-columns: 9rem minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 0.75rem 1.5rem;
+  padding-block: 1.1rem;
+  border-bottom: 1px solid var(--ap3-line);
+}
+
+.ap3-calendar-row-copy {
+  display: grid;
+  gap: 0.15rem;
+  min-width: 0;
+}
+
+.ap3-calendar-row-copy span {
+  font-size: 0.875rem;
+  color: var(--color-muted);
+}
+
+.ap3-calendar-row-date {
+  font-size: 0.9375rem;
+  color: var(--color-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.ap3-calendar-month-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1rem;
+}
+
+.ap3-calendar-month-title {
+  margin: 0;
+  font-family: var(--font-heading);
+  font-size: clamp(1.35rem, 2.4vw, 1.85rem);
+  font-weight: 650;
+  text-transform: capitalize;
+}
+
+.ap3-calendar-month-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.ap3-calendar-grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  border-top: 1px solid var(--ap3-line);
+  border-left: 1px solid var(--ap3-line);
+}
+
+.ap3-calendar-weekday {
+  padding: 0.65rem 0.5rem;
+  font-size: 0.8125rem;
+  font-weight: 650;
+  color: var(--color-muted);
+  border-right: 1px solid var(--ap3-line);
+  border-bottom: 1px solid var(--ap3-line);
+  text-transform: capitalize;
+}
+
+.ap3-calendar-cell {
+  min-height: 6.25rem;
+  padding: 0.5rem;
+  border-right: 1px solid var(--ap3-line);
+  border-bottom: 1px solid var(--ap3-line);
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  min-width: 0;
+}
+
+.ap3-calendar-cell[data-in-month="false"] {
+  background: var(--ap3-surface-quiet);
+  color: var(--color-muted);
+}
+
+.ap3-calendar-day {
+  font-size: 0.875rem;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+}
+
+.ap3-calendar-chip {
+  display: block;
+  padding: 0.2rem 0.45rem;
+  border-radius: 0.4rem;
+  background: var(--color-tint);
+  color: var(--color-brand-hover);
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-decoration: none;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ap3-calendar-chip[data-source="quiz"] {
+  background: var(--color-soft);
+  color: var(--color-text);
+}
+
+@media (max-width: 48rem) {
+  .ap3-calendar-row {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.35rem;
+  }
+
+  .ap3-calendar-cell {
+    min-height: 4.5rem;
+    padding: 0.3rem;
+  }
+}
