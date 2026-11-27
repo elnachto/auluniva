@@ -1587,6 +1587,8 @@
 }
 
 .ap3-dropzone {
+  position: relative;
+  overflow: hidden;
   display: grid;
   justify-items: start;
   gap: 0.5rem;
@@ -1595,6 +1597,26 @@
   border-radius: var(--ap3-radius-panel);
   background: var(--ap3-surface-quiet);
   transition: border-color var(--ap3-duration-hover) var(--ap3-ease), background-color var(--ap3-duration-hover) var(--ap3-ease);
+}
+
+.ap3-dropzone .sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.ap3-quiz-form input,
+.ap3-quiz-form select,
+.ap3-quiz-form textarea {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
 }
 
 .ap3-dropzone[data-dragging='true'] {
@@ -1859,7 +1881,8 @@
 }
 
 .ap3-forum-post[data-hidden="true"] {
-  opacity: 0.6;
+  color: var(--color-muted);
+  border-left-style: dashed;
 }
 
 .ap3-forum-post-meta,

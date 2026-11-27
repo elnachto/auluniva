@@ -683,6 +683,182 @@ async function run() {
           [institutionId, courseId],
         );
       }
+
+      const anaSub = await client.query(
+        `SELECT id, assignment_id
+         FROM auluniva.assignment_submissions
+         WHERE institution_id=$1 AND course_id=$2 AND user_id=$3 AND state='submitted'
+         ORDER BY submitted_at ASC
+         LIMIT 1`,
+        [institutionId, courseId, studentRecords[0].userId],
+      );
+      if (anaSub.rowCount) {
+        const subRow = anaSub.rows[0];
+        const existingAtt = await client.query(
+          `SELECT 1 FROM auluniva.submission_attachments
+           WHERE institution_id=$1 AND course_id=$2 AND assignment_id=$3 AND submission_id=$4`,
+          [institutionId, courseId, subRow.assignment_id, subRow.id],
+        );
+        if (!existingAtt.rowCount) {
+          const attBytes = Buffer.from(
+            `%PDF-1.4\n1 0 obj << /Type /Catalog /Pages 2 0 R >> endobj\n2 0 obj << /Type /Pages /Kids [3 0 R] /Count 1 >> endobj\n3 0 obj << /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] >> endobj\ntrailer << /Root 1 0 R >>\n%%EOF\n`,
+            'utf8',
+          );
+          const attFileId = randomUUID();
+          const attKey = `${institutionId}/${courseId}/${attFileId}.pdf`;
+          const attDiskPath = join(storageRoot, attKey);
+          mkdirSync(dirname(attDiskPath), { recursive: true });
+          writeFileSync(attDiskPath, attBytes);
+          const attSha = createHash('sha256').update(attBytes).digest('hex');
+          await client.query(
+            `INSERT INTO auluniva.stored_files (
+               id, institution_id, course_id, owner_user_id, purpose, original_name, mime_type, byte_size, sha256, storage_key
+             ) VALUES ($1,$2,$3,$4,'submission',$5,'application/pdf',$6,$7,$8)`,
+            [
+              attFileId,
+              institutionId,
+              courseId,
+              studentRecords[0].userId,
+              `entrega-ana-${courseCode}.pdf`,
+              attBytes.length,
+              attSha,
+              attKey,
+            ],
+          );
+          await client.query(
+            `INSERT INTO auluniva.submission_attachments (
+               institution_id, course_id, assignment_id, submission_id, file_id, position
+             ) VALUES ($1,$2,$3,$4,$5,1)
+             ON CONFLICT DO NOTHING`,
+            [institutionId, courseId, subRow.assignment_id, subRow.id, attFileId],
+          );
+        }
+      }
+
+      const announcementsForumTitle = 'Anuncios del curso';
+      let annForumId;
+      const existingAnnForum = await client.query(
+        'SELECT id FROM auluniva.course_forums WHERE institution_id=$1 AND course_id=$2 AND title=$3',
+        [institutionId, courseId, announcementsForumTitle],
+      );
+      if (existingAnnForum.rowCount) {
+        annForumId = existingAnnForum.rows[0].id;
+      } else {
+        const ins = await client.query(
+          `INSERT INTO auluniva.course_forums (institution_id, course_id, title, description, kind, created_by)
+           VALUES ($1,$2,$3,'Avisos oficiales del equipo docente. Solo lectura para estudiantes.','announcements',$4)
+           RETURNING id`,
+          [institutionId, courseId, announcementsForumTitle, teacherUserId],
+        );
+        annForumId = ins.rows[0].id;
+      }
+
+      const welcomeTopicTitle = `Bienvenida y cronograma · ${spec.nombre}`;
+      const existingWelcome = await client.query(
+        'SELECT id FROM auluniva.forum_topics WHERE institution_id=$1 AND course_id=$2 AND forum_id=$3 AND title=$4',
+        [institutionId, courseId, annForumId, welcomeTopicTitle],
+      );
+      if (!existingWelcome.rowCount) {
+        await client.query(
+          `INSERT INTO auluniva.forum_topics (institution_id, course_id, forum_id, author_user_id, title, body, pinned)
+           VALUES ($1,$2,$3,$4,$5,$6,true)`,
+          [
+            institutionId,
+            courseId,
+            annForumId,
+            teacherUserId,
+            welcomeTopicTitle,
+            `Bienvenidos a ${spec.nombre}. Revisen el calendario para las próximas entregas y utilicen el foro de consultas ante cualquier duda.`,
+          ],
+        );
+      }
+
+      const discussionForumTitle = 'Foro de consultas';
+      let discForumId;
+      const existingDiscForum = await client.query(
+        'SELECT id FROM auluniva.course_forums WHERE institution_id=$1 AND course_id=$2 AND title=$3',
+        [institutionId, courseId, discussionForumTitle],
+      );
+      if (existingDiscForum.rowCount) {
+        discForumId = existingDiscForum.rows[0].id;
+      } else {
+        const ins = await client.query(
+          `INSERT INTO auluniva.course_forums (institution_id, course_id, title, description, kind, created_by)
+           VALUES ($1,$2,$3,'Espacio abierto para resolver dudas sobre ejercicios y proyectos.','discussion',$4)
+           RETURNING id`,
+          [institutionId, courseId, discussionForumTitle, teacherUserId],
+        );
+        discForumId = ins.rows[0].id;
+      }
+
+      const qaTopicTitle = `Duda sobre casos de prueba en ${spec.nombre}`;
+      const existingQa = await client.query(
+        'SELECT id FROM auluniva.forum_topics WHERE institution_id=$1 AND course_id=$2 AND forum_id=$3 AND title=$4',
+        [institutionId, courseId, discForumId, qaTopicTitle],
+      );
+      if (!existingQa.rowCount) {
+        const qaTopic = await client.query(
+          `INSERT INTO auluniva.forum_topics (institution_id, course_id, forum_id, author_user_id, title, body, pinned)
+           VALUES ($1,$2,$3,$4,$5,$6,true)
+           RETURNING id`,
+          [
+            institutionId,
+            courseId,
+            discForumId,
+            studentRecords[0].userId,
+            qaTopicTitle,
+            '¿Debemos incluir casos de borde con entradas vacías en la entrega de esta semana?',
+          ],
+        );
+        const qaTopicId = qaTopic.rows[0].id;
+        const teacherPost = await client.query(
+          `INSERT INTO auluniva.forum_posts (institution_id, course_id, forum_id, topic_id, author_user_id, body)
+           VALUES ($1,$2,$3,$4,$5,$6)
+           RETURNING id`,
+          [
+            institutionId,
+            courseId,
+            discForumId,
+            qaTopicId,
+            teacherUserId,
+            'Sí, incluye al menos dos casos de borde y explica brevemente el comportamiento esperado.',
+          ],
+        );
+        await client.query(
+          `INSERT INTO auluniva.forum_posts (institution_id, course_id, forum_id, topic_id, parent_post_id, author_user_id, body)
+           VALUES ($1,$2,$3,$4,$5,$6,$7)`,
+          [
+            institutionId,
+            courseId,
+            discForumId,
+            qaTopicId,
+            teacherPost.rows[0].id,
+            studentRecords[0].userId,
+            'Perfecto, muchas gracias. Los sumo antes de enviar la práctica.',
+          ],
+        );
+      }
+
+      await client.query(
+        `INSERT INTO auluniva.notifications (institution_id, user_id, kind, title, body, href, dedupe_key)
+         VALUES
+           ($1,$2,'grade_published',$3,$4,$5,$6),
+           ($1,$2,'forum_reply',$7,$8,$5,$9)
+         ON CONFLICT (institution_id, user_id, dedupe_key)
+         WHERE dedupe_key IS NOT NULL
+         DO NOTHING`,
+        [
+          institutionId,
+          studentRecords[0].userId,
+          `Calificación publicada en ${spec.nombre}`,
+          'Tu entrega ya tiene nota registrada en el libro de calificaciones.',
+          `/aula/cursos/${courseId}`,
+          `seed:grade:${courseId}`,
+          `Nueva respuesta en: ${qaTopicTitle}`,
+          'Sí, incluye al menos dos casos de borde y explica brevemente el comportamiento esperado.',
+          `seed:forum:${courseId}`,
+        ],
+      );
     }
 
     await client.query('COMMIT');

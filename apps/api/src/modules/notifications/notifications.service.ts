@@ -185,8 +185,8 @@ export class NotificationsService {
          JOIN auluniva.course_quizzes q
            ON (q.institution_id, q.course_id) = (c.institution_id, c.id)
          LEFT JOIN auluniva.quiz_attempts qa
-           ON (qa.institution_id, qa.course_id, qa.quiz_id, qa.student_user_id)
-            = (q.institution_id, q.course_id, q.id, sa.user_id)
+           ON (qa.institution_id, qa.course_id, qa.quiz_id, qa.account_id)
+            = (q.institution_id, q.course_id, q.id, e.account_id)
             AND qa.state = 'submitted'
          WHERE e.institution_id=$1 AND sa.user_id=$2 AND e.active AND sa.active
            AND q.state='published' AND qa.id IS NULL
