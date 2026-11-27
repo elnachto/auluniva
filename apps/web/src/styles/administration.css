@@ -679,3 +679,30 @@
     grid-template-columns: 1fr;
   }
 }
+
+.access-reset-result {
+  display: grid;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.account-password {
+  max-width: 32rem;
+}
+
+a.workspace-account-name {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  text-decoration: underline;
+  text-underline-offset: 0.25em;
+}
+
+.account-password .institution-form {
+  display: grid;
+  gap: var(--space-4);
+}
+
+.account-password .institution-form button {
+  justify-self: start;
+}

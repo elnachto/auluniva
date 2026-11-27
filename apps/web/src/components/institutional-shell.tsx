@@ -258,7 +258,13 @@ export function InstitutionalShell({
                 )}
                 {session ? (
                   <div className="workspace-mobile-account">
-                    <span className="workspace-account-name">{session.user.name}</span>
+                    <Link
+                      className="workspace-account-name"
+                      href="/cuenta"
+                      aria-label={t('admin.password.accountLink', { name: session.user.name })}
+                    >
+                      {session.user.name}
+                    </Link>
                     <button
                       type="button"
                       className="workspace-logout-btn"
@@ -318,7 +324,13 @@ export function InstitutionalShell({
             {!access && session ? (
               <div className="workspace-header-account" aria-label={t('shell.account')}>
                 <NotificationsBell />
-                <span className="workspace-account-name">{session.user.name}</span>
+                <Link
+                  className="workspace-account-name"
+                  href="/cuenta"
+                  aria-label={t('admin.password.accountLink', { name: session.user.name })}
+                >
+                  {session.user.name}
+                </Link>
                 <button
                   type="button"
                   className="workspace-logout-btn"

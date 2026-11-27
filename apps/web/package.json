@@ -18,7 +18,8 @@
     "test:calendar": "node --test test/calendar.test.mjs",
     "test:admin": "node --test test/admin-roster.test.mjs test/admin-coordination.test.mjs",
     "test:editor": "node --test test/rich-text.test.mjs",
-    "test:format-date": "node --test test/format-date.test.mjs"
+    "test:format-date": "node --test test/format-date.test.mjs",
+    "test:passwords": "node --test test/passwords.test.mjs"
   },
   "dependencies": {
     "@auluniva/appearance": "workspace:*",

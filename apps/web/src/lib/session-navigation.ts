@@ -3,6 +3,7 @@ export const sessionExpiredEvent = 'auluniva:session-expired';
 // Solo destinos privados conocidos; nunca navegar a una URL proporcionada sin validar.
 export function privateReturnPath(value: unknown): string {
   if (typeof value !== 'string') return '/administracion';
+  if (value === '/cuenta') return value;
   if (
     /^\/administracion(?:\/(?:asignaturas|organizacion|apariencia|cursos|planificacion|estudiantes))?$/.test(
       value,
@@ -30,6 +31,7 @@ export function reportSessionResponse(status: number, signal?: AbortSignal): voi
 
 export function destinationForRole(value: unknown, role: string): string {
   const path = privateReturnPath(value);
+  if (path === '/cuenta') return path;
   return role === 'student'
     ? path.startsWith('/aula')
       ? path

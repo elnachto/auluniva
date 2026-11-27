@@ -16,7 +16,10 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     accountSessionStore.getSnapshot,
     accountSessionStore.getServerSnapshot,
   );
-  const privatePage = pathname.startsWith('/aula') || pathname.startsWith('/administracion');
+  const privatePage =
+    pathname === '/cuenta' ||
+    pathname.startsWith('/aula') ||
+    pathname.startsWith('/administracion');
 
   useEffect(() => {
     if (!privatePage) return;

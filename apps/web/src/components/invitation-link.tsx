@@ -3,9 +3,15 @@ import { useEffect, useId, useRef, useState } from 'react';
 import { useLocale } from '../i18n/locale-provider';
 import { formatDateTime } from '../lib/format-date';
 
-export function invitationUrl(kind: 'teacher' | 'student', token: string) {
+const linkPaths = {
+  teacher: 'activar-docente',
+  student: 'activar-estudiante',
+  reset: 'restablecer-acceso',
+};
+
+export function invitationUrl(kind: keyof typeof linkPaths, token: string) {
   const origin = typeof window === 'undefined' ? '' : window.location.origin;
-  return `${origin}/${kind === 'teacher' ? 'activar-docente' : 'activar-estudiante'}#${token}`;
+  return `${origin}/${linkPaths[kind]}#${token}`;
 }
 
 export function InvitationLink({
@@ -14,7 +20,7 @@ export function InvitationLink({
   expiresAt,
   label,
 }: {
-  kind: 'teacher' | 'student';
+  kind: keyof typeof linkPaths;
   token: string;
   expiresAt?: string;
   label?: string;

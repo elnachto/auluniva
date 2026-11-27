@@ -9,6 +9,7 @@ import {
   type TeachingInvitation,
 } from '../lib/teaching-client';
 import { errorKey } from '../lib/ui-error';
+import { useAccessReset } from './access-reset';
 import { InvitationLink } from './invitation-link';
 import { TeacherCourseAssign } from './teacher-course-assign';
 
@@ -41,6 +42,13 @@ export function TeacherAccountRow({
     }
   }
   const usable = account.active && account.teacherActive;
+  const resettable = usable && account.activated;
+  const reset = useAccessReset({
+    kind: 'teacher',
+    accountId: account.id,
+    name: account.name,
+    className: 'organization-text-button',
+  });
   return (
     <li
       className="teacher-row"
@@ -79,6 +87,7 @@ export function TeacherAccountRow({
             {t('teaching.reissue')}
           </button>
         )}
+        {resettable && reset.trigger}
         {account.teacherActive && (
           <button
             type="button"
@@ -90,6 +99,7 @@ export function TeacherAccountRow({
           </button>
         )}
       </div>
+      {resettable && reset.result}
       {error && (
         <p className="inline-feedback" data-state="error" role="alert">
           {t(error)}

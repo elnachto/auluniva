@@ -27,6 +27,9 @@ export function shellSessionState(input: ShellSessionSnapshot): ShellSessionDeci
     }
     return { checking: false, redirectTo: loginLocation(input.pathname) };
   }
+  if (input.pathname === '/cuenta') {
+    return { checking: false, redirectTo: null };
+  }
   if (input.role === 'student' && !input.pathname.startsWith('/aula')) {
     return { checking: false, redirectTo: '/aula' };
   }

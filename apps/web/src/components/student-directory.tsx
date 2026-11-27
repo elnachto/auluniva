@@ -1,5 +1,6 @@
 'use client';
 import { InvitationLink } from './invitation-link';
+import { AccessReset } from './access-reset';
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import {
   studentAccounts,
@@ -323,6 +324,15 @@ export function StudentDirectory() {
                       >
                         {t('responsibility.reissue')}
                       </button>
+                    )}
+                    {editor.row.activated && editor.row.active && (
+                      <AccessReset
+                        key={editor.row.id}
+                        kind="student"
+                        accountId={editor.row.id}
+                        name={editor.row.name}
+                        className="institution-refresh"
+                      />
                     )}
                   </>
                 ) : (
