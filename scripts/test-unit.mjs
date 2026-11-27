@@ -18,6 +18,7 @@ export const apiUnitTests = [
 export const apiPostgresTests = [
   'academics.test.mjs',
   'admin-batch.test.mjs',
+  'admin-reset.test.mjs',
   'announcements.test.mjs',
   'appearance.test.mjs',
   'assignment-units.test.mjs',

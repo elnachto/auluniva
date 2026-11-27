@@ -303,3 +303,34 @@ docker compose -f compose.prod.yaml --env-file .env.production down
 ```
 
 _(No uses `-v` en producción: eliminaría los volúmenes `postgres_prod_data` y `files_prod_data`.)_
+
+---
+
+## Si la administración pierde el acceso
+
+Para estudiantes y docentes usa «Restablecer acceso» en la aplicación. Si nadie puede entrar como administración, quien opera el servidor cambia la contraseña por consola. Requiere acceso a las credenciales del propietario de PostgreSQL: protege ese acceso como la propia administración.
+
+El comando lista las cuentas, pide el correo y la contraseña nueva dos veces (15 a 128 caracteres, no se muestra al escribirla), la cambia, **cierra todas las sesiones de esa cuenta**, anula sus enlaces de restablecimiento pendientes y reinicia los contadores de intentos de todas las cuentas. No crea cuentas ni activa las pendientes.
+
+### Instalación local
+
+Con PostgreSQL en marcha, las migraciones aplicadas y `apps/api/.env.migration` configurado, desde la raíz del repositorio:
+
+```bash
+pnpm admin:reset-password
+```
+
+Si la variable `MIGRATION_DATABASE_URL` ya está definida en la terminal, tiene prioridad sobre el archivo: comprueba a qué base apunta antes de continuar.
+
+### Instalación con Docker Compose
+
+Con la misma carpeta, los mismos archivos Compose y el mismo nombre de proyecto que usa la instalación:
+
+```bash
+docker compose -f compose.prod.yaml --env-file .env.production build migrate
+docker compose -f compose.prod.yaml --env-file .env.production run --rm migrate node apps/api/scripts/reset-password.mjs
+```
+
+En el VPS añade `-f compose.vps.yaml` antes de `--env-file` en ambos comandos. `build migrate` actualiza la imagen que contiene el comando. Ejecútalo desde una terminal interactiva; en la imagen no hay `pnpm`, por eso se llama con `node`. Si instalaste con otro nombre de proyecto, añade el mismo `-p`.
+
+Después entra en `/acceso` y comprueba el acceso. Anota fuera del sistema quién hizo la recuperación y cuándo: este comando no deja un registro de auditoría.
