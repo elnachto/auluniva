@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Realizar cuestionario · Apertura viva 3.0</title>
+  <link rel="stylesheet" href="./apertura-v3-mockup.css">
+</head>
+<body>
+  <div class="shell">
+    <header class="quiz-bar">
+      <div>
+        <span class="activity-mark" data-kind="quiz">
+          <svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="M7.2 10.2L9.2 12.2L13 8.2"/></svg>
+          <span>Cuestionario · Estructuras de Datos (SIS-210)</span>
+        </span>
+        <p style="margin:.25rem 0 0;font-family:var(--font-heading);font-size:1.35rem;font-weight:650;letter-spacing:-0.03em;">Control 1 · Complejidad algorítmica</p>
+      </div>
+      <div style="display:flex;align-items:center;gap:1.5rem;flex-wrap:wrap;">
+        <span style="font-size:.9375rem;color:var(--color-muted);font-variant-numeric:tabular-nums;">Pregunta 3 de 8</span>
+        <div class="quiz-timer" role="status" aria-live="polite">
+          <span>14:28 restantes</span>
+        </div>
+      </div>
+    </header>
+
+    <p class="quiz-notice" role="status">Guardado automático activo. Recibirás un aviso de texto cuando queden 5 minutos y 1 minuto.</p>
+
+    <main>
+      <div class="detail-grid" style="border-top:0;padding-top:2rem;">
+        <section aria-labelledby="q-title">
+          <p style="margin:0 0 .5rem;font-size:.9375rem;color:var(--color-muted);">Pregunta 3 · Opción única · 15 puntos</p>
+          <h1 id="q-title" style="margin:0;font-family:var(--font-heading);font-size:clamp(1.65rem,3vw,2.35rem);font-weight:650;line-height:1.15;letter-spacing:-0.035em;">
+            ¿Cuál es la complejidad temporal en el peor caso de buscar un elemento en un arreglo ordenado mediante búsqueda binaria?
+          </h1>
+
+          <div class="quiz-options" role="radiogroup" aria-labelledby="q-title">
+            <label class="quiz-option">
+              <input type="radio" name="q3" value="1">
+              <span class="quiz-key">1</span>
+              <span>O(1) — Tiempo constante</span>
+            </label>
+            <label class="quiz-option">
+              <input type="radio" name="q3" value="2" checked>
+              <span class="quiz-key">2</span>
+              <span>O(log n) — Tiempo logarítmico</span>
+            </label>
+            <label class="quiz-option">
+              <input type="radio" name="q3" value="3">
+              <span class="quiz-key">3</span>
+              <span>O(n) — Tiempo lineal</span>
+            </label>
+            <label class="quiz-option">
+              <input type="radio" name="q3" value="4">
+              <span class="quiz-key">4</span>
+              <span>O(n log n) — Tiempo lineal-logarítmico</span>
+            </label>
+          </div>
+
+          <p style="margin:1.25rem 0 0;font-size:.875rem;color:var(--color-muted);">Atajos de teclado: teclas 1–4 para elegir opción, ← y → para moverte entre preguntas.</p>
+
+          <div class="actions-row" style="justify-content:space-between;">
+            <button class="pill-btn pill-btn--quiet" type="button">← Anterior</button>
+            <button class="pill-btn" type="button"><span>Siguiente pregunta</span><span aria-hidden="true">→</span></button>
+          </div>
+        </section>
+
+        <aside aria-label="Mapa de preguntas">
+          <h2 style="margin:0;font-family:var(--font-heading);font-size:1.25rem;font-weight:650;">Mapa de preguntas</h2>
+          <p style="margin:.35rem 0 0;font-size:.875rem;color:var(--color-muted);">3 respondidas · 5 pendientes</p>
+          <div class="quiz-map">
+            <button type="button" data-state="answered" aria-label="Pregunta 1 respondida">1</button>
+            <button type="button" data-state="answered" aria-label="Pregunta 2 respondida">2</button>
+            <button type="button" data-state="current" aria-current="step" aria-label="Pregunta 3 actual">3</button>
+            <button type="button" aria-label="Pregunta 4 pendiente">4</button>
+            <button type="button" aria-label="Pregunta 5 pendiente">5</button>
+            <button type="button" aria-label="Pregunta 6 pendiente">6</button>
+            <button type="button" aria-label="Pregunta 7 pendiente">7</button>
+            <button type="button" aria-label="Pregunta 8 pendiente">8</button>
+          </div>
+
+          <div style="margin-top:2rem;padding-top:1.5rem;border-top:1px solid var(--ap3-line);display:grid;gap:1rem;">
+            <a class="pill-btn" href="#resultado"><span>Revisar antes de enviar</span><span aria-hidden="true">↓</span></a>
+            <a class="arrow-link" href="./inicio-estudiante.html"><span>Guardar y continuar después</span><span aria-hidden="true">↗</span></a>
+          </div>
+        </aside>
+      </div>
+
+      <section id="resultado" class="section-block" aria-labelledby="result-title" style="margin-top:3rem;">
+        <div class="page-heading" style="padding-block:1rem 0;">
+          <div>
+            <p class="human-accent">Buen trabajo, Ana. Tu intento quedó registrado.</p>
+            <h2 id="result-title" style="margin:0;font-family:var(--font-heading);font-size:clamp(2rem,4vw,3.25rem);font-weight:650;line-height:1.05;letter-spacing:-0.04em;">
+              92 de 100 puntos.<span style="display:block;color:var(--color-accent);">7 de 8 respuestas correctas.</span>
+            </h2>
+            <p class="lead">Completado en 11 min 42 s. La revisión detallada está disponible según la política del curso.</p>
+            <div class="actions-row">
+              <a class="pill-btn" href="./curso-estudiante.html"><span>Volver al curso</span><span aria-hidden="true">↗</span></a>
+            </div>
+          </div>
+          <div class="volume-object" aria-hidden="true">
+            <svg viewBox="0 0 240 240" fill="none">
+              <defs>
+                <linearGradient id="q-sf" x1="34" y1="24" x2="206" y2="212" gradientUnits="userSpaceOnUse">
+                  <stop offset="0" stop-color="var(--ap3-slab-light)" />
+                  <stop offset="0.4" stop-color="var(--ap3-slab-mid)" />
+                  <stop offset="1" stop-color="var(--ap3-slab-dark)" />
+                </linearGradient>
+                <linearGradient id="q-se" x1="34" y1="40" x2="216" y2="220" gradientUnits="userSpaceOnUse">
+                  <stop offset="0" stop-color="var(--ap3-slab-edge-top)" />
+                  <stop offset="1" stop-color="var(--ap3-slab-edge-bottom)" />
+                </linearGradient>
+                <linearGradient id="q-tf" x1="28" y1="24" x2="210" y2="210" gradientUnits="userSpaceOnUse">
+                  <stop offset="0" stop-color="var(--ap3-tile-light)" />
+                  <stop offset="0.55" stop-color="var(--ap3-tile-mid)" />
+                  <stop offset="1" stop-color="var(--ap3-tile-dark)" />
+                </linearGradient>
+                <linearGradient id="q-te" x1="28" y1="44" x2="216" y2="216" gradientUnits="userSpaceOnUse">
+                  <stop offset="0" stop-color="var(--ap3-tile-edge-top)" />
+                  <stop offset="1" stop-color="var(--ap3-tile-edge-bottom)" />
+                </linearGradient>
+                <radialGradient id="q-sg" cx="0.34" cy="0.3" r="0.7">
+                  <stop offset="0" stop-color="var(--ap3-sphere-highlight)" />
+                  <stop offset="0.52" stop-color="var(--ap3-slab-mid)" />
+                  <stop offset="1" stop-color="var(--ap3-sphere-edge)" />
+                </radialGradient>
+              </defs>
+              <g transform="rotate(-8 120 116)">
+                <circle cx="118" cy="114" r="74" fill="url(#q-se)" transform="translate(11 10)" />
+                <circle cx="118" cy="114" r="74" fill="url(#q-sf)" />
+                <circle cx="118" cy="114" r="54" fill="url(#q-te)" transform="translate(5 5)" />
+                <circle cx="118" cy="114" r="54" fill="url(#q-tf)" />
+                <text x="118" y="129" text-anchor="middle" fill="#252525" font-family="var(--font-heading)" font-size="44" font-weight="700" letter-spacing="-0.04em">92</text>
+              </g>
+              <circle cx="186" cy="58" r="14" fill="var(--ap3-sphere-edge)" transform="translate(3 4)" />
+              <circle cx="186" cy="58" r="14" fill="url(#q-sg)" />
+            </svg>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+</body>
+</html>
