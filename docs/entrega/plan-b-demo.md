@@ -29,7 +29,7 @@ Construir y arrancar previamente:
 docker compose -p auluniva-demo-local -f compose.prod.yaml --env-file .env.demo-local up --build -d --wait
 ```
 
-Sembrar los datos demo con el segundo comando de emergencia y comprobar las tres cuentas. Desconectar internet y ensayar el recorrido completo. Mantener el mismo nombre de proyecto Compose para reutilizar imágenes y volúmenes.
+Restablecer los datos demo con el segundo comando de emergencia y comprobar las tres cuentas. Construir las imágenes desde esta revisión para que incluyan `reset-demo.mjs`. Desconectar internet y ensayar el recorrido completo. Mantener el mismo nombre de proyecto Compose para reutilizar imágenes y volúmenes.
 
 ## Emergencia: tres comandos
 
@@ -37,11 +37,11 @@ Desde la raíz del repositorio, con Docker encendido:
 
 ```
 docker compose -p auluniva-demo-local -f compose.prod.yaml --env-file .env.demo-local up --no-build --pull never -d --wait
-docker compose -p auluniva-demo-local -f compose.prod.yaml --env-file .env.demo-local run --rm --no-deps --pull never migrate node apps/api/scripts/seed-demo.mjs
+docker compose -p auluniva-demo-local -f compose.prod.yaml --env-file .env.demo-local run --rm --no-deps --pull never migrate node apps/api/scripts/reset-demo.mjs --yes
 start http://127.0.0.1:3400/acceso
 ```
 
-Ejecutarlos en orden y continuar solo si el anterior termina bien. El segundo es idempotente: prepara los datos ausentes, pero no reinicia intentos ni elimina modificaciones anteriores.
+Ejecutarlos en orden y continuar solo si el anterior termina bien. El segundo confirma un reinicio destructivo del progreso ficticio de los tres cursos demo: restaura actividades, plazos, entregas, notas, foros y notificaciones de ejemplo; Ana vuelve a tener sus intentos disponibles. Las sesiones demo se revocan y hay que volver a entrar. Solo admite bases `auluniva_*`, instalación `demo` y las ocho cuentas demo conocidas; rechaza cuentas ajenas o compartidas con otra institución. Una base vacía migrada también se puede inicializar. No borra volúmenes, cuentas ni archivos físicos. En desarrollo, el equivalente es `pnpm demo:reset --yes`.
 
 ## Si no arranca
 

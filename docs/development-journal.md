@@ -3340,3 +3340,25 @@ en la vista del estudiante y paginación genérica en el aula. Web 83/83. Suites
 main files/gradebook/forums/notifications/quizzes 24/24; usan dobles, no PostgreSQL,
 por lo que se añadió una lectura por API contra `auluniva_claude` sin errores.
 Pendiente: título de pestaña de Docentes en el shell. Detalle en entrega 43.
+
+## 27 de noviembre de 2026 — Ronda 10: operaciones de demo
+
+Preparados `demo:reset --yes` y `perf:check`, sin cambios en pantallas. El reinicio
+valida el prefijo de base y el nombre conectado, instalación demo y cuentas conocidas;
+limpia las actividades de los tres cursos de ejemplo y vuelve a sembrarlas dentro de
+una sola transacción, con plazos nuevos, credenciales restauradas y sesiones revocadas.
+No elimina volúmenes ni archivos físicos. Guion, Plan B y guía de despliegue actualizados.
+
+La medición usa autocannon con sesión estudiantil, cinco rutas secuenciales, conexiones
+y duración configurables, percentiles observados p50/p95/p99 y reporte de equipo y errores.
+Destinos remotos bloqueados por defecto. No se publican resultados inventados.
+
+Compilación API directa correcta. Ocho pruebas nuevas sin PostgreSQL aprobadas; revisión
+final de tests/repo con 23 casos correctos, ejecutada directamente con Node 24.13.0. ESLint de
+los scripts y pruebas modificados y formato de código correctos. Integración real
+intentada, bloqueada por EACCES en 127.0.0.1:5433 antes de crear la base temporal.
+Autocannon no instalado: pnpm no pudo descargar Node 24.21.0 por ENOTFOUND nodejs.org;
+dependencia/lock y rendimiento real pendientes de Nachus. No se ejecutó Docker.
+
+Git rechazó pull y creación de ronda10/ops por escritura denegada en .git; no hay commits
+del asistente. Comandos por punto, inventario y límites en entrega/operaciones-demo.md.
