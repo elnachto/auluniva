@@ -1,12 +1,13 @@
 import Link from 'next/link';
 import { cookies, headers } from 'next/headers';
+import { connection } from 'next/server';
 import { CustomizationAccent } from '../components/customization-accent';
 import { DemoAccountsSection } from '../components/demo-accounts-section';
 import { MotionFrame } from '../components/motion-frame';
 import { SiteHeader, SiteFooter } from '../components/site-chrome';
 import { IdentitySculpture } from '../components/identity-sculpture';
 import { localeCookie, resolveLocale } from '../i18n/catalog';
-import { isPublicDemoAccountsEnabled } from '../lib/demo-accounts';
+import { publicDemoAccounts } from '../lib/demo-accounts';
 
 const SHOWCASE_ITEMS = [
   {
@@ -42,7 +43,9 @@ const SHOWCASE_ITEMS = [
 ] as const;
 
 export default async function ProjectPage() {
-  const showDemoAccounts = isPublicDemoAccountsEnabled(process.env);
+  await connection();
+  const demoAccounts = publicDemoAccounts(process.env);
+  const showDemoAccounts = demoAccounts.length > 0;
   const locale = showDemoAccounts
     ? resolveLocale(
         (await cookies()).get(localeCookie)?.value,
@@ -239,7 +242,9 @@ export default async function ProjectPage() {
             </dl>
           </section>
 
-          {showDemoAccounts ? <DemoAccountsSection locale={locale} /> : null}
+          {showDemoAccounts ? (
+            <DemoAccountsSection locale={locale} accounts={demoAccounts} />
+          ) : null}
 
           <section className="closing-invitation" aria-labelledby="closing-title">
             <h2 id="closing-title">

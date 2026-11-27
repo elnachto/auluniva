@@ -31,3 +31,9 @@ export function isPublicDemoAccountsEnabled(
 ): boolean {
   return env.PUBLIC_DEMO_ACCOUNTS === 'true';
 }
+
+export function publicDemoAccounts(
+  env: Record<string, string | undefined> = process.env,
+): readonly DemoAccountItem[] {
+  return isPublicDemoAccountsEnabled(env) ? DEMO_ACCOUNTS : [];
+}

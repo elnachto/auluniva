@@ -184,6 +184,20 @@ Esta opción publica el mismo Compose sin abrir puertos entrantes. La PC y `clou
 
 4. Comprueba las tres cuentas de demo, un curso, un archivo, una entrega y las notas antes de anunciar el restablecimiento. No elimines volúmenes para resolver fallos locales.
 
+### Contraseñas privadas de administración y docencia
+
+Las contraseñas con las que se siembra la demo son fijas y figuran en el repositorio. En una instalación publicada mantén `PUBLIC_DEMO_ACCOUNTS=false` y, **inmediatamente después de sembrar, y de nuevo después de cada reinicio de la demo** (`reset-demo.mjs` vuelve a poner las contraseñas iniciales), cambia las de `admin@demo.auluniva.test` y `docente@demo.auluniva.test`. La persona responsable las teclea; no se pasan por chat, archivos ni argumentos de un comando.
+
+Desde su equipo, en una terminal interactiva, ejecuta el comando **dos veces**, una por cuenta:
+
+```bash
+ssh -t -i ~/.ssh/auluniva_vps -p 22022 root@153.79.249.136 "cd /opt/auluniva && docker compose -f compose.prod.yaml -f compose.vps.yaml --env-file .env.production run --rm migrate node apps/api/scripts/reset-password.mjs"
+```
+
+El comando lista las cuentas, pide el correo y la contraseña nueva dos veces (15 a 128 caracteres, no se muestra), cierra las sesiones de esa cuenta y anula sus enlaces de restablecimiento. Usa una contraseña distinta para cada cuenta y comprueba el acceso en `https://auluniva.org/acceso`. Las cuentas se entregan en privado.
+
+Con `PUBLIC_DEMO_ACCOUNTS=true` la portada publica las tres contraseñas iniciales, incluida la de administración: no lo actives en esta instalación.
+
 ## 5. Actualizar y conservar evidencia
 
 1. Haz copias privadas de PostgreSQL y del volumen de archivos; prueba la restauración en otra instalación.

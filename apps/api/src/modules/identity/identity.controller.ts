@@ -50,7 +50,7 @@ export class IdentityController {
   @ApiBody({
     schema: {
       type: 'object',
-      example: { email: 'admin@demo.auluniva.test', password: 'AdminDemo2026!Auluniva' },
+      example: { email: 'persona@institucion.example', password: 'escribe-aqui-tu-clave' },
     },
   })
   @Post('login')

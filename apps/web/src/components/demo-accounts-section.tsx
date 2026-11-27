@@ -3,9 +3,15 @@
 import Link from 'next/link';
 import { useState } from 'react';
 import { translate, type Locale } from '../i18n/catalog';
-import { DEMO_ACCOUNTS } from '../lib/demo-accounts';
+import type { DemoAccountItem } from '../lib/demo-accounts';
 
-export function DemoAccountsSection({ locale }: { locale: Locale }) {
+export function DemoAccountsSection({
+  locale,
+  accounts,
+}: {
+  locale: Locale;
+  accounts: readonly DemoAccountItem[];
+}) {
   const [copiedId, setCopiedId] = useState<string | null>(null);
   const t = (key: Parameters<typeof translate>[1]) => translate(locale, key);
 
@@ -40,7 +46,7 @@ export function DemoAccountsSection({ locale }: { locale: Locale }) {
         <p>{t('demoAccounts.note')}</p>
       </div>
       <div className="demo-accounts-grid">
-        {DEMO_ACCOUNTS.map((account) => {
+        {accounts.map((account) => {
           const emailKey = `${account.id}-email`;
           const passwordKey = `${account.id}-password`;
           return (

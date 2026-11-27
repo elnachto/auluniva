@@ -29,6 +29,23 @@ async function listening(child, base) {
   }
 }
 
+async function assertNoDemoCredentials(base) {
+  for (const path of [
+    '/api/docs',
+    '/api/docs/swagger-ui-init.js',
+    '/api/docs/openapi.json',
+    '/api/docs/openapi.yaml',
+  ]) {
+    const response = await fetch(base + path, { signal: AbortSignal.timeout(3000) });
+    assert.equal(response.status, 200, path);
+    assert.doesNotMatch(
+      await response.text(),
+      /AdminDemo|DocenteDemo|EstudianteDemo|(admin|docente)@demo\.auluniva/,
+      path,
+    );
+  }
+}
+
 test(
   'bootstrap real monta documentación solo si está habilitada y no omite CSRF',
   { timeout: 30000 },
@@ -69,6 +86,7 @@ test(
           );
           assert.ok(document.paths['/api/v1/courses']);
         }
+        if (enabled === 'true') await assertNoDemoCredentials(base);
         const denied = await fetch(base + '/api/v1/identity/login', {
           method: 'POST',
           signal: AbortSignal.timeout(3000),
