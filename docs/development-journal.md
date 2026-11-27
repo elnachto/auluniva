@@ -3340,3 +3340,12 @@ en la vista del estudiante y paginación genérica en el aula. Web 83/83. Suites
 main files/gradebook/forums/notifications/quizzes 24/24; usan dobles, no PostgreSQL,
 por lo que se añadió una lectura por API contra `auluniva_claude` sin errores.
 Pendiente: título de pestaña de Docentes en el shell. Detalle en entrega 43.
+
+## 27 de noviembre de 2026 · Integración con PostgreSQL real (Claude)
+
+Título de pestaña de Docentes corregido con permiso. Nueva `pnpm test:integration`
+sobre base temporal `auluniva_test_*`: 9 correctas, 1 fallo y 1 todo. El fallo es
+real: calificar un ensayo devuelve 503 (PostgreSQL 42P08 en `gradeEssay`), invisible
+para las pruebas con dobles. El todo: «Mis notas» muestra puntajes ocultos por la
+política del cuestionario. Sin cambios en zonas de Gemini. El seed ya crea foros.
+Sin bases ni carpetas temporales restantes. Detalle en entrega 43.

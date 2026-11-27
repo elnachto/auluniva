@@ -220,15 +220,15 @@ etiquetas literales: ver coordinación.
   PostgreSQL, así que no validan SQL ni migraciones.
 - Comprobación adicional de solo lectura contra `auluniva_claude` por API:
   materiales, libro, CSV, foros, notificaciones, cuestionarios, banco y estadísticas
-  responden 200; el estudiante recibe 403 en el libro del curso. No hay foros
-  sembrados, por lo que no se leyeron temas.
+  responden 200; el estudiante recibe 403 en el libro del curso. En esa lectura no
+  había foros porque mi base no se había vuelto a sembrar; `seed-demo.mjs` ya los
+  crea (comprobado después: dos foros con temas y respuestas en cada curso).
 
-### Pendiente
+### Título de la pestaña
 
-- `institutional-shell.tsx` no incluye `/administracion/docentes` en el efecto que
-  pone el título de la pestaña: al llegar navegando desde el menú dice «Sedes y
-  áreas | Auluniva». Se autorizó solo la entrada del menú. Arreglo: añadir el caso
-  `pathname === '/administracion/docentes' ? 'admin.teachers.metaTitle'`.
+Con permiso del orquestador se añadió el caso `/administracion/docentes` al efecto
+de títulos del shell. Comprobado en Chrome navegando entre Docentes y Sedes: cada
+una conserva su título.
 
 ### Archivos
 
@@ -241,6 +241,58 @@ etiquetas literales: ver coordinación.
 - apps/web/src/components/teacher-assignment-review.tsx: React: etiquetas de paginación genéricas.
 - apps/web/test/admin-coordination.test.mjs: node:test: menú, lectura sanitizada y paginación.
 - apps/web/package.json: JSON/pnpm: `test:admin` incluye la prueba nueva.
+
+## Pruebas de integración con PostgreSQL real
+
+### Qué hace
+
+`pnpm test:integration` crea una base `auluniva_test_*` desde una conexión a
+`postgres`, aplica las 35 migraciones en orden (y comprueba que el registro coincide
+con los archivos), arranca la API con una carpeta temporal de archivos, ejecuta los
+recorridos por HTTP y borra base y carpeta, también si la preparación falla. No
+conecta con `auluniva`.
+
+Recorridos: entrega con adjunto, descarga y calificación; cuestionario con los seis
+tipos de pregunta; libro, CSV y «Mis notas» con ponderación; respuesta de foro que
+notifica a quien abrió el tema; accesos denegados sin sesión, con origen ajeno, para
+otro estudiante, estudiante sin matrícula, docente de solo lectura y docente de otro
+curso, comprobando que nada cambió.
+
+### Cómo probarlo
+
+`pnpm test:integration` con PostgreSQL en marcha y `.env`/`.env.migration` copiados.
+
+### Resultado (27 de noviembre de 2026): la suite está en rojo
+
+9 correctas, 1 fallo real y 1 `todo`.
+
+1. **Fallo · calificar ensayos no funciona.** `POST .../essays/:questionId/grade`
+   responde 503. PostgreSQL: `42P08 inconsistent types deduced for parameter $6` en
+   `QuizzesService.gradeEssay` (`awarded_units=$6, is_correct=($6 >= $7)`). La
+   sentencia no se puede preparar, así que afecta a cualquier instalación. Arreglo
+   comprobado temporalmente sobre `dist` (la prueba pasa): `$6::int` y
+   `($6::int >= $7::int)`. No se cambió el código fuente: cuestionarios es zona de
+   Gemini.
+2. **`todo` · «Mis notas» ignora la política de resultados.** Con
+   `resultsPolicy: never`, el envío no revela el puntaje pero `GET gradebook/me`
+   devuelve 1000. `quiz-grades.source.ts` no consulta la política (tampoco para
+   `after_close` antes del cierre, esto último visto en el código, sin prueba).
+   Requiere decidir si es un fallo o el comportamiento querido.
+3. Observado en el código, sin prueba: `gradebook/me` llamado por personal con
+   permiso de calificar devuelve las notas del primer estudiante como propias; y un
+   intento con ensayo pendiente aparece en el libro con la nota parcial.
+
+Las suites `test:admin` y `test:editor`, que comparten el arnés modificado, siguen
+en verde (7/7 y 7/7 en API).
+
+### Archivos
+
+- apps/api/test/integration.test.mjs: node:test/PostgreSQL/HTTP: recorridos clave y permisos denegados.
+- apps/api/test/support/course-cast.mjs: node:test: cursos, docentes y estudiantes de la prueba.
+- apps/api/test/support/harness.mjs: node:test/PostgreSQL: base temporal vía `postgres`, entorno extra y limpieza ante fallos.
+- apps/api/package.json, package.json: JSON/pnpm: script `test:integration`.
+- apps/web/src/components/institutional-shell.tsx: React: título de pestaña de Docentes.
+- apps/web/test/admin-coordination.test.mjs: node:test: caso del título.
 
 ## Inventario de archivos (bloque A)
 
