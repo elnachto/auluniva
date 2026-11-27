@@ -125,7 +125,7 @@ export function AssignmentUnitPicker({
                   setAfter(null);
                 }}
               >
-                {t('organization.firstPage')}
+                {t('admin.pages.first')}
               </button>
               <button
                 type="button"
@@ -136,7 +136,7 @@ export function AssignmentUnitPicker({
                   setAfter(page.nextCursor);
                 }}
               >
-                {t('organization.nextPage')}
+                {t('admin.pages.next')}
               </button>
             </nav>
           )}

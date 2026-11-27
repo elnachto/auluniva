@@ -138,7 +138,7 @@ export function TeacherAssignmentReview({
             disabled={busy || roster.loading || !roster.after}
             onClick={() => act(() => roster.changePage(null))}
           >
-            {t('organization.firstPage')}
+            {t('admin.pages.first')}
           </button>
           <button
             type="button"
@@ -146,7 +146,7 @@ export function TeacherAssignmentReview({
             disabled={busy || roster.loading || !roster.page.nextCursor}
             onClick={() => act(() => roster.changePage(roster.page!.nextCursor))}
           >
-            {t('organization.nextPage')}
+            {t('admin.pages.next')}
           </button>
         </nav>
       )}

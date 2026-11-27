@@ -171,7 +171,7 @@ export function CourseAssignments({
               setSaved(false);
             }}
           >
-            {t('organization.firstPage')}
+            {t('admin.pages.first')}
           </button>
           <button
             className="institution-refresh"
@@ -182,7 +182,7 @@ export function CourseAssignments({
               setSaved(false);
             }}
           >
-            {t('organization.nextPage')}
+            {t('admin.pages.next')}
           </button>
         </nav>
       )}

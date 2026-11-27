@@ -26,3 +26,20 @@ test('el estudiante lee unidades, tareas y anuncios con el lector sanitizado, si
   assert.match(source('course-announcements'), /<RichContent value=\{a\.body\}/);
   assert.doesNotMatch(journey, /dangerouslySetInnerHTML/);
 });
+
+test('las listas del aula usan paginación genérica y no hablan de sedes y áreas', () => {
+  for (const name of [
+    'course-announcements',
+    'course-assignments',
+    'course-units',
+    'assignment-unit-picker',
+    'teacher-assignment-review',
+  ]) {
+    const text = source(name);
+    assert.doesNotMatch(text, /organization\.(next|first)Page/, name);
+    assert.match(text, /t\('admin\.pages\.first'\)/, name);
+    assert.match(text, /t\('admin\.pages\.next'\)/, name);
+  }
+  assert.equal(es['admin.pages.next'], 'Página siguiente');
+  assert.equal(en['admin.pages.next'], 'Next page');
+});
