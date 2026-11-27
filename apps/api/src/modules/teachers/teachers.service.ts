@@ -165,6 +165,10 @@ export class TeachersService {
             [session.institution.id, id],
           );
           await client.query(
+            `UPDATE auluniva.password_resets p SET revoked_at=now() FROM auluniva.teaching_accounts a WHERE (a.institution_id,a.user_id)=(p.institution_id,p.user_id) AND a.institution_id=$1 AND a.teacher_id=$2 AND p.consumed_at IS NULL AND p.revoked_at IS NULL`,
+            [session.institution.id, id],
+          );
+          await client.query(
             `DELETE FROM auluniva.sessions s WHERE s.institution_id=$1 AND s.user_id IN(SELECT user_id FROM auluniva.teaching_accounts WHERE institution_id=$1 AND teacher_id=$2) AND NOT EXISTS(SELECT 1 FROM auluniva.responsibilities r WHERE r.institution_id=s.institution_id AND r.user_id=s.user_id AND r.active) AND NOT EXISTS(SELECT 1 FROM auluniva.teaching_accounts a JOIN auluniva.teachers t ON (t.institution_id,t.id)=(a.institution_id,a.teacher_id) WHERE a.institution_id=s.institution_id AND a.user_id=s.user_id AND a.active AND t.active)`,
             [session.institution.id, id],
           );

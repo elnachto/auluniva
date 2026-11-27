@@ -160,8 +160,9 @@ export class IdentityService {
           `SELECT 1 FROM auluniva.institution_memberships m
           JOIN auluniva.installation_settings i ON i.institution_id = m.institution_id AND i.singleton
           WHERE m.institution_id = $1 AND m.user_id = $2 AND m.activated_at IS NOT NULL AND
-          (m.role = 'administrator' OR (m.role = 'staff' AND ${staffAccessSql}) OR (m.role='student' AND ${studentAccessSql}))`,
-          [account.institution_id, account.id],
+          (m.role = 'administrator' OR (m.role = 'staff' AND ${staffAccessSql}) OR (m.role='student' AND ${studentAccessSql})) AND
+          EXISTS (SELECT 1 FROM auluniva.users u WHERE u.id = m.user_id AND u.password_hash = $3)`,
+          [account.institution_id, account.id, account.password_hash],
         );
         if (!live.rowCount)
           throw new UnauthorizedException('El correo o la contraseña no son correctos.');
@@ -264,6 +265,14 @@ export class IdentityService {
 
   limitActivation(address: string, token: string) {
     return this.limitAttempts(address, 'activation:' + digest(token));
+  }
+
+  limitPasswordChange(address: string, userId: string) {
+    return this.limitAttempts(address, 'password:' + userId);
+  }
+
+  limitPasswordReset(address: string, token: string) {
+    return this.limitAttempts(address, 'reset:' + digest(token));
   }
 
   logout(token: string | null) {

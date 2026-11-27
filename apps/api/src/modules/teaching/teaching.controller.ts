@@ -9,6 +9,7 @@ import {
 } from '../identity/access.policy.js';
 import { requireBrowserOrigin } from '../identity/identity.security.js';
 import { parseCourseId, requireEmptyCourseQuery } from '../courses/course.input.js';
+import { requireEmptyBody } from '../identity/password.input.js';
 import { parseActivation, parseVersion } from '../responsibilities/responsibilities.input.js';
 import { accountQuery, accountUpdate, fields, grantInput, inviteInput } from './teaching.input.js';
 import { TeachingService } from './teaching.service.js';
@@ -56,6 +57,20 @@ export class TeachingController {
   ) {
     requireEmptyCourseQuery(q);
     return this.service.reissue(r.sessionToken, parseCourseId(id), parseVersion(b));
+  }
+  @ApiCookieAuth('aulunivaSession')
+  @Post('accounts/:id/password-reset')
+  @HttpCode(200)
+  @RequirePermission('teaching:manage')
+  resetAccess(
+    @Req() r: AuthorizedRequest,
+    @Param('id') id: string,
+    @Body() b: unknown,
+    @Query() q: Record<string, unknown>,
+  ) {
+    requireEmptyCourseQuery(q);
+    requireEmptyBody(b);
+    return this.service.resetAccess(r.sessionToken, parseCourseId(id));
   }
   @ApiCookieAuth('aulunivaSession')
   @Get('grants')

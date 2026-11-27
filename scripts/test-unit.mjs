@@ -30,6 +30,7 @@ export const apiPostgresTests = [
   'integration.test.mjs',
   'organization-structure.test.mjs',
   'organization.test.mjs',
+  'passwords.test.mjs',
   'responsibilities.test.mjs',
   'rich-text-security.test.mjs',
   'students.test.mjs',

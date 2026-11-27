@@ -3,6 +3,8 @@ import type { IncomingMessage, ServerResponse } from 'node:http';
 import { Body, Controller, Get, Header, HttpCode, Post, Req, Res } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { IdentityService } from './identity.service.js';
+import { PasswordService } from './password.service.js';
+import { parsePasswordChange, parsePasswordReset } from './password.input.js';
 import { parseCredentials } from './identity.input.js';
 import {
   readSessionToken,
@@ -20,6 +22,7 @@ export class IdentityController {
   constructor(
     private readonly identity: IdentityService,
     private readonly config: ConfigService,
+    private readonly passwords: PasswordService,
   ) {}
 
   @Get('setup')
@@ -75,6 +78,32 @@ export class IdentityController {
   @Header('Cache-Control', 'no-store')
   session(@Req() request: AuthorizedRequest) {
     return request.principal;
+  }
+
+  @ApiCookieAuth('aulunivaSession')
+  @Post('password')
+  @RequirePermission('session:read')
+  @HttpCode(200)
+  @Header('Cache-Control', 'no-store')
+  changePassword(@Req() request: AuthorizedRequest & { ip?: string }, @Body() body: unknown) {
+    return this.passwords.change(
+      request.sessionToken,
+      request.principal.user.id,
+      parsePasswordChange(body),
+      request.ip ?? request.socket.remoteAddress ?? 'unknown',
+    );
+  }
+
+  @Post('password-reset')
+  @PublicRoute()
+  @HttpCode(200)
+  @Header('Cache-Control', 'no-store')
+  resetPassword(@Req() request: IdentityRequest, @Body() body: unknown) {
+    requireBrowserOrigin(this.config, request);
+    return this.passwords.reset(
+      parsePasswordReset(body),
+      request.ip ?? request.socket.remoteAddress ?? 'unknown',
+    );
   }
 
   @Post('logout')

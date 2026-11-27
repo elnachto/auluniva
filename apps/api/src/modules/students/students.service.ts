@@ -13,6 +13,10 @@ import { DatabaseService } from '../../infrastructure/database/database.service.
 import { IdentityService } from '../identity/identity.service.js';
 import { createCourseEnrollment, changeCourseEnrollmentState } from './enrollment.persistence.js';
 import { digest, hashPassword } from '../identity/identity.security.js';
+import {
+  issuePasswordReset,
+  revokePasswordResets,
+} from '../identity/password-reset.persistence.js';
 export interface Account {
   id: string;
   user_id: string;
@@ -203,6 +207,7 @@ export class StudentsService {
           i,
           a.user_id,
         ]);
+        await revokePasswordResets(c, i, a.user_id);
       }
       await this.event(c, i, u, id, 'account.updated', {
         before: { active: a.active, version: a.version },
@@ -233,6 +238,19 @@ export class StudentsService {
         account: project(saved),
         invitation: { token: secret, expiresAt: saved.expires_at!.toISOString() },
       };
+    });
+  }
+  resetAccess(token: string, id: string) {
+    return this.authorized(token, true, async (c, i, u) => {
+      const a = await this.account(c, i, id);
+      if (!a.active || !a.activated_at) throw conflict();
+      return issuePasswordReset(c, {
+        institution: i,
+        actor: u,
+        userId: a.user_id,
+        studentAccountId: a.id,
+        teachingAccountId: null,
+      });
     });
   }
   activate(secret: string, password: string, address: string) {

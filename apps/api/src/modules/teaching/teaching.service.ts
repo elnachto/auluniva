@@ -12,6 +12,10 @@ import type { PoolClient } from 'pg';
 import { DatabaseService } from '../../infrastructure/database/database.service.js';
 import { IdentityService } from '../identity/identity.service.js';
 import { digest, hashPassword } from '../identity/identity.security.js';
+import {
+  issuePasswordReset,
+  revokePasswordResets,
+} from '../identity/password-reset.persistence.js';
 export interface Account {
   id: string;
   teacher_id: string;
@@ -249,6 +253,7 @@ export class TeachingService {
           `DELETE FROM auluniva.sessions WHERE institution_id=$1 AND user_id=$2 AND NOT EXISTS(SELECT 1 FROM auluniva.responsibilities WHERE institution_id=$1 AND user_id=$2 AND active) AND NOT EXISTS(SELECT 1 FROM auluniva.teaching_accounts a JOIN auluniva.teachers t ON (t.institution_id,t.id)=(a.institution_id,a.teacher_id) WHERE a.institution_id=$1 AND a.user_id=$2 AND a.active AND t.active)`,
           [i, r.user_id],
         );
+        await revokePasswordResets(c, i, r.user_id);
       }
       await this.event(c, i, u, id, 'account.updated', {
         before: { active: r.active, version: r.version },
@@ -280,6 +285,19 @@ export class TeachingService {
         account: accountProject(saved),
         invitation: { token: secret, expiresAt: saved.expires_at!.toISOString() },
       };
+    });
+  }
+  resetAccess(token: string, id: string) {
+    return this.authorized(token, true, async (c, i, u) => {
+      const r = await this.account(c, i, id);
+      if (!r.active || !r.teacher_active || !r.activated_at) throw conflict();
+      return issuePasswordReset(c, {
+        institution: i,
+        actor: u,
+        userId: r.user_id,
+        studentAccountId: null,
+        teachingAccountId: r.id,
+      });
     });
   }
   activate(secret: string, password: string, address: string) {
