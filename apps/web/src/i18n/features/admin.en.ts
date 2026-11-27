@@ -180,5 +180,13 @@ export const admin: Record<keyof typeof spanish, string> = {
   'admin.home.activity.submission': '{name} submitted work in {course}',
   'admin.home.activity.grade': 'A grade for “{name}” was published in {course}',
   'admin.home.shortcuts': 'Administration shortcuts',
+  'admin.heading.organization': 'Sites and areas.',
+  'admin.heading.organizationAccent': 'Your institution, your way.',
+  'admin.heading.academic': 'Periods and groups.',
+  'admin.heading.academicAccent': 'When and with whom it is taught.',
+  'admin.heading.studio': 'Appearance.',
+  'admin.heading.studioAccent': 'Your own colors, type and shapes.',
+  'admin.pages.first': 'First page',
+  'admin.pages.next': 'Next page',
   'admin.teachingOption': '{name} · {email}',
 };

@@ -106,7 +106,7 @@ export function TeachingAccountPicker({
             disabled={disabled || loading || !after}
             onClick={() => setAfter(null)}
           >
-            {t('organization.firstPage')}
+            {t('admin.pages.first')}
           </button>
           <button
             type="button"
@@ -114,7 +114,7 @@ export function TeachingAccountPicker({
             disabled={disabled || loading || !page.nextCursor}
             onClick={() => setAfter(page.nextCursor)}
           >
-            {t('organization.nextPage')}
+            {t('admin.pages.next')}
           </button>
         </div>
       )}

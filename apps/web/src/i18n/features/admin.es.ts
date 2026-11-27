@@ -178,5 +178,13 @@ export const admin = {
   'admin.home.activity.submission': '{name} envió una entrega en {course}',
   'admin.home.activity.grade': 'Se publicó una nota de «{name}» en {course}',
   'admin.home.shortcuts': 'Accesos de administración',
+  'admin.heading.organization': 'Sedes y áreas.',
+  'admin.heading.organizationAccent': 'Tu institución, a tu manera.',
+  'admin.heading.academic': 'Periodos y grupos.',
+  'admin.heading.academicAccent': 'Cuándo y con quién se enseña.',
+  'admin.heading.studio': 'Apariencia.',
+  'admin.heading.studioAccent': 'Colores, letras y formas propias.',
+  'admin.pages.first': 'Primera página',
+  'admin.pages.next': 'Página siguiente',
   'admin.teachingOption': '{name} · {email}',
 } as const;

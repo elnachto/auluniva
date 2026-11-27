@@ -6,6 +6,7 @@ import { useLocale } from '../i18n/locale-provider';
 import { readCourse, type Course } from '../lib/course-client';
 import { type AccountSession } from '../lib/identity-client';
 import { errorKey } from '../lib/ui-error';
+import { PageHeading, VolumeObject } from './apertura';
 import { CourseManagement } from './course-management';
 import { CourseWorkspace } from './course-workspace';
 import { useSession } from './session-provider';
@@ -95,20 +96,24 @@ export function CourseDetail({
           ← {t('course.back')}
         </Link>
       )}
-      <header className="course-heading">
-        {!reading && (
-          <div className="course-heading-symbol" aria-hidden="true">
-            <svg viewBox="0 0 48 48">
-              <path d="M6 10h14l4 4 4-4h14v28H28l-4 4-4-4H6Z" />
-              <path d="M24 14v28" />
-            </svg>
+      {reading ? (
+        <header className="course-heading">
+          <div>
+            <h1>{course.name}</h1>
+            <p>{t('course.codeValue', { code: course.code })}</p>
           </div>
-        )}
-        <div>
-          <h1>{course.name}</h1>
-          <p>{t('course.codeValue', { code: course.code })}</p>
+        </header>
+      ) : (
+        <div className="admin-page admin-course-heading">
+          <PageHeading
+            size="compact"
+            primary={course.name}
+            secondary={course.code.toUpperCase()}
+            lead={[course.subjectName, course.periodName].filter(Boolean).join(' · ') || undefined}
+            aside={<VolumeObject kind="material" size="sm" />}
+          />
         </div>
-      </header>
+      )}
 
       {reading ? (
         <CourseWorkspace

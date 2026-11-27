@@ -239,14 +239,14 @@ export function StudentDirectory() {
             disabled={busy || !after}
             onClick={() => setAfter(null)}
           >
-            {t('organization.firstPage')}
+            {t('admin.pages.first')}
           </button>
           <button
             className="institution-refresh"
             disabled={busy || !page.nextCursor}
             onClick={() => setAfter(page.nextCursor)}
           >
-            {t('organization.nextPage')}
+            {t('admin.pages.next')}
           </button>
         </nav>
       )}

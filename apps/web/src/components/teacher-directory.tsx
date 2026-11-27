@@ -131,7 +131,7 @@ export function TeacherDirectory() {
               disabled={!after}
               onClick={() => setAfter(null)}
             >
-              {t('organization.firstPage')}
+              {t('admin.pages.first')}
             </button>
             <button
               className="organization-text-button"
@@ -139,7 +139,7 @@ export function TeacherDirectory() {
               disabled={!page.nextCursor}
               onClick={() => setAfter(page.nextCursor)}
             >
-              {t('organization.nextPage')}
+              {t('admin.pages.next')}
             </button>
           </nav>
         )}

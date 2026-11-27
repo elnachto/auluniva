@@ -378,7 +378,7 @@ export function GroupMembers({
             disabled={loading || busy || !after}
             onClick={() => setAfter(null)}
           >
-            {t('organization.firstPage')}
+            {t('admin.pages.first')}
           </button>
           <button
             type="button"
@@ -386,7 +386,7 @@ export function GroupMembers({
             disabled={loading || busy || !page.nextCursor}
             onClick={() => setAfter(page.nextCursor)}
           >
-            {t('organization.nextPage')}
+            {t('admin.pages.next')}
           </button>
         </nav>
       )}

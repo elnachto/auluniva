@@ -153,7 +153,7 @@ export function AcademicReferencePicker({
               setAfter(null);
             }}
           >
-            {t('organization.firstPage')}
+            {t('admin.pages.first')}
           </button>
           <button
             type="button"
@@ -164,7 +164,7 @@ export function AcademicReferencePicker({
               setAfter(page.nextCursor);
             }}
           >
-            {t('organization.nextPage')}
+            {t('admin.pages.next')}
           </button>
         </nav>
       )}

@@ -97,7 +97,7 @@ export function AdminCourseList({ revision }: { revision: number }) {
             disabled={!after}
             onClick={() => setAfter(null)}
           >
-            {t('organization.firstPage')}
+            {t('admin.pages.first')}
           </button>
           <button
             type="button"
@@ -105,7 +105,7 @@ export function AdminCourseList({ revision }: { revision: number }) {
             disabled={!page.nextCursor}
             onClick={() => setAfter(page.nextCursor)}
           >
-            {t('organization.nextPage')}
+            {t('admin.pages.next')}
           </button>
         </nav>
       )}
