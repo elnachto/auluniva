@@ -1,3 +1,4 @@
+import { ApiTags, ApiCookieAuth, ApiBody } from '@nestjs/swagger';
 import { BadRequestException, Body, Controller, HttpCode, Post, Query, Req } from '@nestjs/common';
 import { RequirePermission, type AuthorizedRequest } from '../identity/access.policy.js';
 import { requireEmptyCourseQuery } from '../courses/course.input.js';
@@ -20,22 +21,41 @@ export function directInvite(value: unknown) {
     throw new BadRequestException();
   return { name: v.name.trim(), email: normalEmail(v.email)!, category: category.trim() };
 }
+@ApiTags('teaching')
 @Controller('teaching/directory')
 export class TeachingDirectoryController {
   constructor(private readonly service: TeachingDirectoryService) {}
-  @Post() @RequirePermission('teaching:manage') invite(
-    @Req() r: AuthorizedRequest,
-    @Body() b: unknown,
-    @Query() q: Record<string, unknown>,
-  ) {
+  @ApiBody({
+    schema: {
+      type: 'object',
+      example: {
+        name: 'Docente de Prueba',
+        email: 'nuevo.docente@example.test',
+        category: 'Auxiliar',
+      },
+    },
+  })
+  @ApiCookieAuth('aulunivaSession')
+  @Post()
+  @RequirePermission('teaching:manage')
+  invite(@Req() r: AuthorizedRequest, @Body() b: unknown, @Query() q: Record<string, unknown>) {
     requireEmptyCourseQuery(q);
     return this.service.invite(r.sessionToken, directInvite(b));
   }
-  @Post('batch') @HttpCode(200) @RequirePermission('teaching:manage') batch(
-    @Req() r: AuthorizedRequest,
-    @Body() b: unknown,
-    @Query() q: Record<string, unknown>,
-  ) {
+  @ApiBody({
+    schema: {
+      type: 'object',
+      example: {
+        rows: [{ name: 'Docente de Prueba', email: 'nuevo.docente@example.test' }],
+        dryRun: true,
+      },
+    },
+  })
+  @ApiCookieAuth('aulunivaSession')
+  @Post('batch')
+  @HttpCode(200)
+  @RequirePermission('teaching:manage')
+  batch(@Req() r: AuthorizedRequest, @Body() b: unknown, @Query() q: Record<string, unknown>) {
     requireEmptyCourseQuery(q);
     return this.service.batch(r.sessionToken, parseRoster(b));
   }

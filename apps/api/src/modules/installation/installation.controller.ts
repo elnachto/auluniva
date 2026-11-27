@@ -1,3 +1,4 @@
+import { ApiTags } from '@nestjs/swagger';
 import { timingSafeEqual } from 'node:crypto';
 import {
   Body,
@@ -14,6 +15,7 @@ import { InstallationService } from './installation.service.js';
 import { parseInstitutionInput } from './institution.input.js';
 import { PublicRoute } from '../identity/access.policy.js';
 
+@ApiTags('installation')
 @Controller('installation')
 export class InstallationController {
   constructor(

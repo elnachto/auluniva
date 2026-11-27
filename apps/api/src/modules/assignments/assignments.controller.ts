@@ -1,3 +1,4 @@
+import { ApiTags, ApiCookieAuth, ApiBody } from '@nestjs/swagger';
 import { Body, Controller, Get, Param, Patch, Post, Query, Req } from '@nestjs/common';
 import { RequirePermission, type AuthorizedRequest } from '../identity/access.policy.js';
 import { parseCourseId, requireEmptyCourseQuery } from '../courses/course.input.js';
@@ -8,9 +9,11 @@ import {
   assignmentUnitQuery,
 } from './assignment.input.js';
 import { AssignmentsService } from './assignments.service.js';
+@ApiTags('assignments')
 @Controller('courses/:courseId/assignments')
 export class AssignmentsController {
   constructor(private readonly assignments: AssignmentsService) {}
+  @ApiCookieAuth('aulunivaSession')
   @Get()
   @RequirePermission('course:read')
   list(
@@ -27,6 +30,7 @@ export class AssignmentsController {
       query.unitId,
     );
   }
+  @ApiCookieAuth('aulunivaSession')
   @Get('unit-options')
   @RequirePermission('assignment:manage')
   unitOptions(
@@ -40,6 +44,22 @@ export class AssignmentsController {
       assignmentUnitQuery(q).after,
     );
   }
+  @ApiBody({
+    schema: {
+      type: 'object',
+      example: {
+        title: 'Práctica de prueba',
+        instructions: '<p>Explica tu solución y añade pruebas.</p>',
+        format: 'html',
+        dueDate: null,
+        state: 'published',
+        unitId: null,
+        acceptingResponses: true,
+        schedule: null,
+      },
+    },
+  })
+  @ApiCookieAuth('aulunivaSession')
   @Post()
   @RequirePermission('assignment:manage')
   create(
@@ -51,6 +71,7 @@ export class AssignmentsController {
     requireEmptyCourseQuery(q);
     return this.assignments.create(r.sessionToken, parseCourseId(courseId), assignmentInput(body));
   }
+  @ApiCookieAuth('aulunivaSession')
   @Patch(':id')
   @RequirePermission('assignment:manage')
   update(

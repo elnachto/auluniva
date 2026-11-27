@@ -1,3 +1,4 @@
+import { ApiTags, ApiCookieAuth, ApiBody } from '@nestjs/swagger';
 import { Body, Controller, Get, Param, Post, Query, Req } from '@nestjs/common';
 import { RequirePermission, type AuthorizedRequest } from '../identity/access.policy.js';
 import { parseCourseId, requireEmptyCourseQuery } from '../courses/course.input.js';
@@ -6,6 +7,7 @@ import { draftInput, sendInput, feedbackInput, gradeInput } from './submission.i
 import { SubmissionsService } from './submissions.service.js';
 import { SubmissionRosterService } from './submission-roster.service.js';
 import { rosterQuery } from './submission-roster.input.js';
+@ApiTags('assignments')
 @Controller('courses/:courseId/assignments/:id')
 export class SubmissionsController {
   constructor(
@@ -13,6 +15,7 @@ export class SubmissionsController {
     private readonly roster: SubmissionRosterService,
   ) {}
 
+  @ApiCookieAuth('aulunivaSession')
   @Get('review-roster')
   @RequirePermission('submission:review')
   reviewRoster(
@@ -29,6 +32,7 @@ export class SubmissionsController {
     );
   }
 
+  @ApiCookieAuth('aulunivaSession')
   @Get('received-responses/:submissionId')
   @RequirePermission('submission:review')
   reviewOne(
@@ -46,6 +50,7 @@ export class SubmissionsController {
       parseCourseId(submission),
     );
   }
+  @ApiCookieAuth('aulunivaSession')
   @Get('my-response')
   @RequirePermission('submission:write')
   mine(
@@ -57,6 +62,13 @@ export class SubmissionsController {
     requireEmptyCourseQuery(q);
     return this.submissions.mine(r.sessionToken, parseCourseId(course), parseCourseId(id));
   }
+  @ApiBody({
+    schema: {
+      type: 'object',
+      example: { body: 'Respuesta de prueba', version: 1, assignmentVersion: 1 },
+    },
+  })
+  @ApiCookieAuth('aulunivaSession')
   @Post('my-response/draft')
   @RequirePermission('submission:write')
   save(
@@ -74,6 +86,8 @@ export class SubmissionsController {
       draftInput(body),
     );
   }
+  @ApiBody({ schema: { type: 'object', example: { version: 1, assignmentVersion: 1 } } })
+  @ApiCookieAuth('aulunivaSession')
   @Post('my-response/send')
   @RequirePermission('submission:write')
   send(
@@ -91,6 +105,10 @@ export class SubmissionsController {
       sendInput(body),
     );
   }
+  @ApiBody({
+    schema: { type: 'object', example: { body: 'Buena explicación de los casos borde.' } },
+  })
+  @ApiCookieAuth('aulunivaSession')
   @Post('received-responses/:submissionId/feedback')
   @RequirePermission('submission:feedback')
   feedback(
@@ -110,6 +128,8 @@ export class SubmissionsController {
       feedbackInput(body),
     );
   }
+  @ApiBody({ schema: { type: 'object', example: { version: 0, scoreUnits: 8500, reason: null } } })
+  @ApiCookieAuth('aulunivaSession')
   @Post('received-responses/:submissionId/grade')
   @RequirePermission('submission:grade')
   grade(
@@ -129,6 +149,7 @@ export class SubmissionsController {
       gradeInput(body),
     );
   }
+  @ApiCookieAuth('aulunivaSession')
   @Get('received-responses')
   @RequirePermission('submission:review')
   received(

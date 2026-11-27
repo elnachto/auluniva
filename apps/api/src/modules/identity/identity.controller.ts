@@ -1,3 +1,4 @@
+import { ApiTags, ApiCookieAuth, ApiBody } from '@nestjs/swagger';
 import type { IncomingMessage, ServerResponse } from 'node:http';
 import { Body, Controller, Get, Header, HttpCode, Post, Req, Res } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
@@ -13,6 +14,7 @@ import { PublicRoute, RequirePermission, type AuthorizedRequest } from './access
 
 type IdentityRequest = IncomingMessage & { ip?: string };
 
+@ApiTags('identity')
 @Controller('identity')
 export class IdentityController {
   constructor(
@@ -42,6 +44,12 @@ export class IdentityController {
     );
   }
 
+  @ApiBody({
+    schema: {
+      type: 'object',
+      example: { email: 'admin@demo.auluniva.test', password: 'AdminDemo2026!Auluniva' },
+    },
+  })
   @Post('login')
   @PublicRoute()
   @HttpCode(200)
@@ -61,6 +69,7 @@ export class IdentityController {
     return { signedIn: true };
   }
 
+  @ApiCookieAuth('aulunivaSession')
   @Get('session')
   @RequirePermission('session:read')
   @Header('Cache-Control', 'no-store')

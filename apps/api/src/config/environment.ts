@@ -49,6 +49,9 @@ export function validateEnvironment(input: Record<string, unknown>): Record<stri
   }
   if (input.NODE_ENV === 'production' && web.protocol !== 'https:')
     throw new Error('WEB_ORIGIN requiere HTTPS en producción.');
+  const swagger = input.SWAGGER_ENABLED ?? (input.NODE_ENV === 'production' ? 'false' : 'true');
+  if (!['true', 'false'].includes(String(swagger)))
+    throw new Error('SWAGGER_ENABLED debe ser true o false.');
   return {
     ...input,
     PORT: port,
@@ -56,5 +59,6 @@ export function validateEnvironment(input: Record<string, unknown>): Record<stri
     DATABASE_URL: databaseUrl,
     SETUP_TOKEN: setupToken,
     WEB_ORIGIN: web.origin,
+    SWAGGER_ENABLED: String(swagger) === 'true',
   };
 }
