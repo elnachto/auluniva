@@ -2,7 +2,7 @@
 
 import { useId, useState } from 'react';
 import { useLocale } from '../i18n/locale-provider';
-import { formatCourseTimestamp } from '../lib/course-timestamp';
+import { formatDateTime } from '../lib/format-date';
 import type { ReviewFilter, ReviewRoster, ReviewState } from '../lib/submission-roster-client';
 import type { MessageKey } from '../i18n/catalog';
 
@@ -96,22 +96,24 @@ export function SubmissionReviewTable({
                     </button>
                   </th>
                   <td>{t(reviewStateKeys[row.state])}</td>
-                  <td>
+                  <td className="submission-review-date">
                     {row.submittedAt ? (
                       <time dateTime={row.submittedAt}>
-                        {formatCourseTimestamp(locale, row.submittedAt)}
+                        {formatDateTime(row.submittedAt, locale)}
                       </time>
                     ) : (
-                      t('aula.review.noSubmission')
+                      <span aria-label={t('aula.review.noSubmission')}>—</span>
                     )}
                   </td>
-                  <td>
-                    {row.grade
-                      ? t('grade.value', {
-                          score: number.format(row.grade.scoreUnits / 100),
-                          max: number.format(100),
-                        })
-                      : t('grade.ungraded')}
+                  <td className="submission-review-grade">
+                    {row.grade ? (
+                      t('grade.value', {
+                        score: number.format(row.grade.scoreUnits / 100),
+                        max: number.format(100),
+                      })
+                    ) : (
+                      <span aria-label={t('grade.ungraded')}>—</span>
+                    )}
                   </td>
                 </tr>
               ))}
