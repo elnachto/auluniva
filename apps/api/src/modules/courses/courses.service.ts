@@ -28,6 +28,8 @@ interface CourseRow {
   can_review: boolean;
   can_feedback: boolean;
   can_grade: boolean;
+  can_manage_quizzes: boolean;
+  can_grade_quizzes: boolean;
 }
 const columns = 'c.id,c.name,c.code,c.description,c.created_at,c.updated_at,c.version';
 const grant = (cap: string) =>
@@ -50,12 +52,14 @@ const projection = (r: CourseRow) => ({
     ...(r.can_review ? ['submission:review'] : []),
     ...(r.can_feedback ? ['submission:feedback'] : []),
     ...(r.can_grade ? ['submission:grade'] : []),
+    ...(r.can_manage_quizzes ? ['quiz:manage'] : []),
+    ...(r.can_grade_quizzes ? ['quiz:grade'] : []),
   ],
 });
 const enrollment = `EXISTS(SELECT 1 FROM auluniva.course_enrollments e JOIN auluniva.student_accounts a ON (a.institution_id,a.id)=(e.institution_id,e.account_id) JOIN auluniva.institution_memberships m ON (m.institution_id,m.user_id)=(a.institution_id,a.user_id) WHERE e.institution_id=c.institution_id AND e.course_id=c.id AND a.user_id=$2 AND e.active AND a.active AND m.role='student' AND m.activated_at IS NOT NULL)`;
 const access = (cap: string) =>
   cap === 'course:read' ? `(${grant(cap)} OR ${enrollment})` : grant(cap);
-const select = `SELECT ${columns},($3::boolean OR ${grant('course:read')}) AS can_preview,($3::boolean OR ${grant('course:update')}) AS can_edit,($3::boolean OR ${grant('announcement:manage')}) AS can_announce,($3::boolean OR ${grant('assignment:manage')}) AS can_assign,($3::boolean OR ${grant('course:structure')}) AS can_structure,($3::boolean OR ${grant('submission:review')}) AS can_review,($3::boolean OR ${grant('submission:feedback')}) AS can_feedback,($3::boolean OR ${grant('submission:grade')}) AS can_grade FROM auluniva.courses c`;
+const select = `SELECT ${columns},($3::boolean OR ${grant('course:read')}) AS can_preview,($3::boolean OR ${grant('course:update')}) AS can_edit,($3::boolean OR ${grant('announcement:manage')}) AS can_announce,($3::boolean OR ${grant('assignment:manage')}) AS can_assign,($3::boolean OR ${grant('course:structure')}) AS can_structure,($3::boolean OR ${grant('submission:review')}) AS can_review,($3::boolean OR ${grant('submission:feedback')}) AS can_feedback,($3::boolean OR ${grant('submission:grade')}) AS can_grade,($3::boolean OR ${grant('quiz:manage')}) AS can_manage_quizzes,($3::boolean OR ${grant('quiz:grade')}) AS can_grade_quizzes FROM auluniva.courses c`;
 const absent = () =>
   new NotFoundException({ errorCode: 'NOT_FOUND', message: 'El curso no está disponible.' });
 @Injectable()
@@ -175,7 +179,9 @@ export class CoursesService {
       | 'course:structure'
       | 'submission:review'
       | 'submission:feedback'
-      | 'submission:grade',
+      | 'submission:grade'
+      | 'quiz:manage'
+      | 'quiz:grade',
     write: boolean,
     fn: (c: PoolClient, i: string, u: string, course: ReturnType<typeof projection>) => Promise<T>,
   ) {
@@ -223,7 +229,7 @@ export class CoursesService {
       if (!admin) throw new ForbiddenException();
       const r = (
         await c.query<CourseRow>(
-          `INSERT INTO auluniva.courses AS c(institution_id,name,code,description) VALUES($1,$2,$3,$4) RETURNING ${columns},true AS can_edit,true AS can_announce,true AS can_assign,true AS can_structure,true AS can_review,true AS can_feedback,true AS can_grade`,
+          `INSERT INTO auluniva.courses AS c(institution_id,name,code,description) VALUES($1,$2,$3,$4) RETURNING ${columns},true AS can_edit,true AS can_announce,true AS can_assign,true AS can_structure,true AS can_review,true AS can_feedback,true AS can_grade,true AS can_manage_quizzes,true AS can_grade_quizzes`,
           [i, input.name, input.code, input.description],
         )
       ).rows[0];

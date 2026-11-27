@@ -24,7 +24,8 @@
     "test:assignments": "node --test test/assignments.test.mjs test/assignment-units.test.mjs",
     "test:students": "node --test test/students.test.mjs",
     "test:course-structure": "node --test test/course-structure.test.mjs",
-    "test:submissions": "node --test test/submissions.test.mjs"
+    "test:submissions": "node --test test/submissions.test.mjs",
+    "test:quizzes": "node --test test/quizzes.test.mjs"
   },
   "dependencies": {
     "@nestjs/common": "12.1.2",

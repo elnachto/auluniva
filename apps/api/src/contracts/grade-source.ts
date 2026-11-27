@@ -2,7 +2,7 @@ export const GRADE_SOURCE = Symbol('GradeSource');
 
 export interface GradeItem {
   id: string;
-  source: 'assignment';
+  source: 'assignment' | 'quiz';
   title: string;
   maxScoreUnits: number;
 }

@@ -33,6 +33,8 @@ export const administratorPermissions = [
   'submission:review',
   'submission:feedback',
   'submission:grade',
+  'quiz:manage',
+  'quiz:grade',
   'course:structure',
   'student:read',
   'student:manage',

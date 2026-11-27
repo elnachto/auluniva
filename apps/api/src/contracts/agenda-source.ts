@@ -2,7 +2,7 @@ export const AGENDA_SOURCE = Symbol('AgendaSource');
 
 export interface AgendaEntry {
   id: string;
-  source: 'assignment';
+  source: 'assignment' | 'quiz';
   title: string;
   courseId: string;
   courseName: string;
