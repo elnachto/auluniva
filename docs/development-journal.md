@@ -3321,3 +3321,14 @@ tonos. Corregido el rechazo de `quiz:*` en el cliente web, que rompía Cursos e 
 Pruebas: API admin 7/7, teaching+courses 31/31, students/subjects/teachers/academics
 sin fallos; web 79/79; typecheck y lint correctos. Revisión en Chrome (escritorio) y
 Chrome headless a 375 px. Inglés no revisado en navegador. Detalle en entrega 43.
+
+## 27 de noviembre de 2026 · Ronda 2, bloque B: editor enriquecido (Claude)
+
+Se partió del editor que ChatGPT dejó en main (Tiptap, `content_format`,
+`sanitize-html` con lista blanca). Sin migración nueva. Añadidos: cursiva, imagen
+sin reemplazar la selección, editor vacío sin salto inicial, listas visibles,
+resaltado automático y limpieza también al leer en la API. Nuevas pruebas XSS
+(incluida inyección directa en PostgreSQL). Cinco pruebas de main que ya fallaban
+(cookie del lector y clave `format`) se corrigieron. API 34/34 en anuncios, tareas
+y estructura; editor 7/7 API y 4/4 web. La vista del estudiante muestra HTML literal
+en el resumen de unidades: corrección propuesta a Gemini en la entrega 43.

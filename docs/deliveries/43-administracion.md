@@ -116,6 +116,97 @@ Sin merge a main ni push. Decisiones en ADR 0040.
    `assignment-unit-picker` y `teacher-assignment-review` usan `organization.nextPage`
    («Siguientes sedes y áreas»). Pueden cambiar a `admin.pages.next`/`admin.pages.first`.
 
+## Bloque B · Editor enriquecido
+
+### Punto de partida
+
+ChatGPT dejó en main la migración `1796000100000-rich-course-content`
+(`content_format` `plain`/`html` en unidades, tareas, anuncios y en la instantánea
+de entregas), el editor Tiptap (`rich-editor.tsx`, `rich-editor-links.tsx`), la
+lectura `rich-content.tsx` con resaltado lowlight y la limpieza en servidor con
+`sanitize-html` y lista blanca estricta (`contracts/rich-text.ts`), con pruebas de
+XSS. No se creó otra migración. Sus pruebas pasaban; cinco pruebas de contrato y
+permisos de anuncios, tareas y unidades fallaban ya en main (pasaban el objeto
+`reader` en lugar de su cookie y no esperaban la clave `format`) y se corrigieron.
+
+### Qué se completó
+
+- Botón **Cursiva** (también Ctrl+I); negrita, listas, enlaces, bloques de código
+  con lenguaje e imágenes por URL HTTPS con descripción obligatoria ya existían.
+- Insertar una imagen ya no reemplaza el texto seleccionado.
+- Un editor vacío empieza sin un salto de línea fantasma; líneas en blanco del
+  texto plano antiguo se convierten en párrafos vacíos, no en `<br>`.
+- Las listas muestran viñetas y números en el editor y en la lectura (la base de
+  Tailwind los quitaba). Sin rayas decorativas en citas.
+- Bloques de código con lenguaje desconocido usan detección automática.
+- **Defensa en profundidad**: además de limpiar al guardar, la API vuelve a limpiar
+  el HTML al leer unidades, tareas, anuncios e instantáneas de entrega. Lo escrito
+  directamente en la base nunca llega sin limpiar al navegador.
+- Texto plano existente: se conserva literal (`content_format = 'plain'`), nunca se
+  interpreta como HTML; se convierte a párrafos escapados solo al abrirlo en el editor.
+
+### Pruebas de XSS
+
+`apps/api/test/rich-text.test.mjs` (existente) y `rich-text-security.test.mjs`
+(nueva) neutralizan: `<script>` (también en mayúsculas), atributos `on*`
+(onclick, onerror, onmouseover, ontoggle), `javascript:` (mayúsculas, con
+tabulador y con entidades), `vbscript:`, `data:` en enlaces e imágenes, `iframe`,
+`object`, `embed`, `form`/`formaction`, `style`, `base`, `meta refresh`, `svg`
+con `xlink:href`, `srcset`, URLs `//` y `http:` en imágenes. La limpieza es
+idempotente. Una prueba HTTP crea una unidad con HTML malicioso (se guarda limpio)
+y después inyecta HTML peligroso directamente en PostgreSQL: la lectura por API lo
+devuelve limpio. Texto plano con `<b>` se devuelve literal.
+
+### Cómo probarlo
+
+1. `pnpm test:editor` (API 7/7, web 4/4) y `node --test test/announcements.test.mjs
+   test/assignments.test.mjs test/course-structure.test.mjs` desde `apps/api` (34/34).
+2. En SIS-112 → Contenido → Unidades de aprendizaje → Nueva unidad: escribir texto
+   con Ctrl+B y Ctrl+I, «- » para lista, botón Bloque de código, Enlace con una URL
+   HTTPS e Imagen con `data:…` (debe rechazarse) y luego con una URL HTTPS y
+   descripción. Guardar y publicar: la unidad muestra formato, viñetas y código
+   resaltado.
+
+### Resultado en navegador
+
+Visto en Chrome (administración, 596 px de ancho): barra con Cursiva, rechazo de
+`data:`, guardado y lectura con negrita, cursiva, viñetas, bloque de código con
+resaltado (tras el ajuste) e imagen con su texto alternativo. La primera prueba
+reveló el reemplazo de la selección por la imagen y el `<br>` inicial; ambos
+quedaron corregidos y cubiertos por pruebas. Tras corregirlos se comprobó en
+Chrome el resaltado de la unidad guardada y que un editor nuevo empieza sin salto
+inicial; la inserción de imagen con texto seleccionado no se repitió en el navegador.
+La vista del estudiante (Chrome headless como Ana) muestra la unidad HTML con
+etiquetas literales: ver coordinación.
+
+### Pendiente de coordinación (zona de Gemini)
+
+`student-course-journey.tsx`, línea ~110, pinta el contenido de la unidad como
+texto: `<p className="ap3-journey-unit-summary">{unit.content}</p>`. Con unidades
+en HTML el estudiante ve etiquetas literales (escapadas, sin XSS). Cambio
+propuesto: `<RichContent value={unit.content} format={unit.format} />` (importado
+de `./rich-content`; `CourseUnit` ya incluye `format`). Anuncios y detalle de
+tarea del estudiante ya usan `RichContent`.
+
+### Inventario de archivos (bloque B)
+
+- apps/api/src/contracts/rich-text.ts: TypeScript/sanitize-html: `readRichText` para limpiar al leer.
+- apps/api/src/modules/announcements/announcements.service.ts: NestJS: cuerpo de anuncio limpio al leer.
+- apps/api/src/modules/assignments/assignments.service.ts: NestJS: instrucciones limpias al leer.
+- apps/api/src/modules/assignments/submissions.service.ts: NestJS: instrucciones e instantáneas limpias al leer.
+- apps/api/src/modules/course-structure/course-structure.service.ts: NestJS: contenido de unidad limpio al leer.
+- apps/api/test/rich-text-security.test.mjs: node:test/PostgreSQL: vectores XSS adicionales e inyección directa en la base.
+- apps/api/test/announcements.test.mjs: node:test: cookie del lector y clave `format`.
+- apps/api/test/assignments.test.mjs: node:test: cookie del lector y clave `format`.
+- apps/api/test/course-structure.test.mjs: node:test: cookie del lector.
+- apps/web/src/components/rich-editor.tsx: React/Tiptap: botón Cursiva.
+- apps/web/src/components/rich-editor-links.tsx: React/Tiptap: la imagen se inserta tras la selección.
+- apps/web/src/components/rich-content.tsx: React/lowlight: resaltado automático para lenguajes desconocidos.
+- apps/web/src/lib/rich-text.ts: TypeScript: editor vacío sin salto inicial y párrafos vacíos.
+- apps/web/src/styles/rich-content.css: CSS: listas, separación, citas, cursiva y negrita.
+- apps/web/test/rich-text.test.mjs: node:test: conversión a editor y URLs permitidas.
+- package.json, apps/api/package.json, apps/web/package.json: JSON/pnpm: script `test:editor`.
+
 ## Inventario de archivos (bloque A)
 
 - package.json: JSON/pnpm: scripts `db:prepare:claude` y `test:admin`.

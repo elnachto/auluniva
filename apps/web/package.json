@@ -17,6 +17,7 @@
     "test:shell-session": "node --test test/shell-session.test.mjs",
     "test:calendar": "node --test test/calendar.test.mjs",
     "test:admin": "node --test test/admin-roster.test.mjs",
+    "test:editor": "node --test test/rich-text.test.mjs",
     "test:format-date": "node --test test/format-date.test.mjs"
   },
   "dependencies": {
