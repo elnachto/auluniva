@@ -2077,3 +2077,23 @@
     justify-self: end;
   }
 }
+
+.institutional-shell {
+  background: var(--ap3-canvas);
+}
+
+.institutional-shell .workspace-sidebar {
+  border-right: 1px solid var(--ap3-line);
+  border-radius: 0;
+  box-shadow: none;
+  background: var(--ap3-canvas);
+}
+
+.institutional-shell .workspace-header {
+  border-bottom: 1px solid var(--ap3-line);
+  background: var(--ap3-canvas);
+}
+
+.institutional-shell .workspace-main {
+  background: var(--ap3-canvas);
+}
