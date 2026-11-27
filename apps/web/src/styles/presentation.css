@@ -1076,3 +1076,136 @@
     top: auto;
   }
 }
+
+.showcase-section {
+  padding-block: clamp(3rem, 7vw, 6rem);
+  display: grid;
+  gap: clamp(2.5rem, 5vw, 4.5rem);
+}
+
+.showcase-intro {
+  max-width: 44rem;
+  display: grid;
+  gap: 1rem;
+}
+
+.showcase-intro h2 {
+  font-family: var(--font-heading);
+  font-size: clamp(2.5rem, 5vw, 4.25rem);
+  line-height: 1.02;
+  letter-spacing: -0.045em;
+  font-weight: 650;
+}
+
+.showcase-intro h2 em,
+.showcase-copy h3 em {
+  font-style: normal;
+  color: var(--color-accent);
+}
+
+.showcase-intro p {
+  font-size: 1.125rem;
+  color: var(--color-muted);
+  max-width: 38rem;
+}
+
+.showcase-list {
+  display: grid;
+  gap: clamp(3rem, 6vw, 5.5rem);
+}
+
+.showcase-feature {
+  display: grid;
+  grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.25fr);
+  gap: clamp(1.75rem, 4vw, 3.75rem);
+  align-items: center;
+}
+
+.showcase-feature[data-reverse='true'] .showcase-copy {
+  order: 2;
+}
+
+.showcase-feature[data-reverse='true'] .showcase-media {
+  order: 1;
+}
+
+.showcase-copy {
+  display: grid;
+  gap: 1rem;
+  min-width: 0;
+}
+
+.showcase-copy h3 {
+  font-family: var(--font-heading);
+  font-size: clamp(1.75rem, 3.2vw, 2.65rem);
+  line-height: 1.06;
+  letter-spacing: -0.04em;
+  font-weight: 650;
+}
+
+.showcase-copy p {
+  color: var(--color-muted);
+  font-size: 1.05rem;
+  line-height: 1.6;
+}
+
+.showcase-media {
+  display: grid;
+  gap: 1.25rem;
+  min-width: 0;
+}
+
+.showcase-shot {
+  margin: 0;
+  border-radius: 1.5rem;
+  overflow: hidden;
+  border: 1px solid rgb(29 29 31 / 10%);
+  background: var(--color-surface);
+  box-shadow: 0 22px 48px -18px rgb(29 29 31 / 14%);
+}
+
+.showcase-shot img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.closing-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 1.25rem 2rem;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .motion-frame[data-motion='on'] .showcase-feature {
+      animation: chapter-arrive linear both;
+      animation-duration: 1ms;
+      animation-timeline: view();
+      animation-range: entry 5% entry 45%;
+    }
+  }
+}
+
+.motion-frame[data-motion='off'] .showcase-feature {
+  animation: none !important;
+  transform: none !important;
+}
+
+@media (max-width: 48rem) {
+  .showcase-feature {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.5rem;
+  }
+
+  .showcase-feature[data-reverse='true'] .showcase-copy,
+  .showcase-feature[data-reverse='true'] .showcase-media {
+    order: 0;
+  }
+
+  .showcase-shot {
+    border-radius: 1.1rem;
+  }
+}

@@ -4,6 +4,39 @@ import { MotionFrame } from '../components/motion-frame';
 import { SiteHeader, SiteFooter } from '../components/site-chrome';
 import { IdentitySculpture } from '../components/identity-sculpture';
 
+const SHOWCASE_ITEMS = [
+  {
+    title: 'Inicio personal y calendario.',
+    subtitle: 'Lo que viene, sin ruido.',
+    body: 'Cada estudiante ve sus próximas entregas en un mazo claro, sus cursos activos, un calendario unificado en agenda o mes y la campana de notificaciones con avisos de notas, foro y plazos de 24 horas.',
+    image: '/capturas/inicio-estudiante.png',
+    alt: 'Inicio del estudiante en Auluniva con próximas entregas, cursos y campana de notificaciones',
+  },
+  {
+    title: 'Cursos, cuestionarios y entregas.',
+    subtitle: 'Todo en un mismo recorrido.',
+    body: 'Unidades publicadas, materiales descargables y enlaces externos, tareas con autoguardado y hasta 5 adjuntos congelados al enviar, y cuestionarios de 6 tipos de pregunta con temporizador en servidor, autocorrección y cola de ensayos.',
+    image: '/capturas/curso-estudiante.png',
+    alt: 'Recorrido de curso del estudiante con unidades, materiales, tareas, cuestionarios y pestañas',
+  },
+  {
+    title: 'Libro de calificaciones.',
+    subtitle: 'Ponderado y listo para Excel.',
+    body: 'Consolida automáticamente notas de tareas y cuestionarios por categorías ponderadas. El docente exporta actas en CSV con formato para Excel en español y cada estudiante consulta su promedio en Mis notas.',
+    image: '/capturas/calificaciones-docente.png',
+    alt: 'Libro de calificaciones docente con ponderaciones y exportación CSV',
+  },
+  {
+    title: 'Foros moderados y materiales.',
+    subtitle: 'Conversación y recursos del aula.',
+    body: 'Foros de consultas con respuestas anidadas en hilo, espacio de anuncios solo lectura para estudiantes, moderación docente (fijar, cerrar y ocultar) y subida de archivos con arrastrar y soltar validada por contenido real.',
+    image: '/capturas/foros-curso.png',
+    alt: 'Foro de consultas del curso con respuestas anidadas en hilo',
+    secondaryImage: '/capturas/materiales-docente.png',
+    secondaryAlt: 'Gestión docente de materiales con subida arrastrando archivos',
+  },
+] as const;
+
 export default function ProjectPage() {
   return (
     <div className="public-shell">
@@ -18,22 +51,65 @@ export default function ProjectPage() {
                 <em>A tu manera.</em>
               </h1>
               <p>
-                Tu institución tiene una forma propia de enseñar. Auluniva nace para darle un
-                espacio que también sea suyo: en su organización, su apariencia y su manera de
-                recibir a las personas.
+                Tu institución tiene una forma propia de enseñar. Auluniva es un LMS libre con aula
+                estudiantil, cuestionarios, libro de calificaciones, materiales, foros, calendario,
+                notificaciones y personalización visual real desde Auluniva Studio.
               </p>
               <div className="hero-actions">
-                <Link className="primary-link" href="#personalizacion">
-                  Conoce la idea <span aria-hidden="true">↓</span>
+                <Link className="primary-link" href="/acceso">
+                  Probar la demo <span aria-hidden="true">↗</span>
                 </Link>
-                <Link className="text-link" href="/descargar">
-                  Cómo empezar <span aria-hidden="true">↗</span>
+                <Link className="text-link" href="#vitrina">
+                  Ver lo que ya hace <span aria-hidden="true">↓</span>
                 </Link>
               </div>
             </div>
             <div className="hero-composition">
               <IdentitySculpture variant="hero" />
               <p className="composition-note">Distintas piezas. Un espacio propio.</p>
+            </div>
+          </section>
+
+          <section id="vitrina" className="showcase-section" aria-labelledby="showcase-title">
+            <div className="showcase-intro">
+              <h2 id="showcase-title">
+                Un LMS real.
+                <br />
+                <em>Listo para recorrer.</em>
+              </h2>
+              <p>
+                Capturas directas de la instalación en funcionamiento: sin maquetas vacías, con
+                permisos en servidor, PostgreSQL y diseño adaptable a escritorio y móvil.
+              </p>
+            </div>
+
+            <div className="showcase-list">
+              {SHOWCASE_ITEMS.map((item, idx) => (
+                <article
+                  key={item.title}
+                  className="showcase-feature"
+                  data-reverse={idx % 2 === 1 ? 'true' : 'false'}
+                >
+                  <div className="showcase-copy">
+                    <h3>
+                      {item.title}
+                      <br />
+                      <em>{item.subtitle}</em>
+                    </h3>
+                    <p>{item.body}</p>
+                  </div>
+                  <div className="showcase-media">
+                    <figure className="showcase-shot">
+                      <img src={item.image} alt={item.alt} loading="lazy" />
+                    </figure>
+                    {'secondaryImage' in item ? (
+                      <figure className="showcase-shot showcase-shot--secondary">
+                        <img src={item.secondaryImage} alt={item.secondaryAlt} loading="lazy" />
+                      </figure>
+                    ) : null}
+                  </div>
+                </article>
+              ))}
             </div>
           </section>
 
@@ -50,8 +126,8 @@ export default function ProjectPage() {
                   letras, los colores, el ritmo y la forma de recibir a las personas.
                 </p>
                 <p>
-                  Por eso la personalización es parte de la arquitectura de Auluniva desde el
-                  comienzo.
+                  Con Auluniva Studio ya puedes editar el tema en borrador, previsualizar el acceso
+                  en vivo, deshacer cambios, exportar el diseño en JSON y publicar con historial.
                 </p>
               </article>
               <article className="story-chapter">
@@ -61,13 +137,13 @@ export default function ProjectPage() {
                   <em>que te dé espacio.</em>
                 </h2>
                 <p>
-                  Un campus, varios campus, facultades o departamentos. La organización académica
-                  deberá acompañar la realidad de cada institución, sin obligarla a encajar en un
-                  único esquema.
+                  Sedes, áreas, responsables, catálogo de asignaturas, periodos, grupos, importación
+                  de estudiantes por CSV y matrícula masiva acompañan la realidad de cada institución
+                  sin encerrarla en un único molde.
                 </p>
                 <p>
-                  Comenzamos con una institución por instalación y dejamos documentado el camino
-                  hacia varias.
+                  Cada operación valida sesión, rol y concesión por curso directamente en NestJS y
+                  PostgreSQL.
                 </p>
               </article>
               <article className="story-chapter">
@@ -77,12 +153,12 @@ export default function ProjectPage() {
                   <em>Algo compartido.</em>
                 </h2>
                 <p>
-                  Queremos construir un LMS abierto que las instituciones puedan adaptar y que otras
-                  personas puedan ayudar a mejorar.
+                  Auluniva es software libre bajo GNU GPL v3, empaquetado con Docker multi-etapa
+                  para desplegarse en tu propia infraestructura sin depender de un proveedor cerrado.
                 </p>
                 <p>
-                  El editor visual llegará después. Hoy damos el primer paso con una base real y un
-                  lenguaje visual que admite distintas expresiones.
+                  El aula funciona hoy de punta a punta y conserva una arquitectura limpia para
+                  seguir creciendo con la comunidad.
                 </p>
               </article>
             </div>
@@ -99,9 +175,9 @@ export default function ProjectPage() {
                 </div>
               </div>
               <p className="story-caption">
-                Un gesto de lo que imaginamos.
+                Auluniva Studio en acción.
                 <br />
-                La personalización institucional se construirá paso a paso.
+                Personalización institucional con contraste validado y vista previa real.
               </p>
             </div>
           </section>
@@ -109,36 +185,44 @@ export default function ProjectPage() {
           <section id="proyecto" className="project-state" aria-labelledby="project-title">
             <div className="state-introduction">
               <h2 id="project-title">
-                Un proyecto joven.
+                Lo que ya funciona.
                 <br />
-                <em>Una dirección clara.</em>
+                <em>Y lo que sigue.</em>
               </h2>
               <p>
-                Auluniva está en sus primeras iteraciones. Puedes recorrer esta presentación y
-                probar la base local; el campus académico todavía está por construir.
+                Puedes entrar a la demo con cuentas de estudiante, docente o administración, o
+                levantar tu propia instancia con Docker Compose en minutos.
               </p>
-              <Link className="text-link" href="/documentacion">
-                Leer la documentación <span aria-hidden="true">↗</span>
-              </Link>
+              <div className="hero-actions">
+                <Link className="text-link" href="/documentacion">
+                  Leer la documentación <span aria-hidden="true">↗</span>
+                </Link>
+                <Link className="text-link" href="/descargar">
+                  Guía de instalación <span aria-hidden="true">↗</span>
+                </Link>
+              </div>
             </div>
             <dl className="project-milestones">
               <div>
-                <dt>Ya puedes probar</dt>
+                <dt>Aula y evaluación</dt>
                 <dd>
-                  La conexión de servicios, el registro de tu institución y su primera cuenta
-                  administradora, con acceso y cierre de sesión reales, y creación de campus y
-                  unidades.
+                  Unidades, materiales con subida validada, tareas con adjuntos congelados y
+                  devolución docente, cuestionarios de 6 tipos, libro de calificaciones ponderado,
+                  exportación CSV, calendario, foros moderados y notificaciones.
                 </dd>
               </div>
               <div>
-                <dt>El próximo paso</dt>
-                <dd>Revisar las primeras unidades y definir sus relaciones y edición.</dd>
+                <dt>Gestión y personalización</dt>
+                <dd>
+                  Sedes y áreas, docentes por curso, importación CSV de estudiantes, matrícula
+                  masiva, editor enriquecido y Auluniva Studio con borradores e historial.
+                </dd>
               </div>
               <div>
-                <dt>Lo que viene después</dt>
+                <dt>Próxima evolución</dt>
                 <dd>
-                  Relaciones académicas, cursos, actividades y un editor de personalización. Son
-                  objetivos, aún no funciones disponibles.
+                  Editor enriquecido en foros, almacenamiento S3/GCS, MFA y recuperación de
+                  contraseña, y aislamiento multi-institución completo.
                 </dd>
               </div>
             </dl>
@@ -150,9 +234,14 @@ export default function ProjectPage() {
               <br />
               <em>Su espacio también puede.</em>
             </h2>
-            <Link className="primary-link" href="/descargar">
-              Acompaña el comienzo <span aria-hidden="true">↗</span>
-            </Link>
+            <div className="closing-actions">
+              <Link className="primary-link" href="/acceso">
+                Probar la demo <span aria-hidden="true">↗</span>
+              </Link>
+              <Link className="text-link" href="/descargar">
+                Cómo instalarlo <span aria-hidden="true">↗</span>
+              </Link>
+            </div>
           </section>
         </MotionFrame>
       </main>
