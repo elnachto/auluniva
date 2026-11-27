@@ -12,6 +12,7 @@
     "lint": "eslint . --max-warnings 0",
     "test:base": "node --test apps/web/test/session-store.test.mjs apps/web/test/i18n-features.test.mjs apps/web/test/course-code.test.mjs",
     "db:prepare:gpt": "node apps/api/scripts/prepare-gpt-database.mjs",
+    "db:prepare:claude": "node apps/api/scripts/prepare-claude-database.mjs",
     "dev": "pnpm --parallel --filter @auluniva/api --filter @auluniva/web run dev",
     "build": "pnpm -r run build",
     "typecheck": "pnpm -r run typecheck",
