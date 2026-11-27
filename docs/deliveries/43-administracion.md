@@ -101,20 +101,11 @@ Sin merge a main ni push. Decisiones en ADR 0040.
 
 ### Coordinación para el orquestador
 
-1. **Menú «Docentes»** (`institutional-shell.tsx`, zona de Gemini): añadir tras
-   «Estudiantes» un enlace a `/administracion/docentes` visible con
-   `can(session, 'teaching:manage')`, `aria-current` cuando
-   `pathname === '/administracion/docentes'` y texto `t('admin.teachers.metaTitle')`.
-   Mientras tanto se llega desde los accesos del Inicio.
-2. **Orden de migraciones**: `1796000100000-rich-course-content` (de ChatGPT, ya en
-   main) es anterior a `1796100000000-quizzes`. Con `checkOrder: true`, `pnpm db:migrate`
-   falla en cualquier base que ya tenga quizzes aplicada, también la de 3000/3001.
-   En `auluniva_claude` se aplicaron una vez con `checkOrder: false` para no bloquear.
-   Hace falta decidir: renombrar esa migración con un timestamp posterior antes de
-   que llegue a instalaciones, o documentar el paso.
-3. **Paginación**: `course-announcements`, `course-assignments`, `course-units`,
-   `assignment-unit-picker` y `teacher-assignment-review` usan `organization.nextPage`
-   («Siguientes sedes y áreas»). Pueden cambiar a `admin.pages.next`/`admin.pages.first`.
+1. **Orden de migraciones**: resuelto según el orquestador (instalaciones nuevas
+   aplican en orden y la base principal está corregida). En `auluniva_claude`, que
+   aplicó `1796000100000` después de quizzes, `pnpm db:migrate` sigue rechazando el
+   orden; las pendientes se aplican con `checkOrder: false` solo en esa base.
+2. Menú «Docentes» y paginación del aula: hechos (ver «Ajustes tras la integración»).
 
 ## Bloque B · Editor enriquecido
 
@@ -179,15 +170,6 @@ inicial; la inserción de imagen con texto seleccionado no se repitió en el nav
 La vista del estudiante (Chrome headless como Ana) muestra la unidad HTML con
 etiquetas literales: ver coordinación.
 
-### Pendiente de coordinación (zona de Gemini)
-
-`student-course-journey.tsx`, línea ~110, pinta el contenido de la unidad como
-texto: `<p className="ap3-journey-unit-summary">{unit.content}</p>`. Con unidades
-en HTML el estudiante ve etiquetas literales (escapadas, sin XSS). Cambio
-propuesto: `<RichContent value={unit.content} format={unit.format} />` (importado
-de `./rich-content`; `CourseUnit` ya incluye `format`). Anuncios y detalle de
-tarea del estudiante ya usan `RichContent`.
-
 ### Inventario de archivos (bloque B)
 
 - apps/api/src/contracts/rich-text.ts: TypeScript/sanitize-html: `readRichText` para limpiar al leer.
@@ -206,6 +188,59 @@ tarea del estudiante ya usan `RichContent`.
 - apps/web/src/styles/rich-content.css: CSS: listas, separación, citas, cursiva y negrita.
 - apps/web/test/rich-text.test.mjs: node:test: conversión a editor y URLs permitidas.
 - package.json, apps/api/package.json, apps/web/package.json: JSON/pnpm: script `test:editor`.
+
+## Ajustes tras la integración (autorizados por el orquestador)
+
+### Qué cambió
+
+- «Docentes» en el menú de administración, después de Estudiantes, visible con
+  `teaching:manage`, en la barra lateral y en el menú móvil.
+- El recorrido del estudiante muestra el contenido de las unidades con `RichContent`
+  en lugar de las etiquetas HTML. Tareas y anuncios de esa vista ya lo usaban.
+- Anuncios, tareas, unidades, selector de unidad y revisión de entregas usan
+  «Primera página» y «Página siguiente».
+
+### Cómo probarlo
+
+1. Como administración: «Docentes» aparece bajo «Estudiantes» y queda marcado al abrirlo.
+2. Como `ana.quispe@demo.auluniva.test`: en SIS-112 → Unidades, una unidad creada con
+   el editor muestra negrita, cursiva, lista y código, sin etiquetas.
+3. En un curso con más de 20 anuncios, tareas o unidades, la paginación dice
+   «Página siguiente».
+4. `pnpm test:admin` y, desde `apps/api`, `pnpm test:files`, `test:gradebook`,
+   `test:forums`, `test:notifications`, `test:quizzes`.
+
+### Resultados
+
+- Web 83/83. Menú comprobado en Chrome a 596 px (orden y elemento actual); vista del
+  estudiante en Chrome headless a 375 y 1280 px sin desbordamiento horizontal.
+  La paginación se comprobó con prueba sobre el código, no con 21 registros reales.
+- Suites de main: files 8/8, gradebook 3/3, forums 4/4, notifications 3/3,
+  quizzes 6/6. Las cinco usan dobles del cliente de base de datos y no abren
+  PostgreSQL, así que no validan SQL ni migraciones.
+- Comprobación adicional de solo lectura contra `auluniva_claude` por API:
+  materiales, libro, CSV, foros, notificaciones, cuestionarios, banco y estadísticas
+  responden 200; el estudiante recibe 403 en el libro del curso. No hay foros
+  sembrados, por lo que no se leyeron temas.
+
+### Pendiente
+
+- `institutional-shell.tsx` no incluye `/administracion/docentes` en el efecto que
+  pone el título de la pestaña: al llegar navegando desde el menú dice «Sedes y
+  áreas | Auluniva». Se autorizó solo la entrada del menú. Arreglo: añadir el caso
+  `pathname === '/administracion/docentes' ? 'admin.teachers.metaTitle'`.
+
+### Archivos
+
+- apps/web/src/components/institutional-shell.tsx: React: enlace «Docentes» en el menú.
+- apps/web/src/components/student-course-journey.tsx: React: contenido de unidad con `RichContent`.
+- apps/web/src/components/course-announcements.tsx: React: etiquetas de paginación genéricas.
+- apps/web/src/components/course-assignments.tsx: React: etiquetas de paginación genéricas.
+- apps/web/src/components/course-units.tsx: React: etiquetas de paginación genéricas.
+- apps/web/src/components/assignment-unit-picker.tsx: React: etiquetas de paginación genéricas.
+- apps/web/src/components/teacher-assignment-review.tsx: React: etiquetas de paginación genéricas.
+- apps/web/test/admin-coordination.test.mjs: node:test: menú, lectura sanitizada y paginación.
+- apps/web/package.json: JSON/pnpm: `test:admin` incluye la prueba nueva.
 
 ## Inventario de archivos (bloque A)
 

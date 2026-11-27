@@ -3332,3 +3332,11 @@ resaltado automático y limpieza también al leer en la API. Nuevas pruebas XSS
 (cookie del lector y clave `format`) se corrigieron. API 34/34 en anuncios, tareas
 y estructura; editor 7/7 API y 4/4 web. La vista del estudiante muestra HTML literal
 en el resumen de unidades: corrección propuesta a Gemini en la entrega 43.
+
+## 27 de noviembre de 2026 · Ajustes tras la integración (Claude)
+
+Con permiso del orquestador: «Docentes» en el menú, contenido de unidades sanitizado
+en la vista del estudiante y paginación genérica en el aula. Web 83/83. Suites de
+main files/gradebook/forums/notifications/quizzes 24/24; usan dobles, no PostgreSQL,
+por lo que se añadió una lectura por API contra `auluniva_claude` sin errores.
+Pendiente: título de pestaña de Docentes en el shell. Detalle en entrega 43.
