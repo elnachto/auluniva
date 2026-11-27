@@ -1,6 +1,6 @@
 # Publicar Auluniva en auluniva.org
 
-Preparación revisable: **no se ha ejecutado el despliegue, modificado DNS ni abierto puertos**. Elige una de las dos opciones. Las cuentas demo son públicas; esta instalación debe contener únicamente datos ficticios.
+La opción VPS está **desplegada** en https://auluniva.org desde el 27 de noviembre de 2026; la sección 6 registra lo hecho y los comandos de operación. Las secciones 1 a 4 describen la preparación general. La instalación debe contener únicamente datos ficticios.
 
 ## 1. Configuración común
 
@@ -203,5 +203,87 @@ Con `PUBLIC_DEMO_ACCOUNTS=true` la portada publica las tres contraseñas inicial
 1. Haz copias privadas de PostgreSQL y del volumen de archivos; prueba la restauración en otra instalación.
 2. Trae únicamente commits revisados, revisa variables/migraciones y vuelve a ejecutar `up --build -d --wait` con el mismo proyecto y archivos Compose.
 3. Comprueba salud y sesión antes de dar la actualización por terminada. No publiques `.env`, tokens, logs con credenciales ni copias de datos reales.
+
+## 6. Instalación en producción: auluniva.org
+
+### Servidor
+
+- Spaceship Standard 2: 2 vCPU, 4 GiB, Ubuntu 24.04.5, IP 153.79.249.136, usuario `root`.
+- **SSH en el puerto 22022**, no en el 22. Solo con clave: contraseña desactivada en `/etc/ssh/sshd_config.d/00-auluniva.conf` (`PasswordAuthentication no`, `PermitRootLogin prohibit-password`). El archivo debe leerse **antes** que `00-custom.conf` del proveedor: en `sshd` gana el primer valor. No se tocaron `00-custom.conf` ni `/opt/starlight`.
+- La contraseña de `root` se conserva para la consola web de Spaceship. La clave `~/.ssh/auluniva_vps` del equipo de despliegue no tiene frase de paso: añade una (`ssh-keygen -p -f ~/.ssh/auluniva_vps`) y registra una segunda clave de respaldo.
+- `ufw`: entrada denegada salvo 22022/tcp, 80/tcp, 443/tcp y 443/udp. Docker publica puertos al margen de `ufw`; el Compose solo publica 80 y 443, y la web en loopback.
+- 2 GB de swap en `/swapfile`. Docker 29.10.1 y Compose 5.8.1 desde el repositorio oficial.
+
+### Lo hecho
+
+- Código enviado con `git archive` (finales LF) a `/opt/auluniva`; el servidor no tiene clon ni credenciales del repositorio. Revisión en `/opt/auluniva/REVISION`: `a29a170`. No se usó `deploy/vps-setup.sh`.
+- `.env.production` (permisos 600) con secretos generados en el servidor. `POSTGRES_DB=auluniva_demo`, `WEB_ORIGIN=https://auluniva.org`, `TRUST_PROXY=true`, `SWAGGER_ENABLED=true`, `PUBLIC_DEMO_ACCOUNTS=false`.
+- Imágenes compiladas en el servidor, 36 migraciones aplicadas, demo sembrada (administración, docente, 6 estudiantes, 3 cursos).
+- Certificados de Let's Encrypt para `auluniva.org` y `www`, válidos hasta el 25 de febrero de 2027; Caddy los renueva.
+
+### Comprobado desde fuera
+
+- HTTPS válido. `http` redirige a `https` (308) y `www` al dominio principal (301) conservando la ruta.
+- `/api/v1/health/ready`, `/api/docs` (139 operaciones) y OpenAPI responden; una ruta privada sin sesión da 401 y un `Origin` ajeno 403.
+- Responden solo 80, 443 y 22022; no responden 22, 3000, 3001, 5432 ni 5433.
+- Ni páginas, JavaScript, documentación ni OpenAPI contienen las contraseñas demo ni los correos de administración y docencia.
+- Sin errores en los registros de `api` y `caddy`; contenedores con `restart: unless-stopped`.
+
+### Pendiente o sin comprobar
+
+- Cambiar las contraseñas de administración y docencia (sección 4) y entrar con la cuenta de estudiante: lo hace la persona responsable.
+- No se reinició el servidor después de levantar la aplicación.
+- No se probaron la actualización, la vuelta atrás, el reinicio de la demo ni la restauración de un respaldo en este servidor.
+- No se envía `Strict-Transport-Security`; conviene añadirlo en Caddy.
+
+### Comandos de operación
+
+Entrar al servidor y definir el Compose (en cada sesión):
+
+```bash
+ssh -i ~/.ssh/auluniva_vps -p 22022 root@153.79.249.136
+cd /opt/auluniva
+C="docker compose -f compose.prod.yaml -f compose.vps.yaml --env-file .env.production"
+```
+
+**Estado y registros** (en el servidor):
+
+```bash
+$C ps
+$C logs --tail 100 -f api web caddy
+curl -s http://127.0.0.1:3000/api/v1/health/ready
+```
+
+**Respaldo** (en el servidor; los comandos devuelven datos, comprobado sin guardar archivos):
+
+```bash
+umask 077; mkdir -p /root/respaldos; marca=$(date +%F-%H%M)
+$C exec -T postgres sh -c 'pg_dump -U "$POSTGRES_USER" -d "$POSTGRES_DB" -Fc' > /root/respaldos/base-$marca.dump
+$C exec -T api tar -cz -C /data/files . > /root/respaldos/archivos-$marca.tar.gz
+ls -lh /root/respaldos
+```
+
+Copia ambos fuera del servidor con `scp -P 22022 -i ~/.ssh/auluniva_vps root@153.79.249.136:/root/respaldos/* DESTINO` y guarda aparte, en privado, `.env.production`.
+
+**Actualizar.** El servidor no usa `git pull`: se envía la revisión desde un clon. Haz antes un respaldo. Ejecutar en **Git Bash** (PowerShell corrompe el paquete al canalizarlo), con `main` ya actualizada:
+
+```bash
+V="ssh -i ~/.ssh/auluniva_vps -p 22022 root@153.79.249.136"
+$V 'mkdir /opt/auluniva.nueva'
+git -c core.autocrlf=false -c core.eol=lf archive main | $V 'tar -x -C /opt/auluniva.nueva'
+git rev-parse main | $V 'cat > /opt/auluniva.nueva/REVISION'
+$V 'cp -p /opt/auluniva/.env.production /opt/auluniva.nueva/ && mv /opt/auluniva /opt/auluniva.$(date +%Y%m%d%H%M) && mv /opt/auluniva.nueva /opt/auluniva'
+$V 'cd /opt/auluniva && C="docker compose -f compose.prod.yaml -f compose.vps.yaml --env-file .env.production" && $C build && $C up -d --wait --force-recreate'
+```
+
+El nombre de proyecto `auluniva-prod` está fijado en el Compose, así que se conservan base, archivos y certificados. La carpeta anterior queda para consulta, pero las migraciones no se revierten: si hay que volver atrás tras una migración, se necesita el respaldo.
+
+**Reiniciar la demo** (en el servidor, durante una pausa):
+
+```bash
+$C run --rm migrate node apps/api/scripts/reset-demo.mjs --yes
+```
+
+Vuelve a poner las contraseñas iniciales: **repite inmediatamente el cambio de las de administración y docencia**. Se niega a ejecutarse si existe alguna cuenta que no sea de la demo.
 
 Referencias oficiales: [Docker en Ubuntu](https://docs.docker.com/engine/install/ubuntu/), [combinación de Compose](https://docs.docker.com/compose/how-tos/multiple-compose-files/merge/), [HTTPS automático de Caddy](https://caddyserver.com/docs/automatic-https), [proxy de Caddy](https://caddyserver.com/docs/caddyfile/directives/reverse_proxy) y [túneles locales con nombre](https://developers.cloudflare.com/tunnel/features/locally-managed-tunnels/create-local-tunnel/).
