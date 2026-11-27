@@ -20,9 +20,7 @@ function isReadinessReport(value: unknown): value is {
   );
 }
 
-export async function readInstallationStatus(
-  signal: AbortSignal,
-): Promise<InstallationReport> {
+export async function readInstallationStatus(signal: AbortSignal): Promise<InstallationReport> {
   const controller = new AbortController();
   const abort = () => controller.abort();
   signal.addEventListener('abort', abort, { once: true });
@@ -60,16 +58,18 @@ export async function readInstallationStatus(
 
     return {
       ...payload,
-      message: payload.database === 'available'
-        ? 'La conexión con el servicio y la base de datos está comprobada.'
-        : 'El servicio responde, pero la base de datos no está disponible.',
+      message:
+        payload.database === 'available'
+          ? 'La conexión con el servicio y la base de datos está comprobada.'
+          : 'El servicio responde, pero la base de datos no está disponible.',
     };
   } catch {
     return {
       api: 'unreachable',
       database: 'unknown',
       checkedAt: null,
-      message: 'No se recibió una respuesta válida a tiempo. Comprueba los servicios y vuelve a intentarlo.',
+      message:
+        'No se recibió una respuesta válida a tiempo. Comprueba los servicios y vuelve a intentarlo.',
     };
   } finally {
     clearTimeout(timeout);

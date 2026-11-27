@@ -60,21 +60,21 @@ Revisar esta composición antes de comenzar otro incremento académico.
 
 ## Inventario: función y tecnología por archivo
 
-| Archivo | Función y tecnología |
-|---|---|
-| apps/web/src/components/institutional-shell.tsx | Separa el encabezado de acceso de la navegación autenticada; React/TypeScript/Next.js. |
-| apps/web/src/components/access-welcome.tsx | Bienvenida y composición decorativa con marca aprobada; React/TypeScript/CSS. |
-| apps/web/src/app/acceso/page.tsx | Integra bienvenida en el acceso conservando tema/idioma/destino; Next.js/TypeScript. |
-| apps/web/src/components/account-access.tsx | Mantiene el formulario y limita reconsulta de login a errores; React/TypeScript. |
-| apps/web/src/styles/workspace.css | Composición de entrada, arte por tokens y adaptación móvil; CSS. |
-| apps/web/src/styles/workspace-motion.css | Añade movimiento decorativo sometido a Preferencias/reducción de movimiento; CSS. |
-| apps/web/src/i18n/es.ts | Texto institucional de bienvenida en español; TypeScript/catálogo tipado. |
-| apps/web/src/i18n/en.ts | Equivalente inglés con mismo contrato; TypeScript/catálogo tipado. |
-| STYLE_NAME.md | Registra Apertura viva2.25, marca, movimiento y composición; Markdown. |
-| docs/decisions/0008-institutional-interface.md | Documenta evolución del marco de acceso sin alterar autenticación; Markdown/ADR. |
-| docs/architecture.md | Explica reutilización de tema/preferencias y límite visual; Markdown. |
-| docs/testing.md | Añade pruebas manuales de acceso y regresiones pertinentes; Markdown. |
-| README.md | Enlaza la revisión actual de acceso; Markdown. |
-| docs/development-journal.md | Registra resultados, limitaciones y restauración del entorno; Markdown. |
-| docs/deliveries/20a-institutional-access.md | Entrega, pruebas e inventario; Markdown. |
+| Archivo                                               | Función y tecnología                                                                    |
+| ----------------------------------------------------- | --------------------------------------------------------------------------------------- |
+| apps/web/src/components/institutional-shell.tsx       | Separa el encabezado de acceso de la navegación autenticada; React/TypeScript/Next.js.  |
+| apps/web/src/components/access-welcome.tsx            | Bienvenida y composición decorativa con marca aprobada; React/TypeScript/CSS.           |
+| apps/web/src/app/acceso/page.tsx                      | Integra bienvenida en el acceso conservando tema/idioma/destino; Next.js/TypeScript.    |
+| apps/web/src/components/account-access.tsx            | Mantiene el formulario y limita reconsulta de login a errores; React/TypeScript.        |
+| apps/web/src/styles/workspace.css                     | Composición de entrada, arte por tokens y adaptación móvil; CSS.                        |
+| apps/web/src/styles/workspace-motion.css              | Añade movimiento decorativo sometido a Preferencias/reducción de movimiento; CSS.       |
+| apps/web/src/i18n/es.ts                               | Texto institucional de bienvenida en español; TypeScript/catálogo tipado.               |
+| apps/web/src/i18n/en.ts                               | Equivalente inglés con mismo contrato; TypeScript/catálogo tipado.                      |
+| STYLE_NAME.md                                         | Registra Apertura viva2.25, marca, movimiento y composición; Markdown.                  |
+| docs/decisions/0008-institutional-interface.md        | Documenta evolución del marco de acceso sin alterar autenticación; Markdown/ADR.        |
+| docs/architecture.md                                  | Explica reutilización de tema/preferencias y límite visual; Markdown.                   |
+| docs/testing.md                                       | Añade pruebas manuales de acceso y regresiones pertinentes; Markdown.                   |
+| README.md                                             | Enlaza la revisión actual de acceso; Markdown.                                          |
+| docs/development-journal.md                           | Registra resultados, limitaciones y restauración del entorno; Markdown.                 |
+| docs/deliveries/20a-institutional-access.md           | Entrega, pruebas e inventario; Markdown.                                                |
 | C:/Users/Pc-s/.codex/outputs/auluniva/acceso-2-25.jpg | Evidencia de la pantalla actual en Chrome, sin credenciales; JPEG/captura de navegador. |

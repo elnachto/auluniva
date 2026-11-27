@@ -97,7 +97,7 @@ C:/Users/Pc-s/AppData/Local/Docker/run-backup-8a856dae4e404c668af594042f401752,
 sin borrar volúmenes o cambiar configuración global. PostgreSQL quedó healthy.
 
 Fixture cerrada mediante su proceso y base eliminada; consulta posterior:0 bases
-auluniva_test_*. Web21999 detenida tras verificar comando y padre. Pestaña temporal
+auluniva*test*\*. Web21999 detenida tras verificar comando y padre. Pestaña temporal
 cerrada y viewport restaurado. Servicios habituales3000/3001 restaurados mediante
 pnpm dev. Sin cambios .env, credenciales o grants de la institución habitual.
 

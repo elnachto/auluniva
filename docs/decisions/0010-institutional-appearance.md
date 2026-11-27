@@ -1,8 +1,10 @@
 # ADR 0010: primera personalización institucional persistente
+
 Fecha: 2026-10-10. Estado: implementada para revisión del responsable.
 El responsable autoriza continuar y prioriza la personalización.
 
 ## Decisión
+
 Implementar tres ajustes reales: color principal, fuente de títulos y formas.
 Reutilizar fuentes locales y tokens. Un paquete compartido puro evita divergencia
 de validación entre API y web, con JavaScript ESM y tipos, sin framework adicional.
@@ -27,6 +29,7 @@ descartar al salir. Restablecer defaults es otro borrador. Sesión y preferencia
 de idioma permanecen separadas de apariencia; textos nuevos en es/en.
 
 ## Consecuencias
+
 Configurar hoy tres ajustes no congela Studio: futuros campos requieren versiones,
 migraciones, componentes registrados, validación y pruebas. Las pestañas abiertas
 requieren recarga para obtener un tema guardado en otra; sincronización aplazada.
@@ -35,6 +38,7 @@ Sin cambios académicos ni ampliación de permisos de notas. Una institución po
 instalación; evolución del resolvedor y caché para varias sigue siendo trabajo futuro.
 
 ## Verificación
+
 Quince pruebas nuevas (contrato 4, API 11), regresiones e idiomas, compilaciones y
 revisión de borrador/cancelación en navegador. Resultado completo y pruebas pendientes
 en docs/development-journal.md. Guardado real desde UI se revisa con el responsable.

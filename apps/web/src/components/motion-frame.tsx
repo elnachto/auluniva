@@ -35,7 +35,11 @@ export function MotionFrame({ children }: { children: ReactNode }) {
         <div className="motion-toolbar">
           <button type="button" disabled={reduced} onClick={() => setEnabled((value) => !value)}>
             <span aria-hidden="true">{moving ? 'Ⅱ' : '▷'}</span>
-            {reduced ? 'Movimiento reducido' : moving ? 'Desactivar movimiento' : 'Activar movimiento'}
+            {reduced
+              ? 'Movimiento reducido'
+              : moving
+                ? 'Desactivar movimiento'
+                : 'Activar movimiento'}
           </button>
         </div>
         {children}

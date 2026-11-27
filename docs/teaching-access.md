@@ -89,6 +89,7 @@ Permisos por rol/área/curso y evolución de delegación en docs/permissions.md.
 Pruebas: pnpm.cmd test:teaching (14casos reales en PostgreSQL temporal). Para otra
 copia, desarrollo detenido → pnpm.cmd db:migrate → pnpm.cmd dev. En esta instalación
 ya está migrado; usar cuenta habitual y no credenciales de ejemplos.
+
 ## Anuncios desde incremento16
 
 En Qué puede hacer se puede conceder Publicar, editar y archivar anuncios por
@@ -105,7 +106,6 @@ La migración15 no agrega la capacidad a concesiones previas y editar una conces
 conserva sus capacidades seleccionadas. Borradores/archivadas solo para gestores;
 consulta y vista estudiante solo publicadas. Mismo curso implica tareas comunes.
 No concede entrega o calificación. Guía [tareas](assignments.md).
-
 
 Incremento18: una matrícula permite lectura publicada al estudiante, no acceso
 docente. teaching:manage y permisos existentes se conservan. Los docentes todavía

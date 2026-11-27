@@ -123,4 +123,3 @@ ni lector de pantalla/auditoría de seguridad exhaustivos.
 
 [Decisión0026](../decisions/0026-studio-access-composition.md) y
 [diario de desarrollo](../development-journal.md).
-

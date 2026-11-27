@@ -1,6 +1,7 @@
 # Cursos reales y vista estudiante
 
 ## Qué puedes hacer
+
 En /administracion/cursos, crea un espacio de enseñanza con nombre, código y
 descripción opcional. Código de 2–40 caracteres ASCII, letras/números/guiones,
 único en la institución; sirve como referencia estable. No es una matrícula,
@@ -16,6 +17,7 @@ Crear deja un registro persistente; usa nombres/códigos que quieras
 conservar en tu instalación. No hay botón para eliminarlo todavía.
 
 ## Vista previa
+
 Ver como estudiante abre /administracion/cursos/:id/vista-estudiante. Oculta
 controles de gestión, presenta el mismo contenido y permite volver. El aviso
 indica que sigues usando la cuenta administradora. No representa el
@@ -27,6 +29,7 @@ comprueba permisos/alcance, aunque se abra una URL directa. No inferir permisos
 de un menú oculto, estilo, parámetro de URL, código académico o rol enviado.
 
 ## Persistencia y evolución
+
 Sexta migración: courses por institution_id; course_events con actor, curso,
 institución, acción y fecha. Curso/evento atómicos. GET cursos y detalle requieren
 course:read; POST course:create; preview course:preview. Solo administrador hoy.
@@ -45,6 +48,7 @@ original. Futuro Studio añade layout/componentes y hojas de estilo con un contr
 propio sin reescribir cursos. ADR 0011 registra la decisión de este incremento.
 
 ## Pruebas
+
 Desde la raíz: pnpm.cmd test:courses. Compila API y ejecuta 15 pruebas en PostgreSQL
 temporal separado, eliminado al concluir. No usa ni modifica cursos de tu institución.
 Pasos manuales en docs/testing.md; seguridad y límites en docs/security.md.
@@ -67,6 +71,7 @@ Acceso docente al curso. Cambiar presentación afecta grupos que comparten curso
 Perfil/cuenta/concesión inactivos suspende acceso; ver teaching-access.md.
 No hay imagen ni notas todavía. Anuncios y tareas se incorporaron después, con
 capacidades independientes como se describe a continuación.
+
 ## Anuncios desde incremento16
 
 CourseContent incorpora anuncios comunes al curso: publicados para lectura y
@@ -83,7 +88,6 @@ Preview pide publishedOnly=true y no transforma la autoridad de la sesión.
 Navegación de lectura incluye Acerca/Anuncios/Tareas. Curso compartido implica
 tareas comunes, incluidas ediciones de otros gestores. Fecha es día sin hora ni
 cierre; no hay entregas o notas. [Guía](assignments.md), migración15 y ADR0020.
-
 
 ## Matrícula desde incremento18
 

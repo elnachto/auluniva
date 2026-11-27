@@ -8,14 +8,23 @@ export class TeachersController {
   constructor(private readonly service: TeachersService) {}
   @Get()
   @RequirePermission('teacher:read')
-  list(@Req() req: AuthorizedRequest, @Query() query: Record<string, unknown>) { const {unitId,after}=parseTeacherQuery(query); return this.service.list(req.sessionToken,unitId,after); }
+  list(@Req() req: AuthorizedRequest, @Query() query: Record<string, unknown>) {
+    const { unitId, after } = parseTeacherQuery(query);
+    return this.service.list(req.sessionToken, unitId, after);
+  }
   @Get(':id')
   @RequirePermission('teacher:read')
-  read(@Req() req: AuthorizedRequest, @Param('id') id: string) { return this.service.read(req.sessionToken,parseUnitId(id)); }
+  read(@Req() req: AuthorizedRequest, @Param('id') id: string) {
+    return this.service.read(req.sessionToken, parseUnitId(id));
+  }
   @Post()
   @RequirePermission('teacher:manage')
-  create(@Req() req: AuthorizedRequest, @Body() body: unknown) { return this.service.create(req.sessionToken,parseTeacher(body)); }
+  create(@Req() req: AuthorizedRequest, @Body() body: unknown) {
+    return this.service.create(req.sessionToken, parseTeacher(body));
+  }
   @Patch(':id')
   @RequirePermission('teacher:manage')
-  update(@Req() req: AuthorizedRequest, @Param('id') id: string, @Body() body: unknown) { return this.service.update(req.sessionToken,parseUnitId(id),parseTeacherUpdate(body)); }
+  update(@Req() req: AuthorizedRequest, @Param('id') id: string, @Body() body: unknown) {
+    return this.service.update(req.sessionToken, parseUnitId(id), parseTeacherUpdate(body));
+  }
 }

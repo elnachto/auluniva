@@ -24,4 +24,8 @@ export function up(pgm) {
     GRANT INSERT ON auluniva.appearance_events TO auluniva_app;
   `);
 }
-export function down() { throw new Error('La apariencia requiere una reversión planificada; no se eliminan datos automáticamente.'); }
+export function down() {
+  throw new Error(
+    'La apariencia requiere una reversión planificada; no se eliminan datos automáticamente.',
+  );
+}

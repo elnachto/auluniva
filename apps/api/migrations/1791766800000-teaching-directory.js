@@ -30,4 +30,6 @@ export function up(pgm) {
     GRANT INSERT ON auluniva.teacher_events TO auluniva_app;
   `);
 }
-export function down() { throw new Error('Requiere una migración planificada; no se borran docentes ni historial.'); }
+export function down() {
+  throw new Error('Requiere una migración planificada; no se borran docentes ni historial.');
+}

@@ -78,42 +78,42 @@ siguen pendientes. Revisar este incremento antes de añadir otra función.
 
 Una línea por archivo con función y tecnología, rutas relativas a la raíz.
 
-| Archivo | Función y tecnología |
-| --- | --- |
-| apps/api/migrations/1791778500000-course-announcements.js | Crea anuncios/eventos y habilita la capacidad sin ampliar concesiones — JavaScript/PostgreSQL. |
-| apps/api/src/modules/announcements/announcement.input.ts | Valida textos, estado, versiones y consultas estrictas — TypeScript. |
-| apps/api/src/modules/announcements/announcements.service.ts | Publica, edita, archiva y filtra anuncios autorizados — NestJS/PostgreSQL. |
-| apps/api/src/modules/announcements/announcements.controller.ts | Expone lectura y gestión con políticas explícitas — NestJS/TypeScript. |
-| apps/api/src/modules/announcements/announcements.module.ts | Conecta anuncios con autorización de cursos — NestJS. |
-| apps/api/src/modules/courses/courses.module.ts | Exporta el servicio de autorización por curso — NestJS. |
-| apps/api/src/app.module.ts | Registra el módulo de anuncios — NestJS. |
-| apps/api/src/modules/courses/courses.service.ts | Comparte autorización transaccional y proyecta permiso de anuncios por objeto — NestJS/PostgreSQL. |
-| apps/api/src/modules/identity/access.policy.ts | Registra announcement:manage expresamente — TypeScript. |
-| apps/api/src/modules/teaching/teaching.input.ts | Admite la nueva capacidad independiente en concesiones — TypeScript. |
-| apps/api/test/announcements.test.mjs | Verifica ámbito, publicación, concurrencia, revocación y SQL — Node test/PostgreSQL aislado. |
-| apps/api/package.json | Expone la suite de anuncios — pnpm/JSON. |
-| package.json | Añade test:announcements desde la raíz — pnpm/JSON. |
-| apps/web/src/lib/announcement-client.ts | Valida contratos y gestiona peticiones privadas de anuncios — TypeScript/Fetch. |
-| apps/web/src/components/course-announcements.tsx | Presenta mensajes, estados y editor accesible — React/TypeScript. |
-| apps/web/src/components/course-content.tsx | Reutiliza anuncios en gestión y vista estudiante — React/TypeScript. |
-| apps/web/src/components/course-detail.tsx | Pasa contexto de lectura y reconsulta si pierde acceso — React/Next.js. |
-| apps/web/src/styles/workspace.css | Compone mensajes con superficies y tokens existentes — CSS. |
-| apps/web/src/lib/course-client.ts | Valida la nueva capacidad en proyecciones de cursos — TypeScript. |
-| apps/web/src/lib/teaching-client.ts | Conserva y guarda la capacidad de anuncios — TypeScript/Fetch. |
-| apps/web/src/components/course-teaching-access.tsx | Permite elegir gestión de anuncios y explica la concesión — React/TypeScript. |
-| apps/web/src/i18n/es.ts | Añade mensajes, estados y nombres accesibles en español — catálogo TypeScript. |
-| apps/web/src/i18n/en.ts | Añade las traducciones equivalentes en inglés — catálogo TypeScript. |
-| apps/api/test/identity-preview.mjs | Prepara docentes/anuncios ficticios para revisión aislada — Node/NestJS/PostgreSQL temporal. |
-| apps/web/src/app/privacidad/page.tsx | Describe contenido y conservación reales de anuncios — Next.js/TSX. |
-| docs/announcements.md | Explica uso, API, permisos y límites — Markdown. |
-| docs/decisions/0019-course-announcements-and-explicit-management.md | Registra gestión independiente y contenido compartido por curso — ADR/Markdown. |
-| README.md | Resume anuncios y su comando de prueba — Markdown. |
-| STYLE_NAME.md | Registra Apertura viva2.20 y controles compartidos — Markdown. |
-| docs/architecture.md | Documenta límites del módulo y autorización reutilizada — Markdown. |
-| docs/permissions.md | Amplía la matriz y explica la capacidad independiente — Markdown. |
-| docs/teaching-access.md | Explica cómo conceder gestión de anuncios — Markdown. |
-| docs/courses.md | Actualiza capacidades del curso y enlaza la guía — Markdown. |
-| docs/security.md | Registra controles comprobados y límites — Markdown. |
-| docs/testing.md | Añade pruebas de anuncios y revisión temporal — Markdown. |
-| docs/development-journal.md | Registra resultados, correcciones y restauración local — Markdown. |
-| docs/deliveries/16-course-announcements.md | Reúne pruebas, límites e inventario de esta entrega — Markdown. |
+| Archivo                                                             | Función y tecnología                                                                               |
+| ------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------- |
+| apps/api/migrations/1791778500000-course-announcements.js           | Crea anuncios/eventos y habilita la capacidad sin ampliar concesiones — JavaScript/PostgreSQL.     |
+| apps/api/src/modules/announcements/announcement.input.ts            | Valida textos, estado, versiones y consultas estrictas — TypeScript.                               |
+| apps/api/src/modules/announcements/announcements.service.ts         | Publica, edita, archiva y filtra anuncios autorizados — NestJS/PostgreSQL.                         |
+| apps/api/src/modules/announcements/announcements.controller.ts      | Expone lectura y gestión con políticas explícitas — NestJS/TypeScript.                             |
+| apps/api/src/modules/announcements/announcements.module.ts          | Conecta anuncios con autorización de cursos — NestJS.                                              |
+| apps/api/src/modules/courses/courses.module.ts                      | Exporta el servicio de autorización por curso — NestJS.                                            |
+| apps/api/src/app.module.ts                                          | Registra el módulo de anuncios — NestJS.                                                           |
+| apps/api/src/modules/courses/courses.service.ts                     | Comparte autorización transaccional y proyecta permiso de anuncios por objeto — NestJS/PostgreSQL. |
+| apps/api/src/modules/identity/access.policy.ts                      | Registra announcement:manage expresamente — TypeScript.                                            |
+| apps/api/src/modules/teaching/teaching.input.ts                     | Admite la nueva capacidad independiente en concesiones — TypeScript.                               |
+| apps/api/test/announcements.test.mjs                                | Verifica ámbito, publicación, concurrencia, revocación y SQL — Node test/PostgreSQL aislado.       |
+| apps/api/package.json                                               | Expone la suite de anuncios — pnpm/JSON.                                                           |
+| package.json                                                        | Añade test:announcements desde la raíz — pnpm/JSON.                                                |
+| apps/web/src/lib/announcement-client.ts                             | Valida contratos y gestiona peticiones privadas de anuncios — TypeScript/Fetch.                    |
+| apps/web/src/components/course-announcements.tsx                    | Presenta mensajes, estados y editor accesible — React/TypeScript.                                  |
+| apps/web/src/components/course-content.tsx                          | Reutiliza anuncios en gestión y vista estudiante — React/TypeScript.                               |
+| apps/web/src/components/course-detail.tsx                           | Pasa contexto de lectura y reconsulta si pierde acceso — React/Next.js.                            |
+| apps/web/src/styles/workspace.css                                   | Compone mensajes con superficies y tokens existentes — CSS.                                        |
+| apps/web/src/lib/course-client.ts                                   | Valida la nueva capacidad en proyecciones de cursos — TypeScript.                                  |
+| apps/web/src/lib/teaching-client.ts                                 | Conserva y guarda la capacidad de anuncios — TypeScript/Fetch.                                     |
+| apps/web/src/components/course-teaching-access.tsx                  | Permite elegir gestión de anuncios y explica la concesión — React/TypeScript.                      |
+| apps/web/src/i18n/es.ts                                             | Añade mensajes, estados y nombres accesibles en español — catálogo TypeScript.                     |
+| apps/web/src/i18n/en.ts                                             | Añade las traducciones equivalentes en inglés — catálogo TypeScript.                               |
+| apps/api/test/identity-preview.mjs                                  | Prepara docentes/anuncios ficticios para revisión aislada — Node/NestJS/PostgreSQL temporal.       |
+| apps/web/src/app/privacidad/page.tsx                                | Describe contenido y conservación reales de anuncios — Next.js/TSX.                                |
+| docs/announcements.md                                               | Explica uso, API, permisos y límites — Markdown.                                                   |
+| docs/decisions/0019-course-announcements-and-explicit-management.md | Registra gestión independiente y contenido compartido por curso — ADR/Markdown.                    |
+| README.md                                                           | Resume anuncios y su comando de prueba — Markdown.                                                 |
+| STYLE_NAME.md                                                       | Registra Apertura viva2.20 y controles compartidos — Markdown.                                     |
+| docs/architecture.md                                                | Documenta límites del módulo y autorización reutilizada — Markdown.                                |
+| docs/permissions.md                                                 | Amplía la matriz y explica la capacidad independiente — Markdown.                                  |
+| docs/teaching-access.md                                             | Explica cómo conceder gestión de anuncios — Markdown.                                              |
+| docs/courses.md                                                     | Actualiza capacidades del curso y enlaza la guía — Markdown.                                       |
+| docs/security.md                                                    | Registra controles comprobados y límites — Markdown.                                               |
+| docs/testing.md                                                     | Añade pruebas de anuncios y revisión temporal — Markdown.                                          |
+| docs/development-journal.md                                         | Registra resultados, correcciones y restauración local — Markdown.                                 |
+| docs/deliveries/16-course-announcements.md                          | Reúne pruebas, límites e inventario de esta entrega — Markdown.                                    |

@@ -23,9 +23,9 @@ dependencias. Ejemplo, seguridad, administrador y tema se conservan.
    simultánea desde dos ventanas: la segunda versión debe rechazarse. Revisa
    Español/English, teclado, Escape, retorno de foco y móvil.
 
-    pnpm.cmd test:teachers
-    pnpm.cmd typecheck
-    pnpm.cmd test:i18n
+   pnpm.cmd test:teachers
+   pnpm.cmd typecheck
+   pnpm.cmd test:i18n
 
 Para reiniciar: Docker Desktop/PostgreSQL y pnpm.cmd dev desde la raíz. Otra copia
 actualizada necesita desarrollo detenido, pnpm.cmd db:migrate y luego pnpm.cmd dev.
@@ -83,37 +83,37 @@ Esperar revisión del responsable antes del siguiente incremento.
 
 32 archivos: 11 nuevos y 21 modificados. No incluye artefactos generados.
 
-| Archivo | Estado | Función y tecnología |
-|---|---|---|
-| [1791766800000-teaching-directory.js](../../apps/api/migrations/1791766800000-teaching-directory.js) | Nuevo | Migración de registros, permisos y eventos; JavaScript/node-pg-migrate/PostgreSQL. |
-| [teachers.input.ts](../../apps/api/src/modules/teachers/teachers.input.ts) | Nuevo | Validación estricta de perfiles y consultas; TypeScript/NestJS. |
-| [teachers.service.ts](../../apps/api/src/modules/teachers/teachers.service.ts) | Nuevo | Alcance, persistencia versionada y auditoría atómica; TypeScript/NestJS/SQL. |
-| [teachers.controller.ts](../../apps/api/src/modules/teachers/teachers.controller.ts) | Nuevo | Rutas protegidas del directorio docente; TypeScript/NestJS/HTTP. |
-| [teachers.module.ts](../../apps/api/src/modules/teachers/teachers.module.ts) | Nuevo | Dependencias del dominio docente; TypeScript/NestJS. |
-| [teachers.test.mjs](../../apps/api/test/teachers.test.mjs) | Nuevo | Pruebas de objetos, concurrencia, permisos y persistencia; Node.js/HTTP/PostgreSQL. |
-| [teachers-client.ts](../../apps/web/src/lib/teachers-client.ts) | Nuevo | Contrato validado y errores localizados del cliente docente; TypeScript/Fetch. |
-| [area-teachers.tsx](../../apps/web/src/components/area-teachers.tsx) | Nuevo | Listado/formularios docentes accesibles por área; React/TypeScript. |
-| [0015-teaching-directory-and-scoped-management.md](../decisions/0015-teaching-directory-and-scoped-management.md) | Nuevo | Decisión de registros, identidad futura y permisos; Markdown/ADR. |
-| [teachers.md](../teachers.md) | Nuevo | Recorrido funcional y límites del directorio; Markdown. |
-| [12-teaching-directory.md](12-teaching-directory.md) | Nuevo | Entrega, pruebas e inventario por archivo; Markdown. |
-| [access.policy.ts](../../apps/api/src/modules/identity/access.policy.ts) | Modificado | Concede permisos docentes explícitos a administración; TypeScript/NestJS. |
-| [responsibilities.input.ts](../../apps/api/src/modules/responsibilities/responsibilities.input.ts) | Modificado | Valida capacidades docentes y dependencia gestionar/consultar; TypeScript. |
-| [app.module.ts](../../apps/api/src/app.module.ts) | Modificado | Registra el módulo docente en API; TypeScript/NestJS. |
-| [API package.json](../../apps/api/package.json) | Modificado | Añade el comando de pruebas docente; JSON/pnpm. |
-| [package.json](../../package.json) | Modificado | Expone prueba docente desde la raíz; JSON/pnpm. |
-| [responsibilities.test.mjs](../../apps/api/test/responsibilities.test.mjs) | Modificado | Comprueba que grants anteriores no consultan docentes; Node.js/PostgreSQL. |
-| [identity-preview.mjs](../../apps/api/test/identity-preview.mjs) | Modificado | Añade revisión aislada con registros y cuenta ficticia; Node.js/NestJS/PostgreSQL. |
-| [responsibilities-client.ts](../../apps/web/src/lib/responsibilities-client.ts) | Modificado | Acepta nuevas capacidades en respuestas validadas; TypeScript. |
-| [area-responsibilities.tsx](../../apps/web/src/components/area-responsibilities.tsx) | Modificado | Separa controles docentes y mantiene coherencia de capacidades; React/TypeScript. |
-| [academic-organization.tsx](../../apps/web/src/components/academic-organization.tsx) | Modificado | Muestra el panel docente únicamente en un área autorizada; React/TypeScript. |
-| [es.ts](../../apps/web/src/i18n/es.ts) | Modificado | Textos, errores y nombres accesibles docentes en español; TypeScript/i18n. |
-| [en.ts](../../apps/web/src/i18n/en.ts) | Modificado | Textos, errores y nombres accesibles docentes en inglés; TypeScript/i18n. |
-| [workspace.css](../../apps/web/src/styles/workspace.css) | Modificado | Compone fecha y nota usando patrones/tokens compartidos; CSS. |
-| [Privacidad](../../apps/web/src/app/privacidad/page.tsx) | Modificado | Describe datos docentes, autorización y conservación reales; Next.js/React/TypeScript. |
-| [README.md](../../README.md) | Modificado | Actualiza estado, ruta de prueba y límites; Markdown. |
-| [STYLE_NAME.md](../../STYLE_NAME.md) | Modificado | Registra Apertura viva 2.16 y patrones docentes compartidos; Markdown. |
-| [architecture.md](../architecture.md) | Modificado | Describe módulo, alcance y futura vinculación de identidad; Markdown. |
-| [organization.md](../organization.md) | Modificado | Actualiza relación entre organización, responsables y docentes; Markdown. |
-| [security.md](../security.md) | Modificado | Documenta autorización docente y límites comprobables; Markdown. |
-| [testing.md](../testing.md) | Modificado | Añade pasos manuales y revisión aislada del incremento; Markdown. |
-| [development-journal.md](../development-journal.md) | Modificado | Registra decisiones, pruebas, incidencias y estado final; Markdown. |
+| Archivo                                                                                                           | Estado     | Función y tecnología                                                                   |
+| ----------------------------------------------------------------------------------------------------------------- | ---------- | -------------------------------------------------------------------------------------- |
+| [1791766800000-teaching-directory.js](../../apps/api/migrations/1791766800000-teaching-directory.js)              | Nuevo      | Migración de registros, permisos y eventos; JavaScript/node-pg-migrate/PostgreSQL.     |
+| [teachers.input.ts](../../apps/api/src/modules/teachers/teachers.input.ts)                                        | Nuevo      | Validación estricta de perfiles y consultas; TypeScript/NestJS.                        |
+| [teachers.service.ts](../../apps/api/src/modules/teachers/teachers.service.ts)                                    | Nuevo      | Alcance, persistencia versionada y auditoría atómica; TypeScript/NestJS/SQL.           |
+| [teachers.controller.ts](../../apps/api/src/modules/teachers/teachers.controller.ts)                              | Nuevo      | Rutas protegidas del directorio docente; TypeScript/NestJS/HTTP.                       |
+| [teachers.module.ts](../../apps/api/src/modules/teachers/teachers.module.ts)                                      | Nuevo      | Dependencias del dominio docente; TypeScript/NestJS.                                   |
+| [teachers.test.mjs](../../apps/api/test/teachers.test.mjs)                                                        | Nuevo      | Pruebas de objetos, concurrencia, permisos y persistencia; Node.js/HTTP/PostgreSQL.    |
+| [teachers-client.ts](../../apps/web/src/lib/teachers-client.ts)                                                   | Nuevo      | Contrato validado y errores localizados del cliente docente; TypeScript/Fetch.         |
+| [area-teachers.tsx](../../apps/web/src/components/area-teachers.tsx)                                              | Nuevo      | Listado/formularios docentes accesibles por área; React/TypeScript.                    |
+| [0015-teaching-directory-and-scoped-management.md](../decisions/0015-teaching-directory-and-scoped-management.md) | Nuevo      | Decisión de registros, identidad futura y permisos; Markdown/ADR.                      |
+| [teachers.md](../teachers.md)                                                                                     | Nuevo      | Recorrido funcional y límites del directorio; Markdown.                                |
+| [12-teaching-directory.md](12-teaching-directory.md)                                                              | Nuevo      | Entrega, pruebas e inventario por archivo; Markdown.                                   |
+| [access.policy.ts](../../apps/api/src/modules/identity/access.policy.ts)                                          | Modificado | Concede permisos docentes explícitos a administración; TypeScript/NestJS.              |
+| [responsibilities.input.ts](../../apps/api/src/modules/responsibilities/responsibilities.input.ts)                | Modificado | Valida capacidades docentes y dependencia gestionar/consultar; TypeScript.             |
+| [app.module.ts](../../apps/api/src/app.module.ts)                                                                 | Modificado | Registra el módulo docente en API; TypeScript/NestJS.                                  |
+| [API package.json](../../apps/api/package.json)                                                                   | Modificado | Añade el comando de pruebas docente; JSON/pnpm.                                        |
+| [package.json](../../package.json)                                                                                | Modificado | Expone prueba docente desde la raíz; JSON/pnpm.                                        |
+| [responsibilities.test.mjs](../../apps/api/test/responsibilities.test.mjs)                                        | Modificado | Comprueba que grants anteriores no consultan docentes; Node.js/PostgreSQL.             |
+| [identity-preview.mjs](../../apps/api/test/identity-preview.mjs)                                                  | Modificado | Añade revisión aislada con registros y cuenta ficticia; Node.js/NestJS/PostgreSQL.     |
+| [responsibilities-client.ts](../../apps/web/src/lib/responsibilities-client.ts)                                   | Modificado | Acepta nuevas capacidades en respuestas validadas; TypeScript.                         |
+| [area-responsibilities.tsx](../../apps/web/src/components/area-responsibilities.tsx)                              | Modificado | Separa controles docentes y mantiene coherencia de capacidades; React/TypeScript.      |
+| [academic-organization.tsx](../../apps/web/src/components/academic-organization.tsx)                              | Modificado | Muestra el panel docente únicamente en un área autorizada; React/TypeScript.           |
+| [es.ts](../../apps/web/src/i18n/es.ts)                                                                            | Modificado | Textos, errores y nombres accesibles docentes en español; TypeScript/i18n.             |
+| [en.ts](../../apps/web/src/i18n/en.ts)                                                                            | Modificado | Textos, errores y nombres accesibles docentes en inglés; TypeScript/i18n.              |
+| [workspace.css](../../apps/web/src/styles/workspace.css)                                                          | Modificado | Compone fecha y nota usando patrones/tokens compartidos; CSS.                          |
+| [Privacidad](../../apps/web/src/app/privacidad/page.tsx)                                                          | Modificado | Describe datos docentes, autorización y conservación reales; Next.js/React/TypeScript. |
+| [README.md](../../README.md)                                                                                      | Modificado | Actualiza estado, ruta de prueba y límites; Markdown.                                  |
+| [STYLE_NAME.md](../../STYLE_NAME.md)                                                                              | Modificado | Registra Apertura viva 2.16 y patrones docentes compartidos; Markdown.                 |
+| [architecture.md](../architecture.md)                                                                             | Modificado | Describe módulo, alcance y futura vinculación de identidad; Markdown.                  |
+| [organization.md](../organization.md)                                                                             | Modificado | Actualiza relación entre organización, responsables y docentes; Markdown.              |
+| [security.md](../security.md)                                                                                     | Modificado | Documenta autorización docente y límites comprobables; Markdown.                       |
+| [testing.md](../testing.md)                                                                                       | Modificado | Añade pasos manuales y revisión aislada del incremento; Markdown.                      |
+| [development-journal.md](../development-journal.md)                                                               | Modificado | Registra decisiones, pruebas, incidencias y estado final; Markdown.                    |

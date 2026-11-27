@@ -1,10 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import {
-  readInstallationStatus,
-  type InstallationReport,
-} from '../lib/api-client';
+import { readInstallationStatus, type InstallationReport } from '../lib/api-client';
 
 const labels = {
   available: 'Disponible',
@@ -48,12 +45,7 @@ export function InstallationStatus() {
           <h2 id="status-title">Tu instalación</h2>
           <p>Comprobemos que todo esté conectado.</p>
         </div>
-        <button
-          className="check-button"
-          type="button"
-          disabled={loading}
-          onClick={refresh}
-        >
+        <button className="check-button" type="button" disabled={loading} onClick={refresh}>
           {loading ? 'Comprobando…' : 'Volver a comprobar'}
         </button>
       </div>

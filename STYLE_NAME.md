@@ -301,21 +301,21 @@ y actividades llegarán en incrementos posteriores.
 
 Fuente de verdad: apps/web/src/styles/tokens.css. Usar roles semánticos.
 
-| Rol | Token | Color | Uso |
-|---|---|---|---|
-| Lienzo | --color-background | #ffffff | Fondo dominante |
-| Superficie | --color-surface | #ffffff | Formularios y piezas frontales |
-| Gris suave | --color-soft | #f3f3f3 | Controles y recursos secundarios |
-| Grafito | --color-text | #252525 | Lectura y titulares |
-| Texto secundario | --color-muted | #666666 | Párrafos y explicaciones |
-| Cinabrio | --color-brand | #ce3225 | Acciones y nombre del producto |
-| Cinabrio activo | --color-brand-hover | #ac271c | Respuesta de acciones |
-| Acento | --color-accent | #ce3225 | Frases destacadas |
-| Tinte cálido | --color-tint | #fff0eb | Información de estado del proyecto |
-| Profundidad | --color-deep | #842016 | Sombreado decorativo |
-| Metal claro | --color-metal | #e9eaec | Material neutro del acento |
-| Coral | --color-coral | #f2a79c | Variación decorativa |
-| Borde funcional | --color-border | #dedede | Controles que necesitan límite |
+| Rol              | Token               | Color   | Uso                                |
+| ---------------- | ------------------- | ------- | ---------------------------------- |
+| Lienzo           | --color-background  | #ffffff | Fondo dominante                    |
+| Superficie       | --color-surface     | #ffffff | Formularios y piezas frontales     |
+| Gris suave       | --color-soft        | #f3f3f3 | Controles y recursos secundarios   |
+| Grafito          | --color-text        | #252525 | Lectura y titulares                |
+| Texto secundario | --color-muted       | #666666 | Párrafos y explicaciones           |
+| Cinabrio         | --color-brand       | #ce3225 | Acciones y nombre del producto     |
+| Cinabrio activo  | --color-brand-hover | #ac271c | Respuesta de acciones              |
+| Acento           | --color-accent      | #ce3225 | Frases destacadas                  |
+| Tinte cálido     | --color-tint        | #fff0eb | Información de estado del proyecto |
+| Profundidad      | --color-deep        | #842016 | Sombreado decorativo               |
+| Metal claro      | --color-metal       | #e9eaec | Material neutro del acento         |
+| Coral            | --color-coral       | #f2a79c | Variación decorativa               |
+| Borde funcional  | --color-border      | #dedede | Controles que necesitan límite     |
 
 Éxito y error conservan sus tokens y mensajes explícitos. No usar el rojo de
 marca para comunicar errores sin texto. Evitar colores nuevos aislados en controles.
@@ -942,5 +942,3 @@ de transparencia o colores forzados. Respetar las reglas de Preferencias existen
 La forma Recta permite esquinas0 en tarjeta/campos/botón; Redondeada usa40px/20px.
 Original hereda el tema. El arte de marca y marco administrativo conservan sus tokens.
 Padding/gap acotados y adaptados en móvil; no reducir blancos de toque de controles.
-
-

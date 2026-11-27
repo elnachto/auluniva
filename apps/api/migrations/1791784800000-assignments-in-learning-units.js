@@ -9,4 +9,6 @@ export function up(pgm) {
     GRANT UPDATE(unit_id) ON auluniva.course_assignments TO auluniva_app;
   `);
 }
-export function down(){throw new Error('Los vínculos requieren una reversión planificada sin perder organización.');}
+export function down() {
+  throw new Error('Los vínculos requieren una reversión planificada sin perder organización.');
+}

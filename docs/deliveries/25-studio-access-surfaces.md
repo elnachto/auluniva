@@ -115,4 +115,3 @@ materiales y otras páginas requieren la siguiente revisión.
 
 [Decisión0027](../decisions/0027-studio-access-surfaces.md) y
 [diario de desarrollo](../development-journal.md).
-

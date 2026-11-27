@@ -221,7 +221,7 @@ El esquema auluniva contiene institución, instalación, usuarios, pertenencias,
 sesiones, contadores de intentos, organización y apariencia institucional con
 sus eventos. Contraseñas con hash scrypt y sal aleatoria;
 solo hashes SHA-256 de los tokens de sesión se guardan en la base.
-Cookie HttpOnly y SameSite=Lax; en producción Secure y prefijo __Host-.
+Cookie HttpOnly y SameSite=Lax; en producción Secure y prefijo \_\_Host-.
 Las migraciones usan node-pg-migrate 9.0.0 y un rol propietario separado.
 Las pruebas institucionales (8) y de identidad (14) crean y eliminan bases
 temporales propias, sin registrar datos de ejemplo en la instalación habitual.
@@ -235,6 +235,7 @@ No implementa recuperación, cambio de contraseña, MFA ni verificación de corr
 El límite por IP es compartido tras el proxy web local: revisar la confianza en
 proxies y sus cuotas antes de un despliegue público. Detalles en ADR 0005.
 Los servicios locales se enlazan a 127.0.0.1.
+
 ## Licencia y avisos
 
 Copyright (C) 2026 los autores y colaboradores de Auluniva.
@@ -413,5 +414,3 @@ Prueba pnpm.cmd test:appearance y pnpm.cmd test:studio-preview (web3000 activa).
 En otra copia, detener desarrollo, pnpm.cmd db:migrate y pnpm.cmd dev.
 Guía e inventario en [entrega22](docs/deliveries/22-studio-access-elements.md), ADR0025.
 Revisar esta entrega antes de incorporar composición, arrastre o CSS avanzado.
-
-

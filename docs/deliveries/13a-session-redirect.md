@@ -35,7 +35,7 @@ suites del servidor, que permanece sin cambios.
 Browser localhost/API3009 aislados: entrar a Asignaturas sin sesión llevó a
 /acceso?returnTo=%2Fadministracion%2Fasignaturas; iniciar con cuenta ficticia volvió
 al catálogo. Se acortaron solo sesiones ficticias de la única base temporal,
-verificando nombre auluniva_test_… y código revision-aislada antes del cambio.
+verificando nombre auluniva*test*… y código revision-aislada antes del cambio.
 Recargar aún vigente y esperar expiración produjo redirección sin interacción.
 Después se entró otra vez, abrió edición y venció la sesión ficticia en servidor:
 Guardar recibió 401, desmontó formulario y llevó al mismo login. Consola sin errores.
@@ -56,25 +56,25 @@ continuar con el siguiente incremento.
 
 20 archivos nuevos o modificados; una línea por función.
 
-| Archivo | Función | Tecnología |
-| --- | --- | --- |
-| [apps/web/src/lib/session-navigation.ts](../../apps/web/src/lib/session-navigation.ts) | Centraliza aviso 401 y validación del destino privado de retorno. | TypeScript |
-| [apps/web/src/components/institutional-shell.tsx](../../apps/web/src/components/institutional-shell.tsx) | Redirige por caducidad/sesión ausente y retira contenido privado durante consulta/redirección. | Next.js / React |
-| [apps/web/src/components/account-access.tsx](../../apps/web/src/components/account-access.tsx) | Regresa al destino privado validado después de entrar. | Next.js / React |
-| [apps/web/src/app/acceso/page.tsx](../../apps/web/src/app/acceso/page.tsx) | Lee y valida returnTo desde los parámetros de la página. | Next.js / TypeScript |
-| [apps/web/src/lib/identity-client.ts](../../apps/web/src/lib/identity-client.ts) | Notifica 401 de consulta de sesión, conservando el tratamiento de credenciales incorrectas. | TypeScript / Fetch |
-| [apps/web/src/lib/appearance-client.ts](../../apps/web/src/lib/appearance-client.ts) | Notifica pérdida confirmada de sesión desde apariencia privada. | TypeScript / Fetch |
-| [apps/web/src/lib/course-client.ts](../../apps/web/src/lib/course-client.ts) | Notifica 401 de cursos y vista estudiante. | TypeScript / Fetch |
-| [apps/web/src/lib/organization-client.ts](../../apps/web/src/lib/organization-client.ts) | Notifica 401 de operaciones de áreas. | TypeScript / Fetch |
-| [apps/web/src/lib/responsibilities-client.ts](../../apps/web/src/lib/responsibilities-client.ts) | Notifica 401 de responsables sin convertir 403 en caducidad. | TypeScript / Fetch |
-| [apps/web/src/lib/teachers-client.ts](../../apps/web/src/lib/teachers-client.ts) | Notifica 401 del directorio docente. | TypeScript / Fetch |
-| [apps/web/src/lib/subjects-client.ts](../../apps/web/src/lib/subjects-client.ts) | Notifica 401 del catálogo para cerrar contenido y llevar al login. | TypeScript / Fetch |
-| [apps/web/test/session-navigation.test.mjs](../../apps/web/test/session-navigation.test.mjs) | Comprueba retorno seguro, estados HTTP y abortos sin confundirlos. | Node test |
-| [apps/web/package.json](../../apps/web/package.json) | Expone test:session-navigation de la aplicación web. | JSON / pnpm |
-| [package.json](../../package.json) | Permite ejecutar la nueva prueba desde la raíz. | JSON / pnpm |
-| [README.md](../../README.md) | Enlaza la corrección y su comando de prueba. | Markdown |
-| [docs/architecture.md](../../docs/architecture.md) | Documenta el flujo central y el retorno sin guardar borradores. | Markdown |
-| [docs/security.md](../../docs/security.md) | Aclara validación de destinos y límites de la redirección. | Markdown |
-| [docs/testing.md](../../docs/testing.md) | Registra instrucciones de prueba de acceso y retorno. | Markdown |
-| [docs/development-journal.md](../../docs/development-journal.md) | Conserva resultados ejecutados y restauración del entorno habitual. | Markdown |
-| [docs/deliveries/13a-session-redirect.md](../../docs/deliveries/13a-session-redirect.md) | Entrega instrucciones, verificación y una línea por archivo con tecnología. | Markdown |
+| Archivo                                                                                                  | Función                                                                                        | Tecnología           |
+| -------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------- | -------------------- |
+| [apps/web/src/lib/session-navigation.ts](../../apps/web/src/lib/session-navigation.ts)                   | Centraliza aviso 401 y validación del destino privado de retorno.                              | TypeScript           |
+| [apps/web/src/components/institutional-shell.tsx](../../apps/web/src/components/institutional-shell.tsx) | Redirige por caducidad/sesión ausente y retira contenido privado durante consulta/redirección. | Next.js / React      |
+| [apps/web/src/components/account-access.tsx](../../apps/web/src/components/account-access.tsx)           | Regresa al destino privado validado después de entrar.                                         | Next.js / React      |
+| [apps/web/src/app/acceso/page.tsx](../../apps/web/src/app/acceso/page.tsx)                               | Lee y valida returnTo desde los parámetros de la página.                                       | Next.js / TypeScript |
+| [apps/web/src/lib/identity-client.ts](../../apps/web/src/lib/identity-client.ts)                         | Notifica 401 de consulta de sesión, conservando el tratamiento de credenciales incorrectas.    | TypeScript / Fetch   |
+| [apps/web/src/lib/appearance-client.ts](../../apps/web/src/lib/appearance-client.ts)                     | Notifica pérdida confirmada de sesión desde apariencia privada.                                | TypeScript / Fetch   |
+| [apps/web/src/lib/course-client.ts](../../apps/web/src/lib/course-client.ts)                             | Notifica 401 de cursos y vista estudiante.                                                     | TypeScript / Fetch   |
+| [apps/web/src/lib/organization-client.ts](../../apps/web/src/lib/organization-client.ts)                 | Notifica 401 de operaciones de áreas.                                                          | TypeScript / Fetch   |
+| [apps/web/src/lib/responsibilities-client.ts](../../apps/web/src/lib/responsibilities-client.ts)         | Notifica 401 de responsables sin convertir 403 en caducidad.                                   | TypeScript / Fetch   |
+| [apps/web/src/lib/teachers-client.ts](../../apps/web/src/lib/teachers-client.ts)                         | Notifica 401 del directorio docente.                                                           | TypeScript / Fetch   |
+| [apps/web/src/lib/subjects-client.ts](../../apps/web/src/lib/subjects-client.ts)                         | Notifica 401 del catálogo para cerrar contenido y llevar al login.                             | TypeScript / Fetch   |
+| [apps/web/test/session-navigation.test.mjs](../../apps/web/test/session-navigation.test.mjs)             | Comprueba retorno seguro, estados HTTP y abortos sin confundirlos.                             | Node test            |
+| [apps/web/package.json](../../apps/web/package.json)                                                     | Expone test:session-navigation de la aplicación web.                                           | JSON / pnpm          |
+| [package.json](../../package.json)                                                                       | Permite ejecutar la nueva prueba desde la raíz.                                                | JSON / pnpm          |
+| [README.md](../../README.md)                                                                             | Enlaza la corrección y su comando de prueba.                                                   | Markdown             |
+| [docs/architecture.md](../../docs/architecture.md)                                                       | Documenta el flujo central y el retorno sin guardar borradores.                                | Markdown             |
+| [docs/security.md](../../docs/security.md)                                                               | Aclara validación de destinos y límites de la redirección.                                     | Markdown             |
+| [docs/testing.md](../../docs/testing.md)                                                                 | Registra instrucciones de prueba de acceso y retorno.                                          | Markdown             |
+| [docs/development-journal.md](../../docs/development-journal.md)                                         | Conserva resultados ejecutados y restauración del entorno habitual.                            | Markdown             |
+| [docs/deliveries/13a-session-redirect.md](../../docs/deliveries/13a-session-redirect.md)                 | Entrega instrucciones, verificación y una línea por archivo con tecnología.                    | Markdown             |

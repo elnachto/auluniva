@@ -21,8 +21,14 @@ test('cada traducción conserva los parámetros de mensajes de contexto y confir
     assert.deepEqual(tokens(catalogs.en[key]), tokens(catalogs.es[key]), key);
     assert.ok(catalogs.en[key].trim(), key);
   }
-  assert.equal(translate('en', 'organization.updated', { name: '北 · المركز <b>literal</b>' }), 'Changes to 北 · المركز <b>literal</b> were saved.');
-  assert.equal(translate('es', 'organization.updated', { name: 'École' }), 'Se guardaron los cambios de École.');
+  assert.equal(
+    translate('en', 'organization.updated', { name: '北 · المركز <b>literal</b>' }),
+    'Changes to 北 · المركز <b>literal</b> were saved.',
+  );
+  assert.equal(
+    translate('es', 'organization.updated', { name: 'École' }),
+    'Se guardaron los cambios de École.',
+  );
 });
 test('las fechas cambian de formato por idioma sin concatenar meses manualmente', () => {
   const value = '2026-10-10T12:00:00.000Z';

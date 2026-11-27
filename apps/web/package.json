@@ -12,7 +12,8 @@
     "test:home": "node --test test/home-preferences.test.mjs",
     "test:session-navigation": "node --test test/session-navigation.test.mjs",
     "test:studio-history": "node --test test/studio-edit-history.test.mjs",
-    "test:assignment-dates": "node --test test/assignment-date.test.mjs"
+    "test:assignment-dates": "node --test test/assignment-date.test.mjs",
+    "test:apertura": "node --test test/apertura-components.test.mjs"
   },
   "dependencies": {
     "@fontsource-variable/bricolage-grotesque": "5.3.0",

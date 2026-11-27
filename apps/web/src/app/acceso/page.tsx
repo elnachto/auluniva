@@ -10,12 +10,30 @@ import { AppearanceProvider } from '../../components/appearance-provider';
 import { privateReturnPath } from '../../lib/session-navigation';
 import { AccessLayout } from '../../components/access-layout';
 
-export async function generateMetadata(): Promise<Metadata> { return { title: translate(await requestLocale(), 'account.loginTitle'), robots: { index: false, follow: false } }; }
+export async function generateMetadata(): Promise<Metadata> {
+  return {
+    title: translate(await requestLocale(), 'account.loginTitle'),
+    robots: { index: false, follow: false },
+  };
+}
 
-export default async function AccessPage({ searchParams }: { searchParams: Promise<{ returnTo?: string | string[] }> }) {
+export default async function AccessPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ returnTo?: string | string[] }>;
+}) {
   const returnTo = privateReturnPath((await searchParams).returnTo);
   const [locale, appearance] = await Promise.all([requestLocale(), requestAppearance()]);
-  return <LocaleProvider initialLocale={locale}><AppearanceProvider initial={appearance.appearance} confirmed={appearance.confirmed}><InstitutionalShell access>
-    <AccessLayout welcome={<AccessWelcome />} login={<AccountAccess mode="login" returnTo={returnTo} />} />
-  </InstitutionalShell></AppearanceProvider></LocaleProvider>;
+  return (
+    <LocaleProvider initialLocale={locale}>
+      <AppearanceProvider initial={appearance.appearance} confirmed={appearance.confirmed}>
+        <InstitutionalShell access>
+          <AccessLayout
+            welcome={<AccessWelcome />}
+            login={<AccountAccess mode="login" returnTo={returnTo} />}
+          />
+        </InstitutionalShell>
+      </AppearanceProvider>
+    </LocaleProvider>
+  );
 }

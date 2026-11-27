@@ -5,5 +5,9 @@ import { AcademicsController } from './academics.controller.js';
 import { AcademicsService } from './academics.service.js';
 import { GroupMembersController } from './group-members.controller.js';
 import { GroupMembersService } from './group-members.service.js';
-@Module({imports:[DatabaseModule,IdentityModule],controllers:[AcademicsController,GroupMembersController],providers:[AcademicsService,GroupMembersService]})
+@Module({
+  imports: [DatabaseModule, IdentityModule],
+  controllers: [AcademicsController, GroupMembersController],
+  providers: [AcademicsService, GroupMembersService],
+})
 export class AcademicsModule {}

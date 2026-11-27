@@ -97,4 +97,3 @@ La siguiente ampliación se decide después de revisar esta entrega.
 - [docs/security.md](C:/Users/Pc-s/Desktop/Auluniva/docs/security.md) — Describe protección de borradores y la excepción pública de encuadre; Markdown.
 - [docs/deliveries/21-studio-foundation.md](C:/Users/Pc-s/Desktop/Auluniva/docs/deliveries/21-studio-foundation.md) — Reúne alcance, pruebas, limitaciones y una línea por archivo; Markdown.
 - [studio-2-27.jpg](C:/Users/Pc-s/.codex/outputs/auluniva/studio-2-27.jpg) — Evidencia visual de la instalación temporal revisada; JPEG.
-

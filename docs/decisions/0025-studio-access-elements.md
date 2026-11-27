@@ -107,4 +107,3 @@ no se desplazan. start/end se resuelven según la dirección de escritura, prepa
 RTL sin implementar nuevos idiomas o soporte RTL completo. Misma autoridad y
 publicación; sin migración, nuevos permisos o dependencias. Restablecer el elemento
 incluye start. Pruebas y límites en entrega23.
-

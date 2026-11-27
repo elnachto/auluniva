@@ -82,7 +82,7 @@ La revisión humana del responsable sigue pendiente, no se declara aprobada.
 ## Limpieza y límites
 
 Fixture terminada mediante su proceso y base eliminada; consulta posterior0 bases
-auluniva_test_*. Next21999 detenido tras verificar comando/padre; viewport restaurado
+auluniva*test*\*. Next21999 detenido tras verificar comando/padre; viewport restaurado
 y pestaña aislada cerrada. API habitual se conservó; web3000 restaurada y readiness3
 correctas. Sin cambios .env, configuración Docker/global, credenciales, volúmenes o
 datos de prueba en institución habitual. Una pestaña anterior quedó en error interno

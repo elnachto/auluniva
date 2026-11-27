@@ -72,4 +72,8 @@ export function up(pgm) {
     GRANT EXECUTE ON FUNCTION auluniva.activate_teacher(text,text) TO auluniva_app;
   `);
 }
-export function down(){throw new Error('El acceso docente requiere una reversión planificada sin borrar cuentas o permisos.');}
+export function down() {
+  throw new Error(
+    'El acceso docente requiere una reversión planificada sin borrar cuentas o permisos.',
+  );
+}

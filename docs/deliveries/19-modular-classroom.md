@@ -96,55 +96,55 @@ por plantilla siguen pendientes, con evolución documentada.
 
 Una línea por archivo con función y tecnología, rutas relativas a la raíz.
 
-| Archivo | Función y tecnología |
-| --- | --- |
-| packages/appearance/course-layout.js | Centraliza registro, defaults y validación de composición — JavaScript ESM. |
-| packages/appearance/course-layout.d.ts | Define tipos compartidos de secciones y documento — TypeScript. |
-| packages/appearance/test/course-layout.test.mjs | Verifica esquema, aislamiento de defaults y entradas no admitidas — Node test. |
-| packages/appearance/package.json | Expone subruta de composición sin dependencia nueva — JSON/ESM. |
-| apps/api/migrations/1791781200000-course-structure.js | Crea composición/unidades/eventos y admite capacidad sin ampliar grants — JavaScript/PostgreSQL. |
-| apps/api/src/modules/course-structure/course-structure.input.ts | Valida documentos, estados, contenido, versiones y movimiento — TypeScript. |
-| apps/api/src/modules/course-structure/course-structure.controller.ts | Expone organización y unidades con políticas explícitas — NestJS/TypeScript. |
-| apps/api/src/modules/course-structure/course-structure.service.ts | Guarda, publica y ordena con ámbito y eventos atómicos — NestJS/PostgreSQL. |
-| apps/api/src/modules/course-structure/course-structure.module.ts | Reutiliza autorización central de cursos — NestJS. |
-| apps/api/src/app.module.ts | Registra el módulo de estructura — NestJS. |
-| apps/api/src/modules/identity/access.policy.ts | Registra course:structure expresamente para administración — TypeScript. |
-| apps/api/src/modules/courses/courses.service.ts | Proyecta y revalida la capacidad por curso — NestJS/PostgreSQL. |
-| apps/api/src/modules/teaching/teaching.input.ts | Admite la capacidad independiente en concesiones — TypeScript. |
-| apps/api/test/course-structure.test.mjs | Comprueba publicación, ámbitos, orden, concurrencia, SQL y revocación — Node test/PostgreSQL aislado. |
-| apps/api/test/identity-preview.mjs | Prepara unidades/cuentas/capacidad ficticias para revisión — Node/PostgreSQL temporal. |
-| apps/api/package.json | Expone pruebas de estructura — pnpm/JSON. |
-| package.json | Añade test:course-structure con contrato y API — pnpm/JSON. |
-| apps/web/src/lib/course-structure-client.ts | Valida contratos de organización/unidades y peticiones privadas — TypeScript/Fetch. |
-| apps/web/src/components/course-workspace.tsx | Ofrece editor, preview de lectura, cancelación y guardado — React/TypeScript. |
-| apps/web/src/components/course-units.tsx | Presenta unidades, estados, editor y movimientos reales — React/TypeScript. |
-| apps/web/src/components/course-content.tsx | Navega secciones configuradas con pestañas accesibles — React/TypeScript. |
-| apps/web/src/components/course-detail.tsx | Integra aula modular y conserva borrador al volver al foco — React/Next.js. |
-| apps/web/src/components/course-announcements.tsx | Admite nombre institucional de la sección sin cambiar permisos — React/TypeScript. |
-| apps/web/src/components/course-assignments.tsx | Admite nombre configurado de tareas sin cambiar estado — React/TypeScript. |
-| apps/web/src/components/institutional-shell.tsx | Deja la navegación del contenido en el aula y conserva retorno del preview — React/Next.js. |
-| apps/web/src/lib/course-client.ts | Reconoce la capacidad de estructura del curso — TypeScript. |
-| apps/web/src/lib/teaching-client.ts | Conserva y guarda permiso de organizar aula — TypeScript/Fetch. |
-| apps/web/src/components/course-teaching-access.tsx | Permite elegir estructura en cada concesión docente — React/TypeScript. |
-| apps/web/src/styles/workspace.css | Compone pestañas, editor/preview y unidades responsivas con tokens — CSS. |
-| apps/web/src/styles/workspace-controls.css | Centraliza estados visuales del control de sección — CSS. |
-| apps/web/src/i18n/es.ts | Añade organización, unidades y nombres accesibles en español — catálogo TypeScript. |
-| apps/web/src/i18n/en.ts | Añade equivalentes en inglés — catálogo TypeScript. |
-| apps/web/src/app/privacidad/page.tsx | Describe configuración, unidades y conservación reales — Next.js/TSX. |
-| apps/web/src/app/terminos/page.tsx | Actualiza alcance funcional de la instalación — Next.js/TSX. |
-| README.md | Resume estado vigente y pruebas de aula modular — Markdown. |
-| STYLE_NAME.md | Registra Apertura viva2.23 y composición compartida — Markdown. |
-| docs/architecture.md | Documenta composición, autorización y unidades — Markdown. |
-| docs/appearance.md | Distingue composición por curso de tema y Studio futuro — Markdown. |
-| docs/permissions.md | Registra capacidad y límite de ocultación visual — Markdown. |
-| docs/teaching-access.md | Explica concesión docente explícita de estructura — Markdown. |
-| docs/courses.md | Describe secciones navegables y unidades reales — Markdown. |
-| docs/students.md | Aclara lectura con composición institucional y unidades publicadas — Markdown. |
-| docs/assignments.md | Documenta montaje en sección configurable sin vínculo a unidades aún — Markdown. |
-| docs/announcements.md | Aclara organización visual independiente de visibilidad autorizada — Markdown. |
-| docs/security.md | Registra controles de estructura ejecutados y sus límites — Markdown. |
-| docs/testing.md | Añade suites y revisión visual aislada de estructura — Markdown. |
-| docs/course-structure.md | Explica uso, contrato, permisos y evolución de personalización — Markdown. |
-| docs/decisions/0022-modular-classroom-and-learning-units.md | Registra composición por curso y permisos independientes — ADR/Markdown. |
-| docs/development-journal.md | Registra verificaciones, correcciones y recuperación local — Markdown. |
-| docs/deliveries/19-modular-classroom.md | Reúne instrucciones, resultados, límites e inventario — Markdown. |
+| Archivo                                                              | Función y tecnología                                                                                  |
+| -------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------- |
+| packages/appearance/course-layout.js                                 | Centraliza registro, defaults y validación de composición — JavaScript ESM.                           |
+| packages/appearance/course-layout.d.ts                               | Define tipos compartidos de secciones y documento — TypeScript.                                       |
+| packages/appearance/test/course-layout.test.mjs                      | Verifica esquema, aislamiento de defaults y entradas no admitidas — Node test.                        |
+| packages/appearance/package.json                                     | Expone subruta de composición sin dependencia nueva — JSON/ESM.                                       |
+| apps/api/migrations/1791781200000-course-structure.js                | Crea composición/unidades/eventos y admite capacidad sin ampliar grants — JavaScript/PostgreSQL.      |
+| apps/api/src/modules/course-structure/course-structure.input.ts      | Valida documentos, estados, contenido, versiones y movimiento — TypeScript.                           |
+| apps/api/src/modules/course-structure/course-structure.controller.ts | Expone organización y unidades con políticas explícitas — NestJS/TypeScript.                          |
+| apps/api/src/modules/course-structure/course-structure.service.ts    | Guarda, publica y ordena con ámbito y eventos atómicos — NestJS/PostgreSQL.                           |
+| apps/api/src/modules/course-structure/course-structure.module.ts     | Reutiliza autorización central de cursos — NestJS.                                                    |
+| apps/api/src/app.module.ts                                           | Registra el módulo de estructura — NestJS.                                                            |
+| apps/api/src/modules/identity/access.policy.ts                       | Registra course:structure expresamente para administración — TypeScript.                              |
+| apps/api/src/modules/courses/courses.service.ts                      | Proyecta y revalida la capacidad por curso — NestJS/PostgreSQL.                                       |
+| apps/api/src/modules/teaching/teaching.input.ts                      | Admite la capacidad independiente en concesiones — TypeScript.                                        |
+| apps/api/test/course-structure.test.mjs                              | Comprueba publicación, ámbitos, orden, concurrencia, SQL y revocación — Node test/PostgreSQL aislado. |
+| apps/api/test/identity-preview.mjs                                   | Prepara unidades/cuentas/capacidad ficticias para revisión — Node/PostgreSQL temporal.                |
+| apps/api/package.json                                                | Expone pruebas de estructura — pnpm/JSON.                                                             |
+| package.json                                                         | Añade test:course-structure con contrato y API — pnpm/JSON.                                           |
+| apps/web/src/lib/course-structure-client.ts                          | Valida contratos de organización/unidades y peticiones privadas — TypeScript/Fetch.                   |
+| apps/web/src/components/course-workspace.tsx                         | Ofrece editor, preview de lectura, cancelación y guardado — React/TypeScript.                         |
+| apps/web/src/components/course-units.tsx                             | Presenta unidades, estados, editor y movimientos reales — React/TypeScript.                           |
+| apps/web/src/components/course-content.tsx                           | Navega secciones configuradas con pestañas accesibles — React/TypeScript.                             |
+| apps/web/src/components/course-detail.tsx                            | Integra aula modular y conserva borrador al volver al foco — React/Next.js.                           |
+| apps/web/src/components/course-announcements.tsx                     | Admite nombre institucional de la sección sin cambiar permisos — React/TypeScript.                    |
+| apps/web/src/components/course-assignments.tsx                       | Admite nombre configurado de tareas sin cambiar estado — React/TypeScript.                            |
+| apps/web/src/components/institutional-shell.tsx                      | Deja la navegación del contenido en el aula y conserva retorno del preview — React/Next.js.           |
+| apps/web/src/lib/course-client.ts                                    | Reconoce la capacidad de estructura del curso — TypeScript.                                           |
+| apps/web/src/lib/teaching-client.ts                                  | Conserva y guarda permiso de organizar aula — TypeScript/Fetch.                                       |
+| apps/web/src/components/course-teaching-access.tsx                   | Permite elegir estructura en cada concesión docente — React/TypeScript.                               |
+| apps/web/src/styles/workspace.css                                    | Compone pestañas, editor/preview y unidades responsivas con tokens — CSS.                             |
+| apps/web/src/styles/workspace-controls.css                           | Centraliza estados visuales del control de sección — CSS.                                             |
+| apps/web/src/i18n/es.ts                                              | Añade organización, unidades y nombres accesibles en español — catálogo TypeScript.                   |
+| apps/web/src/i18n/en.ts                                              | Añade equivalentes en inglés — catálogo TypeScript.                                                   |
+| apps/web/src/app/privacidad/page.tsx                                 | Describe configuración, unidades y conservación reales — Next.js/TSX.                                 |
+| apps/web/src/app/terminos/page.tsx                                   | Actualiza alcance funcional de la instalación — Next.js/TSX.                                          |
+| README.md                                                            | Resume estado vigente y pruebas de aula modular — Markdown.                                           |
+| STYLE_NAME.md                                                        | Registra Apertura viva2.23 y composición compartida — Markdown.                                       |
+| docs/architecture.md                                                 | Documenta composición, autorización y unidades — Markdown.                                            |
+| docs/appearance.md                                                   | Distingue composición por curso de tema y Studio futuro — Markdown.                                   |
+| docs/permissions.md                                                  | Registra capacidad y límite de ocultación visual — Markdown.                                          |
+| docs/teaching-access.md                                              | Explica concesión docente explícita de estructura — Markdown.                                         |
+| docs/courses.md                                                      | Describe secciones navegables y unidades reales — Markdown.                                           |
+| docs/students.md                                                     | Aclara lectura con composición institucional y unidades publicadas — Markdown.                        |
+| docs/assignments.md                                                  | Documenta montaje en sección configurable sin vínculo a unidades aún — Markdown.                      |
+| docs/announcements.md                                                | Aclara organización visual independiente de visibilidad autorizada — Markdown.                        |
+| docs/security.md                                                     | Registra controles de estructura ejecutados y sus límites — Markdown.                                 |
+| docs/testing.md                                                      | Añade suites y revisión visual aislada de estructura — Markdown.                                      |
+| docs/course-structure.md                                             | Explica uso, contrato, permisos y evolución de personalización — Markdown.                            |
+| docs/decisions/0022-modular-classroom-and-learning-units.md          | Registra composición por curso y permisos independientes — ADR/Markdown.                              |
+| docs/development-journal.md                                          | Registra verificaciones, correcciones y recuperación local — Markdown.                                |
+| docs/deliveries/19-modular-classroom.md                              | Reúne instrucciones, resultados, límites e inventario — Markdown.                                     |

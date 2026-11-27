@@ -29,4 +29,8 @@ export function up(pgm) {
     GRANT INSERT ON auluniva.assignment_events TO auluniva_app;
   `);
 }
-export function down(){throw new Error('Las tareas requieren una reversión planificada sin borrar contenido o historial.');}
+export function down() {
+  throw new Error(
+    'Las tareas requieren una reversión planificada sin borrar contenido o historial.',
+  );
+}

@@ -74,45 +74,45 @@ propia y auditoría. Una institución; roles completos, delegación y Studio pen
 
 Una línea por archivo con función y tecnología; rutas relativas a la raíz del proyecto.
 
-| Archivo | Función y tecnología |
-| --- | --- |
-| apps/api/migrations/1791779400000-course-assignments.js | Crea tareas/eventos y admite la capacidad sin ampliar concesiones — JavaScript/PostgreSQL. |
-| apps/api/src/modules/assignments/assignment.input.ts | Valida texto, calendario, estados, versiones y consultas — TypeScript. |
-| apps/api/src/modules/assignments/assignments.service.ts | Gestiona tareas con ámbito, publicación y eventos atómicos — NestJS/PostgreSQL. |
-| apps/api/src/modules/assignments/assignments.controller.ts | Expone lectura y escritura con políticas explícitas — NestJS/TypeScript. |
-| apps/api/src/modules/assignments/assignments.module.ts | Conecta tareas con autorización compartida de cursos — NestJS. |
-| apps/api/src/app.module.ts | Registra el módulo de tareas — NestJS. |
-| apps/api/src/modules/identity/access.policy.ts | Registra assignment:manage para administración — TypeScript. |
-| apps/api/src/modules/teaching/teaching.input.ts | Admite la capacidad independiente en concesiones — TypeScript. |
-| apps/api/src/modules/courses/courses.service.ts | Deriva y revalida autorización de tareas por objeto — NestJS/PostgreSQL. |
-| apps/api/test/assignments.test.mjs | Prueba ámbitos, publicación, fechas, concurrencia, revocación y SQL — Node test/PostgreSQL aislado. |
-| apps/api/test/identity-preview.mjs | Prepara tareas y concesiones ficticias para revisión aislada — Node/PostgreSQL temporal. |
-| apps/api/package.json | Expone la suite de tareas — pnpm/JSON. |
-| package.json | Añade comandos de pruebas de tareas y calendario — pnpm/JSON. |
-| apps/web/package.json | Expone pruebas de calendario — pnpm/JSON. |
-| apps/web/src/lib/assignment-date.ts | Valida y localiza días sin desplazarlos por zona — TypeScript/Intl. |
-| apps/web/src/lib/assignment-client.ts | Valida contrato y guarda/consulta tareas sin caché — TypeScript/Fetch. |
-| apps/web/src/components/course-assignments.tsx | Presenta tareas y editor accesible con publicación explícita — React/TypeScript. |
-| apps/web/test/assignment-date.test.mjs | Verifica calendario, idiomas y tres zonas horarias — Node test. |
-| apps/web/src/components/course-content.tsx | Reutiliza tareas en gestión y vista estudiante — React/TypeScript. |
-| apps/web/src/components/course-announcements.tsx | Comparte composición de mensajes y ancla de lectura — React/TypeScript. |
-| apps/web/src/styles/workspace.css | Centraliza composición visual común de mensajes — CSS/tokens. |
-| apps/web/src/components/institutional-shell.tsx | Añade navegación de lectura hacia anuncios y tareas — React/Next.js. |
-| apps/web/src/lib/course-client.ts | Valida la capacidad de tareas del curso — TypeScript. |
-| apps/web/src/lib/teaching-client.ts | Conserva y guarda la capacidad de tareas independiente — TypeScript/Fetch. |
-| apps/web/src/components/course-teaching-access.tsx | Permite elegir gestión de tareas en cada concesión — React/TypeScript. |
-| apps/web/src/i18n/es.ts | Añade tareas y actualiza alcance de Inicio en español — catálogo TypeScript. |
-| apps/web/src/i18n/en.ts | Añade equivalentes y alcance real de Inicio en inglés — catálogo TypeScript. |
-| apps/web/src/app/privacidad/page.tsx | Describe conservación y visibilidad reales de tareas — Next.js/TSX. |
-| README.md | Resume tareas y comandos de comprobación — Markdown. |
-| STYLE_NAME.md | Registra Apertura viva2.21 y patrones compartidos — Markdown. |
-| docs/architecture.md | Documenta módulo, límites y evolución del calendario — Markdown. |
-| docs/permissions.md | Amplía matriz y alcance independiente de tareas — Markdown. |
-| docs/teaching-access.md | Explica concesión docente de gestión de tareas — Markdown. |
-| docs/courses.md | Actualiza capacidades reales y lectura del curso — Markdown. |
-| docs/security.md | Registra controles ejecutados y límites comprobados — Markdown. |
-| docs/testing.md | Añade suites y revisión visual aislada — Markdown. |
-| docs/assignments.md | Explica uso, API, calendario y evolución hacia entregas — Markdown. |
-| docs/decisions/0020-course-assignments-and-publication.md | Registra publicación explícita, permisos y fecha sin hora — ADR/Markdown. |
-| docs/development-journal.md | Registra resultados, correcciones y restauración local — Markdown. |
-| docs/deliveries/17-course-assignments.md | Reúne pruebas, límites e inventario de esta entrega — Markdown. |
+| Archivo                                                    | Función y tecnología                                                                                |
+| ---------------------------------------------------------- | --------------------------------------------------------------------------------------------------- |
+| apps/api/migrations/1791779400000-course-assignments.js    | Crea tareas/eventos y admite la capacidad sin ampliar concesiones — JavaScript/PostgreSQL.          |
+| apps/api/src/modules/assignments/assignment.input.ts       | Valida texto, calendario, estados, versiones y consultas — TypeScript.                              |
+| apps/api/src/modules/assignments/assignments.service.ts    | Gestiona tareas con ámbito, publicación y eventos atómicos — NestJS/PostgreSQL.                     |
+| apps/api/src/modules/assignments/assignments.controller.ts | Expone lectura y escritura con políticas explícitas — NestJS/TypeScript.                            |
+| apps/api/src/modules/assignments/assignments.module.ts     | Conecta tareas con autorización compartida de cursos — NestJS.                                      |
+| apps/api/src/app.module.ts                                 | Registra el módulo de tareas — NestJS.                                                              |
+| apps/api/src/modules/identity/access.policy.ts             | Registra assignment:manage para administración — TypeScript.                                        |
+| apps/api/src/modules/teaching/teaching.input.ts            | Admite la capacidad independiente en concesiones — TypeScript.                                      |
+| apps/api/src/modules/courses/courses.service.ts            | Deriva y revalida autorización de tareas por objeto — NestJS/PostgreSQL.                            |
+| apps/api/test/assignments.test.mjs                         | Prueba ámbitos, publicación, fechas, concurrencia, revocación y SQL — Node test/PostgreSQL aislado. |
+| apps/api/test/identity-preview.mjs                         | Prepara tareas y concesiones ficticias para revisión aislada — Node/PostgreSQL temporal.            |
+| apps/api/package.json                                      | Expone la suite de tareas — pnpm/JSON.                                                              |
+| package.json                                               | Añade comandos de pruebas de tareas y calendario — pnpm/JSON.                                       |
+| apps/web/package.json                                      | Expone pruebas de calendario — pnpm/JSON.                                                           |
+| apps/web/src/lib/assignment-date.ts                        | Valida y localiza días sin desplazarlos por zona — TypeScript/Intl.                                 |
+| apps/web/src/lib/assignment-client.ts                      | Valida contrato y guarda/consulta tareas sin caché — TypeScript/Fetch.                              |
+| apps/web/src/components/course-assignments.tsx             | Presenta tareas y editor accesible con publicación explícita — React/TypeScript.                    |
+| apps/web/test/assignment-date.test.mjs                     | Verifica calendario, idiomas y tres zonas horarias — Node test.                                     |
+| apps/web/src/components/course-content.tsx                 | Reutiliza tareas en gestión y vista estudiante — React/TypeScript.                                  |
+| apps/web/src/components/course-announcements.tsx           | Comparte composición de mensajes y ancla de lectura — React/TypeScript.                             |
+| apps/web/src/styles/workspace.css                          | Centraliza composición visual común de mensajes — CSS/tokens.                                       |
+| apps/web/src/components/institutional-shell.tsx            | Añade navegación de lectura hacia anuncios y tareas — React/Next.js.                                |
+| apps/web/src/lib/course-client.ts                          | Valida la capacidad de tareas del curso — TypeScript.                                               |
+| apps/web/src/lib/teaching-client.ts                        | Conserva y guarda la capacidad de tareas independiente — TypeScript/Fetch.                          |
+| apps/web/src/components/course-teaching-access.tsx         | Permite elegir gestión de tareas en cada concesión — React/TypeScript.                              |
+| apps/web/src/i18n/es.ts                                    | Añade tareas y actualiza alcance de Inicio en español — catálogo TypeScript.                        |
+| apps/web/src/i18n/en.ts                                    | Añade equivalentes y alcance real de Inicio en inglés — catálogo TypeScript.                        |
+| apps/web/src/app/privacidad/page.tsx                       | Describe conservación y visibilidad reales de tareas — Next.js/TSX.                                 |
+| README.md                                                  | Resume tareas y comandos de comprobación — Markdown.                                                |
+| STYLE_NAME.md                                              | Registra Apertura viva2.21 y patrones compartidos — Markdown.                                       |
+| docs/architecture.md                                       | Documenta módulo, límites y evolución del calendario — Markdown.                                    |
+| docs/permissions.md                                        | Amplía matriz y alcance independiente de tareas — Markdown.                                         |
+| docs/teaching-access.md                                    | Explica concesión docente de gestión de tareas — Markdown.                                          |
+| docs/courses.md                                            | Actualiza capacidades reales y lectura del curso — Markdown.                                        |
+| docs/security.md                                           | Registra controles ejecutados y límites comprobados — Markdown.                                     |
+| docs/testing.md                                            | Añade suites y revisión visual aislada — Markdown.                                                  |
+| docs/assignments.md                                        | Explica uso, API, calendario y evolución hacia entregas — Markdown.                                 |
+| docs/decisions/0020-course-assignments-and-publication.md  | Registra publicación explícita, permisos y fecha sin hora — ADR/Markdown.                           |
+| docs/development-journal.md                                | Registra resultados, correcciones y restauración local — Markdown.                                  |
+| docs/deliveries/17-course-assignments.md                   | Reúne pruebas, límites e inventario de esta entrega — Markdown.                                     |

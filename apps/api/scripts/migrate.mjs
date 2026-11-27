@@ -21,7 +21,9 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
     const applied = await migrate(process.env.MIGRATION_DATABASE_URL);
     console.log(`Migraciones aplicadas: ${applied.length}.`);
   } catch {
-    console.error('No se pudieron aplicar las migraciones. Comprueba PostgreSQL y .env.migration; utiliza el propietario de la base.');
+    console.error(
+      'No se pudieron aplicar las migraciones. Comprueba PostgreSQL y .env.migration; utiliza el propietario de la base.',
+    );
     process.exitCode = 1;
   }
 }

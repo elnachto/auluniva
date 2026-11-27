@@ -1,4 +1,5 @@
-export function up(pgm) { pgm.sql(`
+export function up(pgm) {
+  pgm.sql(`
  ALTER TABLE auluniva.teaching_grants DROP CONSTRAINT teaching_grants_capabilities_check;
  ALTER TABLE auluniva.teaching_grants ADD CONSTRAINT teaching_grants_capabilities_check
  CHECK(capabilities <@ ARRAY['course:read','course:update','announcement:manage','assignment:manage','course:structure','submission:review']::text[]
@@ -36,5 +37,10 @@ export function up(pgm) { pgm.sql(`
  GRANT SELECT,INSERT ON auluniva.assignment_submissions TO auluniva_app;
  GRANT UPDATE(body,state,assignment_version,snapshot_title,snapshot_instructions,snapshot_due_date,version,submitted_at,updated_at) ON auluniva.assignment_submissions TO auluniva_app;
  GRANT INSERT ON auluniva.submission_events TO auluniva_app;
-`); }
-export function down() { throw new Error('Las respuestas recibidas requieren una reversión planificada sin borrar evidencia.'); }
+`);
+}
+export function down() {
+  throw new Error(
+    'Las respuestas recibidas requieren una reversión planificada sin borrar evidencia.',
+  );
+}

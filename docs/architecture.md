@@ -361,7 +361,7 @@ mismo bloqueo asesor que el registro institucional; no hay registro público.
 Sessions relaciona token_hash, institución, usuario y caducidad absoluta de ocho
 horas. La consulta privada exige pertenencia, rol administrador e institución
 activa; el navegador no elige institution_id. El token aleatorio solo viaja en
-cookie HttpOnly, SameSite=Lax, Path=/; producción añade Secure y prefijo __Host-.
+cookie HttpOnly, SameSite=Lax, Path=/; producción añade Secure y prefijo \_\_Host-.
 No hay JWT, token en localStorage ni sesiones en memoria del proceso.
 
 POST de identidad exige Origin igual a WEB_ORIGIN y cabecera de cliente propia;
@@ -669,8 +669,6 @@ AccessSurfaceEditor usa controles comunes/es-en y la publicación completa exist
 Tema2 y composición se preservan por separado; recuperar incluye todos los campos.
 ADR0027/entrega25 registran compatibilidad, reglas móviles y límites reales.
 
-
-
 ## Integrantes de grupos: incremento29
 
 AcademicsModule conserva la pertenencia TeachingGroupMembers por institución,
@@ -680,6 +678,7 @@ varios grupos. Agregar no matricula; retirar no revoca una matrícula independie
 La lista administrativa proyecta acceso actual al curso sin concederlo.
 Capacidades group:members:read/manage, FKs compuestas, SQL limitado y revalidación
 tras bloqueo institucional. ADR0031 y entrega29 detallan límites y pruebas.
+
 ## Matrícula revisada desde grupos: incremento30
 
 GroupMembersService admite confirmar una creación/restauración de CourseEnrollment

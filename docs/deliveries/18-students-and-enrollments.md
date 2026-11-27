@@ -91,56 +91,56 @@ Una institución; múltiples instituciones/roles completos/delegación y Studio 
 
 Una línea por archivo con función y tecnología, rutas relativas a la raíz.
 
-| Archivo | Función y tecnología |
-| --- | --- |
-| apps/api/migrations/1791780300000-students-and-enrollments.js | Crea cuentas, invitaciones, matrículas y activación limitada — JavaScript/PostgreSQL. |
-| apps/api/src/modules/students/students.input.ts | Valida invitaciones, búsqueda y contexto de matrícula — TypeScript. |
-| apps/api/src/modules/students/students.service.ts | Invita, suspende y matricula con versión y eventos atómicos — NestJS/PostgreSQL. |
-| apps/api/src/modules/students/students.controller.ts | Expone gestión explícita y activación con origen comprobado — NestJS/TypeScript. |
-| apps/api/src/modules/students/students.module.ts | Conecta el dominio estudiantil con identidad y persistencia — NestJS. |
-| apps/api/src/app.module.ts | Registra el módulo estudiantil — NestJS. |
-| apps/api/src/modules/identity/access.policy.ts | Registra permisos administrativos de estudiantes — TypeScript. |
-| apps/api/src/modules/identity/identity.service.ts | Reconoce sesiones estudiantiles y comprueba cuenta activa — NestJS/PostgreSQL. |
-| apps/api/src/modules/courses/courses.service.ts | Autoriza lectura por matrícula y excluye preview estudiantil — NestJS/PostgreSQL. |
-| apps/api/test/students.test.mjs | Verifica ámbitos, invitación, publicación, revocación, SQL y paginación — Node test/PostgreSQL aislado. |
-| apps/api/test/identity-preview.mjs | Prepara cuentas y cursos ficticios para revisión visual — Node/PostgreSQL temporal. |
-| apps/api/package.json | Expone la suite estudiantil — pnpm/JSON. |
-| package.json | Añade test:students desde la raíz — pnpm/JSON. |
-| apps/web/src/lib/student-client.ts | Valida contratos y solicitudes privadas estudiantiles — TypeScript/Fetch. |
-| apps/web/src/components/student-directory.tsx | Muestra cuentas, invitación privada y suspensión — React/TypeScript. |
-| apps/web/src/components/course-enrollments.tsx | Gestiona matrícula con buscador, estado y versiones — React/TypeScript. |
-| apps/web/src/app/administracion/estudiantes/page.tsx | Abre directorio administrativo localizado — Next.js/TSX. |
-| apps/web/src/app/activar-estudiante/page.tsx | Reutiliza activación con tema y catálogos — Next.js/TSX. |
-| apps/web/src/app/aula/layout.tsx | Reutiliza la envoltura institucional del aula — Next.js/TSX. |
-| apps/web/src/app/aula/page.tsx | Presenta Inicio para la cuenta estudiantil — Next.js/TSX. |
-| apps/web/src/app/aula/cursos/page.tsx | Abre Mis cursos con matrículas reales — Next.js/TSX. |
-| apps/web/src/app/aula/cursos/[id]/page.tsx | Abre lectura del curso con identificador validado — Next.js/TSX. |
-| apps/web/src/lib/identity-client.ts | Valida pertenencia estudiantil en la sesión — TypeScript/Fetch. |
-| apps/web/src/components/activate-account.tsx | Comparte formulario para activación estudiantil — React/TypeScript. |
-| apps/web/src/components/workspace-intro.tsx | Admite introducción localizada del directorio — React/TypeScript. |
-| apps/web/src/components/account-access.tsx | Elige destino seguro de entrada según cuenta — React/Next.js. |
-| apps/web/src/lib/session-navigation.ts | Valida rutas del aula y resuelve destino por rol — TypeScript. |
-| apps/web/src/components/course-detail.tsx | Reutiliza lectura real y añade matrícula administrativa — React/TypeScript. |
-| apps/web/src/components/course-catalog.tsx | Enlaza cursos del aula y explica ausencia de matrículas — React/TypeScript. |
-| apps/web/src/components/institutional-shell.tsx | Separa navegación y montaje de aula/administración — React/Next.js. |
-| apps/web/src/components/administrator-home.tsx | Comparte bienvenida y cuenta con estudiante; añade acceso al directorio — React/TypeScript. |
-| apps/web/src/i18n/es.ts | Añade nombres accesibles y mensajes estudiantiles en español — catálogo TypeScript. |
-| apps/web/src/i18n/en.ts | Añade equivalentes estudiantiles en inglés — catálogo TypeScript. |
-| apps/web/src/app/privacidad/page.tsx | Describe datos, visibilidad y conservación reales — Next.js/TSX. |
-| apps/web/src/app/terminos/page.tsx | Actualiza el alcance funcional informado — Next.js/TSX. |
-| apps/web/test/session-navigation.test.mjs | Verifica retorno permitido y destino por rol — Node test. |
-| README.md | Resume estado vigente, ejecución y guía estudiantil — Markdown. |
-| STYLE_NAME.md | Registra Apertura viva2.22 con componentes compartidos — Markdown. |
-| docs/architecture.md | Documenta matrícula por objeto y límites futuros — Markdown. |
-| docs/permissions.md | Registra capacidades administrativas y lectura matriculada — Markdown. |
-| docs/teaching-access.md | Aclara separación entre acceso docente y estudiantil — Markdown. |
-| docs/courses.md | Explica aula real, preview y matrícula común — Markdown. |
-| docs/assignments.md | Actualiza lectura de tareas por estudiantes matriculados — Markdown. |
-| docs/announcements.md | Aclara lectura estudiantil sin permiso de publicación — Markdown. |
-| docs/i18n.md | Incluye aula y nuevos flujos en es/en — Markdown. |
-| docs/security.md | Registra controles ejecutados y límites del acceso estudiantil — Markdown. |
-| docs/testing.md | Añade pruebas y revisión aislada de estudiantes — Markdown. |
-| docs/students.md | Explica invitación, matrícula, restauración, API y evolución — Markdown. |
-| docs/decisions/0021-students-and-course-enrollment.md | Registra identidad nueva, curso común y autoridad por matrícula — ADR/Markdown. |
-| docs/development-journal.md | Registra pruebas, correcciones y recuperación del entorno — Markdown. |
-| docs/deliveries/18-students-and-enrollments.md | Reúne pasos manuales, resultados, límites e inventario — Markdown. |
+| Archivo                                                       | Función y tecnología                                                                                    |
+| ------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------- |
+| apps/api/migrations/1791780300000-students-and-enrollments.js | Crea cuentas, invitaciones, matrículas y activación limitada — JavaScript/PostgreSQL.                   |
+| apps/api/src/modules/students/students.input.ts               | Valida invitaciones, búsqueda y contexto de matrícula — TypeScript.                                     |
+| apps/api/src/modules/students/students.service.ts             | Invita, suspende y matricula con versión y eventos atómicos — NestJS/PostgreSQL.                        |
+| apps/api/src/modules/students/students.controller.ts          | Expone gestión explícita y activación con origen comprobado — NestJS/TypeScript.                        |
+| apps/api/src/modules/students/students.module.ts              | Conecta el dominio estudiantil con identidad y persistencia — NestJS.                                   |
+| apps/api/src/app.module.ts                                    | Registra el módulo estudiantil — NestJS.                                                                |
+| apps/api/src/modules/identity/access.policy.ts                | Registra permisos administrativos de estudiantes — TypeScript.                                          |
+| apps/api/src/modules/identity/identity.service.ts             | Reconoce sesiones estudiantiles y comprueba cuenta activa — NestJS/PostgreSQL.                          |
+| apps/api/src/modules/courses/courses.service.ts               | Autoriza lectura por matrícula y excluye preview estudiantil — NestJS/PostgreSQL.                       |
+| apps/api/test/students.test.mjs                               | Verifica ámbitos, invitación, publicación, revocación, SQL y paginación — Node test/PostgreSQL aislado. |
+| apps/api/test/identity-preview.mjs                            | Prepara cuentas y cursos ficticios para revisión visual — Node/PostgreSQL temporal.                     |
+| apps/api/package.json                                         | Expone la suite estudiantil — pnpm/JSON.                                                                |
+| package.json                                                  | Añade test:students desde la raíz — pnpm/JSON.                                                          |
+| apps/web/src/lib/student-client.ts                            | Valida contratos y solicitudes privadas estudiantiles — TypeScript/Fetch.                               |
+| apps/web/src/components/student-directory.tsx                 | Muestra cuentas, invitación privada y suspensión — React/TypeScript.                                    |
+| apps/web/src/components/course-enrollments.tsx                | Gestiona matrícula con buscador, estado y versiones — React/TypeScript.                                 |
+| apps/web/src/app/administracion/estudiantes/page.tsx          | Abre directorio administrativo localizado — Next.js/TSX.                                                |
+| apps/web/src/app/activar-estudiante/page.tsx                  | Reutiliza activación con tema y catálogos — Next.js/TSX.                                                |
+| apps/web/src/app/aula/layout.tsx                              | Reutiliza la envoltura institucional del aula — Next.js/TSX.                                            |
+| apps/web/src/app/aula/page.tsx                                | Presenta Inicio para la cuenta estudiantil — Next.js/TSX.                                               |
+| apps/web/src/app/aula/cursos/page.tsx                         | Abre Mis cursos con matrículas reales — Next.js/TSX.                                                    |
+| apps/web/src/app/aula/cursos/[id]/page.tsx                    | Abre lectura del curso con identificador validado — Next.js/TSX.                                        |
+| apps/web/src/lib/identity-client.ts                           | Valida pertenencia estudiantil en la sesión — TypeScript/Fetch.                                         |
+| apps/web/src/components/activate-account.tsx                  | Comparte formulario para activación estudiantil — React/TypeScript.                                     |
+| apps/web/src/components/workspace-intro.tsx                   | Admite introducción localizada del directorio — React/TypeScript.                                       |
+| apps/web/src/components/account-access.tsx                    | Elige destino seguro de entrada según cuenta — React/Next.js.                                           |
+| apps/web/src/lib/session-navigation.ts                        | Valida rutas del aula y resuelve destino por rol — TypeScript.                                          |
+| apps/web/src/components/course-detail.tsx                     | Reutiliza lectura real y añade matrícula administrativa — React/TypeScript.                             |
+| apps/web/src/components/course-catalog.tsx                    | Enlaza cursos del aula y explica ausencia de matrículas — React/TypeScript.                             |
+| apps/web/src/components/institutional-shell.tsx               | Separa navegación y montaje de aula/administración — React/Next.js.                                     |
+| apps/web/src/components/administrator-home.tsx                | Comparte bienvenida y cuenta con estudiante; añade acceso al directorio — React/TypeScript.             |
+| apps/web/src/i18n/es.ts                                       | Añade nombres accesibles y mensajes estudiantiles en español — catálogo TypeScript.                     |
+| apps/web/src/i18n/en.ts                                       | Añade equivalentes estudiantiles en inglés — catálogo TypeScript.                                       |
+| apps/web/src/app/privacidad/page.tsx                          | Describe datos, visibilidad y conservación reales — Next.js/TSX.                                        |
+| apps/web/src/app/terminos/page.tsx                            | Actualiza el alcance funcional informado — Next.js/TSX.                                                 |
+| apps/web/test/session-navigation.test.mjs                     | Verifica retorno permitido y destino por rol — Node test.                                               |
+| README.md                                                     | Resume estado vigente, ejecución y guía estudiantil — Markdown.                                         |
+| STYLE_NAME.md                                                 | Registra Apertura viva2.22 con componentes compartidos — Markdown.                                      |
+| docs/architecture.md                                          | Documenta matrícula por objeto y límites futuros — Markdown.                                            |
+| docs/permissions.md                                           | Registra capacidades administrativas y lectura matriculada — Markdown.                                  |
+| docs/teaching-access.md                                       | Aclara separación entre acceso docente y estudiantil — Markdown.                                        |
+| docs/courses.md                                               | Explica aula real, preview y matrícula común — Markdown.                                                |
+| docs/assignments.md                                           | Actualiza lectura de tareas por estudiantes matriculados — Markdown.                                    |
+| docs/announcements.md                                         | Aclara lectura estudiantil sin permiso de publicación — Markdown.                                       |
+| docs/i18n.md                                                  | Incluye aula y nuevos flujos en es/en — Markdown.                                                       |
+| docs/security.md                                              | Registra controles ejecutados y límites del acceso estudiantil — Markdown.                              |
+| docs/testing.md                                               | Añade pruebas y revisión aislada de estudiantes — Markdown.                                             |
+| docs/students.md                                              | Explica invitación, matrícula, restauración, API y evolución — Markdown.                                |
+| docs/decisions/0021-students-and-course-enrollment.md         | Registra identidad nueva, curso común y autoridad por matrícula — ADR/Markdown.                         |
+| docs/development-journal.md                                   | Registra pruebas, correcciones y recuperación del entorno — Markdown.                                   |
+| docs/deliveries/18-students-and-enrollments.md                | Reúne pasos manuales, resultados, límites e inventario — Markdown.                                      |

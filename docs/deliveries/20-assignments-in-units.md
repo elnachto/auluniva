@@ -78,35 +78,35 @@ Revisar esta entrega antes de continuar con recepción de trabajos estudiantiles
 
 Una línea por archivo de esta entrega, con responsabilidad y tecnología:
 
-| Archivo | Función y tecnología |
-|---|---|
-| apps/api/migrations/1791784800000-assignments-in-learning-units.js | Añade vínculo nullable, FK e índice y privilegio limitado; JavaScript/PostgreSQL/node-pg-migrate. |
-| apps/api/src/modules/assignments/assignment.input.ts | Valida ubicación opcional y filtros/cursor estrictos; TypeScript/NestJS. |
-| apps/api/src/modules/assignments/assignments.controller.ts | Expone filtro y selector de metadatos con política explícita; TypeScript/NestJS HTTP. |
-| apps/api/src/modules/assignments/assignments.service.ts | Aplica visibilidad combinada, vínculo versionado/evento y autorización por curso; TypeScript/NestJS/PostgreSQL. |
-| apps/api/package.json | Incluye pruebas nuevas en test:assignments; JSON/pnpm/Node.js. |
-| apps/api/test/assignments.test.mjs | Actualiza contrato esperado con unit nullable; JavaScript/Node.js test/PostgreSQL. |
-| apps/api/test/assignment-units.test.mjs | Verifica14 escenarios reales de vínculo/permisos/publicación/concurrencia; JavaScript/Node.js test/PostgreSQL/NestJS. |
-| apps/api/test/identity-preview.mjs | Prepara tareas vinculadas públicas/privadas en base ficticia de revisión; JavaScript/Node.js/NestJS/PostgreSQL. |
-| apps/web/src/lib/assignment-client.ts | Valida metadatos, envía vínculo y consulta tareas de una unidad; TypeScript/fetch. |
-| apps/web/src/components/assignment-unit-picker.tsx | Selección colapsable y paginada con radios compartidos; React/TypeScript. |
-| apps/web/src/components/course-assignments.tsx | Reutiliza lectura/editor por unidad con IDs locales y ubicación; React/TypeScript. |
-| apps/web/src/components/course-units.tsx | Abre las tareas dentro de una única unidad seleccionada; React/TypeScript. |
-| apps/web/src/components/course-content.tsx | Transmite la capacidad de tareas independiente a las unidades; React/TypeScript. |
-| apps/web/src/styles/workspace.css | Compone unidades abiertas y selector adaptable usando tokens existentes; CSS. |
-| apps/web/src/i18n/es.ts | Añade controles/ayuda/nombres accesibles en español; TypeScript/catálogo tipado. |
-| apps/web/src/i18n/en.ts | Mantiene el mismo contrato traducido al inglés; TypeScript/catálogo tipado. |
-| README.md | Actualiza estado, entrada y guía del incremento20; Markdown. |
-| STYLE_NAME.md | Registra Apertura viva2.24 y composición/adaptación de tareas; Markdown. |
-| docs/architecture.md | Documenta relación, autorización y reutilización del módulo; Markdown. |
-| docs/course-structure.md | Actualiza evolución de unidades con tareas reales; Markdown. |
-| docs/assignments.md | Actualiza contrato y política de publicación combinada; Markdown. |
-| docs/permissions.md | Explicita acceso deliberado a metadatos y separación de capacidades; Markdown. |
-| docs/security.md | Registra protección de lecturas/vínculos, controles y límites; Markdown. |
-| docs/testing.md | Añade suite y revisión aislada del incremento20; Markdown. |
-| docs/development-journal.md | Registra decisiones, resultados y recuperación de entorno; Markdown. |
-| docs/assignment-units.md | Guía manual y contrato del recorrido de tareas/unidades; Markdown. |
-| docs/moodle-reference.md | Compara recorridos con fuentes oficiales y prioriza próximos incrementos; Markdown. |
-| docs/decisions/0023-assignments-in-learning-units.md | Conserva decisiones de relación, disponibilidad y permisos; Markdown/ADR. |
-| docs/deliveries/20-assignments-in-units.md | Entrega, pruebas, límites e inventario por archivo; Markdown. |
-| C:/Users/Pc-s/.codex/outputs/auluniva/unidades-y-tareas-2-24.jpg | Evidencia visual de lectura estudiante con datos ficticios; JPEG/captura de navegador. |
+| Archivo                                                            | Función y tecnología                                                                                                  |
+| ------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------- |
+| apps/api/migrations/1791784800000-assignments-in-learning-units.js | Añade vínculo nullable, FK e índice y privilegio limitado; JavaScript/PostgreSQL/node-pg-migrate.                     |
+| apps/api/src/modules/assignments/assignment.input.ts               | Valida ubicación opcional y filtros/cursor estrictos; TypeScript/NestJS.                                              |
+| apps/api/src/modules/assignments/assignments.controller.ts         | Expone filtro y selector de metadatos con política explícita; TypeScript/NestJS HTTP.                                 |
+| apps/api/src/modules/assignments/assignments.service.ts            | Aplica visibilidad combinada, vínculo versionado/evento y autorización por curso; TypeScript/NestJS/PostgreSQL.       |
+| apps/api/package.json                                              | Incluye pruebas nuevas en test:assignments; JSON/pnpm/Node.js.                                                        |
+| apps/api/test/assignments.test.mjs                                 | Actualiza contrato esperado con unit nullable; JavaScript/Node.js test/PostgreSQL.                                    |
+| apps/api/test/assignment-units.test.mjs                            | Verifica14 escenarios reales de vínculo/permisos/publicación/concurrencia; JavaScript/Node.js test/PostgreSQL/NestJS. |
+| apps/api/test/identity-preview.mjs                                 | Prepara tareas vinculadas públicas/privadas en base ficticia de revisión; JavaScript/Node.js/NestJS/PostgreSQL.       |
+| apps/web/src/lib/assignment-client.ts                              | Valida metadatos, envía vínculo y consulta tareas de una unidad; TypeScript/fetch.                                    |
+| apps/web/src/components/assignment-unit-picker.tsx                 | Selección colapsable y paginada con radios compartidos; React/TypeScript.                                             |
+| apps/web/src/components/course-assignments.tsx                     | Reutiliza lectura/editor por unidad con IDs locales y ubicación; React/TypeScript.                                    |
+| apps/web/src/components/course-units.tsx                           | Abre las tareas dentro de una única unidad seleccionada; React/TypeScript.                                            |
+| apps/web/src/components/course-content.tsx                         | Transmite la capacidad de tareas independiente a las unidades; React/TypeScript.                                      |
+| apps/web/src/styles/workspace.css                                  | Compone unidades abiertas y selector adaptable usando tokens existentes; CSS.                                         |
+| apps/web/src/i18n/es.ts                                            | Añade controles/ayuda/nombres accesibles en español; TypeScript/catálogo tipado.                                      |
+| apps/web/src/i18n/en.ts                                            | Mantiene el mismo contrato traducido al inglés; TypeScript/catálogo tipado.                                           |
+| README.md                                                          | Actualiza estado, entrada y guía del incremento20; Markdown.                                                          |
+| STYLE_NAME.md                                                      | Registra Apertura viva2.24 y composición/adaptación de tareas; Markdown.                                              |
+| docs/architecture.md                                               | Documenta relación, autorización y reutilización del módulo; Markdown.                                                |
+| docs/course-structure.md                                           | Actualiza evolución de unidades con tareas reales; Markdown.                                                          |
+| docs/assignments.md                                                | Actualiza contrato y política de publicación combinada; Markdown.                                                     |
+| docs/permissions.md                                                | Explicita acceso deliberado a metadatos y separación de capacidades; Markdown.                                        |
+| docs/security.md                                                   | Registra protección de lecturas/vínculos, controles y límites; Markdown.                                              |
+| docs/testing.md                                                    | Añade suite y revisión aislada del incremento20; Markdown.                                                            |
+| docs/development-journal.md                                        | Registra decisiones, resultados y recuperación de entorno; Markdown.                                                  |
+| docs/assignment-units.md                                           | Guía manual y contrato del recorrido de tareas/unidades; Markdown.                                                    |
+| docs/moodle-reference.md                                           | Compara recorridos con fuentes oficiales y prioriza próximos incrementos; Markdown.                                   |
+| docs/decisions/0023-assignments-in-learning-units.md               | Conserva decisiones de relación, disponibilidad y permisos; Markdown/ADR.                                             |
+| docs/deliveries/20-assignments-in-units.md                         | Entrega, pruebas, límites e inventario por archivo; Markdown.                                                         |
+| C:/Users/Pc-s/.codex/outputs/auluniva/unidades-y-tareas-2-24.jpg   | Evidencia visual de lectura estudiante con datos ficticios; JPEG/captura de navegador.                                |

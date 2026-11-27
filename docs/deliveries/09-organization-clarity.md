@@ -44,18 +44,18 @@ capturas móviles: institución temporal. Resultados e incidencias en el diario.
 
 Doce modificados y uno nuevo. Los enlaces apuntan a esta copia local.
 
-| Archivo | Función y tecnología |
-|---|---|
+| Archivo                                                                                                       | Función y tecnología                                                                                   |
+| ------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------ |
 | [academic-organization.tsx](C:/Users/Pc-s/Desktop/Auluniva/apps/web/src/components/academic-organization.tsx) | Organiza lista, ruta y diálogos separados con estado privado y foco — React, TypeScript y HTML dialog. |
-| [unit-parent-picker.tsx](C:/Users/Pc-s/Desktop/Auluniva/apps/web/src/components/unit-parent-picker.tsx) | Identifica la institución en el destino y conserva selección paginada — React y TypeScript. |
-| [organization-client.ts](C:/Users/Pc-s/Desktop/Auluniva/apps/web/src/lib/organization-client.ts) | Consulta los antecesores del lugar abierto sin descargar toda la estructura — TypeScript y Fetch. |
-| [workspace.css](C:/Users/Pc-s/Desktop/Auluniva/apps/web/src/styles/workspace.css) | Da forma a filas, ruta y diálogo adaptable mediante tokens institucionales — CSS. |
-| [es.ts](C:/Users/Pc-s/Desktop/Auluniva/apps/web/src/i18n/es.ts) | Define acciones, contexto y nombres accesibles en español — catálogo tipado TypeScript. |
-| [en.ts](C:/Users/Pc-s/Desktop/Auluniva/apps/web/src/i18n/en.ts) | Define las mismas acciones, contexto y nombres accesibles en inglés — catálogo tipado TypeScript. |
-| [README.md](C:/Users/Pc-s/Desktop/Auluniva/README.md) | Actualiza el estado real y las acciones disponibles — Markdown. |
-| [STYLE_NAME.md](C:/Users/Pc-s/Desktop/Auluniva/STYLE_NAME.md) | Registra Apertura viva 2.11 y sus criterios de composición e interacción — Markdown. |
-| [organization.md](C:/Users/Pc-s/Desktop/Auluniva/docs/organization.md) | Explica el nuevo recorrido y mantiene la delegación como siguiente trabajo pendiente — Markdown. |
-| [testing.md](C:/Users/Pc-s/Desktop/Auluniva/docs/testing.md) | Actualiza pasos de revisión y prueba aislada para las acciones separadas — Markdown. |
-| [development-journal.md](C:/Users/Pc-s/Desktop/Auluniva/docs/development-journal.md) | Registra cambios, verificaciones ejecutadas, incidencias y límites — Markdown. |
-| [files.md](C:/Users/Pc-s/Desktop/Auluniva/docs/files.md) | Actualiza el inventario y enlaza esta revisión — Markdown. |
-| [09-organization-clarity.md](C:/Users/Pc-s/Desktop/Auluniva/docs/deliveries/09-organization-clarity.md) | Reúne entrega, instrucciones de prueba y resumen por archivo — Markdown; nuevo. |
+| [unit-parent-picker.tsx](C:/Users/Pc-s/Desktop/Auluniva/apps/web/src/components/unit-parent-picker.tsx)       | Identifica la institución en el destino y conserva selección paginada — React y TypeScript.            |
+| [organization-client.ts](C:/Users/Pc-s/Desktop/Auluniva/apps/web/src/lib/organization-client.ts)              | Consulta los antecesores del lugar abierto sin descargar toda la estructura — TypeScript y Fetch.      |
+| [workspace.css](C:/Users/Pc-s/Desktop/Auluniva/apps/web/src/styles/workspace.css)                             | Da forma a filas, ruta y diálogo adaptable mediante tokens institucionales — CSS.                      |
+| [es.ts](C:/Users/Pc-s/Desktop/Auluniva/apps/web/src/i18n/es.ts)                                               | Define acciones, contexto y nombres accesibles en español — catálogo tipado TypeScript.                |
+| [en.ts](C:/Users/Pc-s/Desktop/Auluniva/apps/web/src/i18n/en.ts)                                               | Define las mismas acciones, contexto y nombres accesibles en inglés — catálogo tipado TypeScript.      |
+| [README.md](C:/Users/Pc-s/Desktop/Auluniva/README.md)                                                         | Actualiza el estado real y las acciones disponibles — Markdown.                                        |
+| [STYLE_NAME.md](C:/Users/Pc-s/Desktop/Auluniva/STYLE_NAME.md)                                                 | Registra Apertura viva 2.11 y sus criterios de composición e interacción — Markdown.                   |
+| [organization.md](C:/Users/Pc-s/Desktop/Auluniva/docs/organization.md)                                        | Explica el nuevo recorrido y mantiene la delegación como siguiente trabajo pendiente — Markdown.       |
+| [testing.md](C:/Users/Pc-s/Desktop/Auluniva/docs/testing.md)                                                  | Actualiza pasos de revisión y prueba aislada para las acciones separadas — Markdown.                   |
+| [development-journal.md](C:/Users/Pc-s/Desktop/Auluniva/docs/development-journal.md)                          | Registra cambios, verificaciones ejecutadas, incidencias y límites — Markdown.                         |
+| [files.md](C:/Users/Pc-s/Desktop/Auluniva/docs/files.md)                                                      | Actualiza el inventario y enlaza esta revisión — Markdown.                                             |
+| [09-organization-clarity.md](C:/Users/Pc-s/Desktop/Auluniva/docs/deliveries/09-organization-clarity.md)       | Reúne entrega, instrucciones de prueba y resumen por archivo — Markdown; nuevo.                        |

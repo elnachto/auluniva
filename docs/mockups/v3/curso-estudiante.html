@@ -1,0 +1,213 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Curso del estudiante · Apertura viva 3.0</title>
+  <link rel="stylesheet" href="./apertura-v3-mockup.css">
+</head>
+<body>
+  <div class="shell">
+    <header class="topbar">
+      <a class="topbar-brand" href="./inicio-estudiante.html" aria-label="Auluniva, inicio">
+        <img src="../../../apps/web/public/marca/auluniva.svg" alt="Auluniva" width="156" height="38">
+      </a>
+      <nav class="topbar-nav" aria-label="Navegación principal">
+        <a href="./inicio-estudiante.html">Inicio</a>
+        <a href="./curso-estudiante.html" aria-current="page">Mis cursos</a>
+        <a href="./detalle-tarea.html">Calendario</a>
+      </nav>
+      <div class="topbar-account">
+        <span class="topbar-user">Ana Quispe</span>
+        <a class="topbar-logout" href="./index.html">Cerrar sesión</a>
+      </div>
+      <details class="mobile-menu">
+        <summary>Menú</summary>
+        <div class="mobile-menu-panel">
+          <a href="./inicio-estudiante.html">Inicio</a>
+          <a href="./curso-estudiante.html" aria-current="page">Mis cursos</a>
+          <a href="./detalle-tarea.html">Calendario</a>
+          <span class="topbar-user">Ana Quispe</span>
+          <a class="topbar-logout" href="./index.html">Cerrar sesión</a>
+        </div>
+      </details>
+    </header>
+
+    <main>
+      <header class="page-heading">
+        <div>
+          <h1>Programación 1.<em>SIS-112 · Recorrido del curso.</em></h1>
+          <p class="lead">Fundamentos de algoritmos, estructuras de control y diseño modular con Prof. Carlos Mendoza.</p>
+          <div class="actions-row">
+            <div class="progress-ring" role="progressbar" aria-label="Progreso del curso" aria-valuenow="67" aria-valuemin="0" aria-valuemax="100">
+              <div class="ring-box">
+                <svg width="64" height="64" viewBox="0 0 64 64" aria-hidden="true">
+                  <circle cx="32" cy="32" r="27" fill="none" stroke="#f3f3f3" stroke-width="6" />
+                  <circle cx="32" cy="32" r="27" fill="none" stroke="#ce3225" stroke-width="6" stroke-linecap="round" stroke-dasharray="169.6" stroke-dashoffset="56" />
+                </svg>
+                <span class="ring-num">67%</span>
+              </div>
+              <div class="ring-meta">
+                <strong>4 de 6 actividades completadas</strong>
+                <span>Siguiente entrega: Práctica 1 (30 nov)</span>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="volume-object" aria-hidden="true">
+          <svg viewBox="0 0 240 240" fill="none">
+            <defs>
+              <linearGradient id="c-sf" x1="34" y1="24" x2="206" y2="212" gradientUnits="userSpaceOnUse">
+                <stop offset="0" stop-color="var(--ap3-slab-light)" />
+                <stop offset="0.4" stop-color="var(--ap3-slab-mid)" />
+                <stop offset="1" stop-color="var(--ap3-slab-dark)" />
+              </linearGradient>
+              <linearGradient id="c-se" x1="34" y1="40" x2="216" y2="220" gradientUnits="userSpaceOnUse">
+                <stop offset="0" stop-color="var(--ap3-slab-edge-top)" />
+                <stop offset="1" stop-color="var(--ap3-slab-edge-bottom)" />
+              </linearGradient>
+              <linearGradient id="c-tf" x1="28" y1="24" x2="210" y2="210" gradientUnits="userSpaceOnUse">
+                <stop offset="0" stop-color="var(--ap3-tile-light)" />
+                <stop offset="0.55" stop-color="var(--ap3-tile-mid)" />
+                <stop offset="1" stop-color="var(--ap3-tile-dark)" />
+              </linearGradient>
+              <linearGradient id="c-te" x1="28" y1="44" x2="216" y2="216" gradientUnits="userSpaceOnUse">
+                <stop offset="0" stop-color="var(--ap3-tile-edge-top)" />
+                <stop offset="1" stop-color="var(--ap3-tile-edge-bottom)" />
+              </linearGradient>
+            </defs>
+            <g transform="rotate(-10 116 144)">
+              <rect x="44" y="102" width="146" height="82" rx="22" fill="url(#c-se)" transform="translate(10 9)" />
+              <rect x="44" y="102" width="146" height="82" rx="22" fill="url(#c-sf)" />
+            </g>
+            <g transform="rotate(-4 120 118)">
+              <rect x="48" y="74" width="146" height="82" rx="22" fill="url(#c-te)" transform="translate(9 8)" />
+              <rect x="48" y="74" width="146" height="82" rx="22" fill="url(#c-tf)" />
+            </g>
+            <g transform="rotate(4 124 90)">
+              <rect x="52" y="44" width="146" height="82" rx="22" fill="url(#c-te)" transform="translate(8 8)" />
+              <rect x="52" y="44" width="146" height="82" rx="22" fill="url(#c-tf)" />
+              <rect x="68" y="60" width="14" height="50" rx="7" fill="url(#c-sf)" />
+              <rect x="96" y="72" width="76" height="9" rx="4.5" fill="#252525" opacity="0.78" />
+              <rect x="96" y="92" width="54" height="7" rx="3.5" fill="#666666" opacity="0.44" />
+            </g>
+          </svg>
+        </div>
+      </header>
+
+      <div class="tabs-bar" role="tablist" aria-label="Secciones del curso">
+        <button class="tab-btn" type="button" role="tab" aria-selected="true">Unidades (3)</button>
+        <button class="tab-btn" type="button" role="tab" aria-selected="false">Tareas (2)</button>
+        <button class="tab-btn" type="button" role="tab" aria-selected="false">Cuestionarios (1)</button>
+        <button class="tab-btn" type="button" role="tab" aria-selected="false">Foros (2)</button>
+        <button class="tab-btn" type="button" role="tab" aria-selected="false">Calificaciones</button>
+      </div>
+      <div class="tabs-mobile">
+        <label for="course-section" style="display:block;font-size:.875rem;font-weight:600;color:var(--color-muted);margin-bottom:.35rem;">Sección del curso</label>
+        <select id="course-section">
+          <option selected>Unidades (3)</option>
+          <option>Tareas (2)</option>
+          <option>Cuestionarios (1)</option>
+          <option>Foros (2)</option>
+          <option>Calificaciones</option>
+        </select>
+      </div>
+
+      <div class="unit-list">
+        <section aria-labelledby="u1">
+          <div class="unit-header">
+            <h2 id="u1">Unidad 1 · Tipos, variables y control de flujo</h2>
+            <span class="status-done">Completada · 2 de 2</span>
+          </div>
+          <ul class="unit-rows">
+            <li class="unit-row">
+              <span class="activity-mark" data-kind="material">
+                <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4.5 5.5H15.5V14.5H4.5Z"/><path d="M7.5 5.5V14.5"/></svg>
+                <span>Material</span>
+              </span>
+              <div>
+                <a class="unit-row-title" href="./detalle-tarea.html">Guía de lectura: Modelo de memoria básico</a>
+                <span class="unit-row-meta">PDF · 12 páginas · Publicado el 5 nov</span>
+              </div>
+              <span class="status-done">Leído</span>
+            </li>
+            <li class="unit-row">
+              <span class="activity-mark" data-kind="grade">
+                <svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="M10 6.8V10.4L12.4 11.8"/></svg>
+                <span>Calificada</span>
+              </span>
+              <div>
+                <a class="unit-row-title" href="./detalle-tarea.html">Laboratorio 0: Primer programa verificable</a>
+                <span class="unit-row-meta">Entregado el 14 nov · Nota publicada</span>
+              </div>
+              <span class="status-done">90 / 100</span>
+            </li>
+          </ul>
+        </section>
+
+        <section aria-labelledby="u2">
+          <div class="unit-header">
+            <h2 id="u2">Unidad 2 · Arreglos y funciones</h2>
+            <span class="status-pending">En curso · 1 de 3</span>
+          </div>
+          <ul class="unit-rows">
+            <li class="unit-row">
+              <span class="activity-mark" data-kind="material">
+                <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4.5 5.5H15.5V14.5H4.5Z"/><path d="M7.5 5.5V14.5"/></svg>
+                <span>Material</span>
+              </span>
+              <div>
+                <a class="unit-row-title" href="./detalle-tarea.html">Apuntes de clase: Recorrido e invariantes</a>
+                <span class="unit-row-meta">Lectura interactiva · Publicado el 20 nov</span>
+              </div>
+              <span class="status-done">Leído</span>
+            </li>
+            <li class="unit-row">
+              <span class="activity-mark" data-kind="assignment">
+                <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5.5 3.5H12.5L15.5 6.5V16.5H5.5V3.5Z"/><path d="M8 10H13M8 13H11.5"/></svg>
+                <span>Tarea</span>
+              </span>
+              <div>
+                <a class="unit-row-title" href="./detalle-tarea.html">Práctica 1: Arreglos y funciones</a>
+                <span class="unit-row-meta">Cierra el 30 nov · 23:59 · Borrador guardado</span>
+              </div>
+              <span class="status-pending">Pendiente · En 3 días</span>
+            </li>
+            <li class="unit-row">
+              <span class="activity-mark" data-kind="quiz">
+                <svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="M7.2 10.2L9.2 12.2L13 8.2"/></svg>
+                <span>Cuestionario</span>
+              </span>
+              <div>
+                <a class="unit-row-title" href="./realizar-cuestionario.html">Control 1: Complejidad algorítmica</a>
+                <span class="unit-row-meta">20 minutos · 8 preguntas · 1 intento</span>
+              </div>
+              <span class="status-pending">Disponible</span>
+            </li>
+          </ul>
+        </section>
+
+        <section aria-labelledby="u3">
+          <div class="unit-header">
+            <h2 id="u3">Unidad 3 · Consultas y anuncios</h2>
+            <span style="color:var(--color-muted);font-size:.9375rem;">Foro activo</span>
+          </div>
+          <ul class="unit-rows">
+            <li class="unit-row">
+              <span class="activity-mark" data-kind="forum">
+                <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 5.5C4 4.7 4.7 4 5.5 4H14.5C15.3 4 16 4.7 16 5.5V11.5C16 12.3 15.3 13 14.5 13H9L5.5 16V13H5.5C4.7 13 4 12.3 4 11.5V5.5Z"/></svg>
+                <span>Foro</span>
+              </span>
+              <div>
+                <a class="unit-row-title" href="./inicio-estudiante.html">Consultas sobre la Práctica 1</a>
+                <span class="unit-row-meta">14 respuestas · Última hoy a las 18:10</span>
+              </div>
+              <a class="arrow-link arrow-link--brand" href="./inicio-estudiante.html"><span>Abrir hilo</span><span aria-hidden="true">↗</span></a>
+            </li>
+          </ul>
+        </section>
+      </div>
+    </main>
+  </div>
+</body>
+</html>

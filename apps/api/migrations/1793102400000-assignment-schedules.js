@@ -1,4 +1,5 @@
-export function up(pgm){pgm.sql(`
+export function up(pgm) {
+  pgm.sql(`
  CREATE FUNCTION auluniva.valid_schedule_zone(zone text) RETURNS boolean LANGUAGE sql STABLE AS $$ SELECT EXISTS(SELECT 1 FROM pg_catalog.pg_timezone_names WHERE name=zone) $$;
  ALTER TABLE auluniva.course_assignments ADD COLUMN time_zone text, ADD COLUMN due_at timestamptz, ADD COLUMN cutoff_at timestamptz;
  ALTER TABLE auluniva.course_assignments ADD CONSTRAINT assignment_schedule_complete CHECK
@@ -12,5 +13,8 @@ export function up(pgm){pgm.sql(`
  ALTER TABLE auluniva.assignment_submissions ADD CONSTRAINT submission_timing_status CHECK
  (timing_status IS NULL OR (state='submitted' AND snapshot_due_at IS NOT NULL AND timing_status IN ('on_time','late')));
  GRANT UPDATE(snapshot_time_zone,snapshot_due_at,snapshot_cutoff_at,timing_status) ON auluniva.assignment_submissions TO auluniva_app;
-`);}
-export function down(){throw new Error('Los plazos y recibos necesitan una reversión planificada sin borrar evidencia.');}
+`);
+}
+export function down() {
+  throw new Error('Los plazos y recibos necesitan una reversión planificada sin borrar evidencia.');
+}

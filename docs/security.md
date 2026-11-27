@@ -124,24 +124,24 @@ de uso: cada avance debe abordar sus amenazas reales y registrar sus límites.
 
 ## Matriz actual
 
-| Operación | Requisito | Datos permitidos |
-|---|---|---|
-| Salud e identidad institucional | Pública explícita | Estado técnico, nombre/código institucional |
-| Registrar institución | Clave del instalador, solo primera vez | Nombre/código |
-| Crear primer administrador | Clave, origen válido, límite de intentos, solo primera vez | Nombre, correo, contraseña |
-| Entrar/salir | Origen y cabecera propios; credenciales al entrar | Confirmación, cookie de sesión |
-| Leer sesión | session:read, pertenencia administrativa y vigencia | Cuenta propia e institución activa |
-| Leer apariencia pública | Pública explícita, institución resuelta en servidor | Cinco campos visuales, esquema, versión y fecha |
-| Gestionar apariencia | appearance:read / appearance:update, sesión; origen y versión al guardar | Color, fuente, formas, fondo y espaciado permitidos; sin CSS, URLs o contexto arbitrario |
-| Listar/consultar unidades | organization:read, sesión e institución activa | Máximo 20 por página, detalle de su institución |
-| Crear unidad | organization:create, origen válido, sesión revalidada | Nombre, código, tipo y ubicación de su institución |
-| Editar unidad | organization:update, origen, sesión/permiso revalidados y versión coincidente | Nombre, código y tipo; ID/institución/actor del servidor |
-| Mover unidad | Además organization:reparent, ubicación válida y ausencia de ciclos | Cambio de padre auditado, conservando identidad y descendientes |
-| Listar/consultar cursos | course:read, sesión e institución activa | Hasta 20 por página; cinco campos del curso autorizado |
-| Crear curso | course:create, origen, cabecera, sesión revalidada | Nombre, código y descripción; actor/institución del servidor |
-| Vista previa estudiante | course:preview, sesión e institución activa | Mismo curso autorizado; no cambia rol ni concede otros permisos |
-| Ruta sin política o permiso desconocido | Denegada por defecto | Ningún dato de dominio |
-| Borrar unidad o modificar notas | Operaciones inexistentes | Ninguno |
+| Operación                               | Requisito                                                                     | Datos permitidos                                                                         |
+| --------------------------------------- | ----------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------- |
+| Salud e identidad institucional         | Pública explícita                                                             | Estado técnico, nombre/código institucional                                              |
+| Registrar institución                   | Clave del instalador, solo primera vez                                        | Nombre/código                                                                            |
+| Crear primer administrador              | Clave, origen válido, límite de intentos, solo primera vez                    | Nombre, correo, contraseña                                                               |
+| Entrar/salir                            | Origen y cabecera propios; credenciales al entrar                             | Confirmación, cookie de sesión                                                           |
+| Leer sesión                             | session:read, pertenencia administrativa y vigencia                           | Cuenta propia e institución activa                                                       |
+| Leer apariencia pública                 | Pública explícita, institución resuelta en servidor                           | Cinco campos visuales, esquema, versión y fecha                                          |
+| Gestionar apariencia                    | appearance:read / appearance:update, sesión; origen y versión al guardar      | Color, fuente, formas, fondo y espaciado permitidos; sin CSS, URLs o contexto arbitrario |
+| Listar/consultar unidades               | organization:read, sesión e institución activa                                | Máximo 20 por página, detalle de su institución                                          |
+| Crear unidad                            | organization:create, origen válido, sesión revalidada                         | Nombre, código, tipo y ubicación de su institución                                       |
+| Editar unidad                           | organization:update, origen, sesión/permiso revalidados y versión coincidente | Nombre, código y tipo; ID/institución/actor del servidor                                 |
+| Mover unidad                            | Además organization:reparent, ubicación válida y ausencia de ciclos           | Cambio de padre auditado, conservando identidad y descendientes                          |
+| Listar/consultar cursos                 | course:read, sesión e institución activa                                      | Hasta 20 por página; cinco campos del curso autorizado                                   |
+| Crear curso                             | course:create, origen, cabecera, sesión revalidada                            | Nombre, código y descripción; actor/institución del servidor                             |
+| Vista previa estudiante                 | course:preview, sesión e institución activa                                   | Mismo curso autorizado; no cambia rol ni concede otros permisos                          |
+| Ruta sin política o permiso desconocido | Denegada por defecto                                                          | Ningún dato de dominio                                                                   |
+| Borrar unidad o modificar notas         | Operaciones inexistentes                                                      | Ninguno                                                                                  |
 
 No hay un permiso universal de administrador para operaciones futuras. Los roles
 docente/estudiante no se han habilitado: su prueba negativa no simula un producto
@@ -151,7 +151,7 @@ completo de usuarios. Una etiqueta Campus/Facultad/Departamento no concede roles
 
 - Sesiones opacas y aleatorias; hashes en PostgreSQL, caducidad y revocación.
 - Contraseñas scrypt con sal; respuestas de acceso incorrecto genéricas y cuotas.
-- Cookie HttpOnly/SameSite, Secure y __Host en producción; sin tokens en storage/URL.
+- Cookie HttpOnly/SameSite, Secure y \_\_Host en producción; sin tokens en storage/URL.
 - Guardia global que exige política por método, pertenencia y permiso explícito.
 - Filtros por institución e ID; objeto ajeno e inexistente responden igual.
 - Validación de campos permitidos, UUID y longitud; SQL parametrizado; React sin
@@ -553,7 +553,6 @@ procesamiento de archivos o acciones de servidor. Instalación desde npm con
 conocidos en dependencias de producción según el registro consultado, sin silencios
 configurados. No equivale a una auditoría completa o protección futura. Build,
 identidad, estudiantes, cursos, docentes y tareas/respuestas comprobados después.
-
 
 ### Cierre de revisión · 30 de octubre de2026
 

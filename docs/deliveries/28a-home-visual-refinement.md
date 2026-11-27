@@ -55,17 +55,17 @@ falló y se usaron capturas de viewport para revisar la composición.
 
 ## Archivos · función y tecnología
 
-| Archivo | Función y tecnología |
-|---|---|
-| apps/web/src/components/ui/choice-field.tsx | Añade la variante segmented manteniendo radios nativos; TypeScript/React. |
-| apps/web/src/components/personal-home.tsx | Integra selector, panel expandible accesible y composición de bienvenida; TypeScript/React. |
-| apps/web/src/styles/workspace-controls.css | Centraliza el selector elevado y la navegación cálida; CSS/tokens. |
-| apps/web/src/styles/personal-home.css | Ajusta superficies, búsqueda y panel adaptable sin desbordamiento; CSS/tokens. |
-| apps/web/src/styles/workspace-motion.css | Centraliza entradas, flotación y respuestas bajo las preferencias existentes; CSS. |
-| STYLE_NAME.md | Registra Apertura viva2.35 y sus reglas visuales/de movimiento; Markdown. |
-| README.md | Señala la revisión actual y su guía; Markdown. |
-| docs/development-journal.md | Registra el diagnóstico, decisiones y verificación real; Markdown. |
-| docs/deliveries/28a-home-visual-refinement.md | Reúne alcance, instrucciones y el inventario de esta revisión; Markdown. |
+| Archivo                                       | Función y tecnología                                                                        |
+| --------------------------------------------- | ------------------------------------------------------------------------------------------- |
+| apps/web/src/components/ui/choice-field.tsx   | Añade la variante segmented manteniendo radios nativos; TypeScript/React.                   |
+| apps/web/src/components/personal-home.tsx     | Integra selector, panel expandible accesible y composición de bienvenida; TypeScript/React. |
+| apps/web/src/styles/workspace-controls.css    | Centraliza el selector elevado y la navegación cálida; CSS/tokens.                          |
+| apps/web/src/styles/personal-home.css         | Ajusta superficies, búsqueda y panel adaptable sin desbordamiento; CSS/tokens.              |
+| apps/web/src/styles/workspace-motion.css      | Centraliza entradas, flotación y respuestas bajo las preferencias existentes; CSS.          |
+| STYLE_NAME.md                                 | Registra Apertura viva2.35 y sus reglas visuales/de movimiento; Markdown.                   |
+| README.md                                     | Señala la revisión actual y su guía; Markdown.                                              |
+| docs/development-journal.md                   | Registra el diagnóstico, decisiones y verificación real; Markdown.                          |
+| docs/deliveries/28a-home-visual-refinement.md | Reúne alcance, instrucciones y el inventario de esta revisión; Markdown.                    |
 
 Captura externa revisada:
 C:/Users/Pc-s/.codex/outputs/auluniva/inicio-estetica-2-35.jpg — muestra navegación,

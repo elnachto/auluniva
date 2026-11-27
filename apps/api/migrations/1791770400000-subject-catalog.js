@@ -25,4 +25,6 @@ export function up(pgm) {
     GRANT INSERT ON auluniva.subject_events TO auluniva_app;
   `);
 }
-export function down() { throw new Error('Requiere una migración planificada; no se borran asignaturas o historial.'); }
+export function down() {
+  throw new Error('Requiere una migración planificada; no se borran asignaturas o historial.');
+}

@@ -43,4 +43,6 @@ export function up(pgm) {
     GRANT INSERT ON auluniva.academic_events TO auluniva_app;
   `);
 }
-export function down() { throw new Error('Requiere una migración planificada; no se borran periodos, grupos o historial.'); }
+export function down() {
+  throw new Error('Requiere una migración planificada; no se borran periodos, grupos o historial.');
+}

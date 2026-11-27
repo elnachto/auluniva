@@ -39,7 +39,7 @@ Un acceso correcto reemplaza la sesión previa del mismo navegador; otras sesion
 del usuario no se revocan automáticamente. Filas caducadas se limpian al acceder.
 
 Cookie HttpOnly, SameSite=Lax, Path=/ y Max-Age=28800. En local auluniva_session,
-sin Secure para HTTP; en producción __Host-auluniva_session con Secure y sin Domain.
+sin Secure para HTTP; en producción \_\_Host-auluniva_session con Secure y sin Domain.
 WEB_ORIGIN exige HTTPS en producción. No hay JWT, localStorage ni token en URL.
 Los endpoints de identidad responden no-store; la cookie solo se emite en login
 y se elimina en logout. El proxy Next transmite cookies y Set-Cookie.
