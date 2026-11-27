@@ -160,7 +160,18 @@ Esta opción publica el mismo Compose sin abrir puertos entrantes. La PC y `clou
 
    En VPS añade `-f compose.vps.yaml` antes de `--env-file`.
 
-2. El script actual es idempotente, pero **no vacía la base, no revierte entregas de visitantes ni restablece contraseñas de usuarios existentes**. También reactiva la concesión docente demo. No lo uses como restauración de una instalación real.
+2. Para restablecer el progreso antes de un ensayo, ejecutar explícitamente:
+
+   ```bash
+   docker compose -f compose.prod.yaml --env-file .env.production run --rm migrate node apps/api/scripts/reset-demo.mjs --yes
+   ```
+
+   En VPS añadir `-f compose.vps.yaml` antes de `--env-file`. Construir primero las imágenes de esta revisión. En desarrollo: `pnpm demo:reset --yes`, leyendo el propietario desde `apps/api/.env.migration`.
+
+   El reinicio exige `--yes`, nombre de base `auluniva_*`, institución activa con código `demo` y únicamente las ocho cuentas demo conocidas. Rechaza cuentas ajenas o compartidas con otra institución. En una base vacía ya migrada inicializa la demo. Borra y vuelve a sembrar, en una sola transacción, tareas, cuestionarios, intentos, entregas, notas, categorías del libro y foros de los cursos `SIS-112`, `SIS-211` y `SIS-122`; también restablece las notificaciones de las cuentas demo. Renueva plazos, credenciales y accesos demo; Ana queda sin intentos consumidos y se conservan los intentos de ejemplo de otros estudiantes. Revoca sus sesiones: volver a iniciar sesión después. No elimina cursos adicionales, personalización, cuentas, materiales ni archivos físicos. Los adjuntos de ensayos pueden quedar almacenados sin vínculo; no es un limpiador de archivos. El límite de acceso por IP no se borra: si responde 429 tras muchos ensayos, esperar su ventana de diez minutos.
+
+   El sembrado ordinario sigue siendo idempotente y no reinicia el progreso. Usar el reinicio únicamente en la instalación ficticia y durante una pausa de la demo; no equivale a restaurar una copia de seguridad institucional.
+
 3. Para empezar con una demo totalmente nueva sin borrar la anterior, usa un proyecto Compose nuevo y conserva `POSTGRES_DB=auluniva_demo`. La base vive en el contenedor y volumen del nuevo proyecto. Guarda el archivo de entorno y nombre de proyecto anteriores, y detén el proyecto anterior sin `-v`. Ejemplo para VPS, durante una ventana de mantenimiento:
 
    ```bash

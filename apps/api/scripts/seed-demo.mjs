@@ -1,7 +1,7 @@
 import { createHash, randomUUID } from 'node:crypto';
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 import { Client } from 'pg';
 import { hashPassword } from '../dist/modules/identity/identity.security.js';
 import { scoreQuestion } from '../dist/modules/quizzes/quiz-scoring.js';
@@ -9,20 +9,6 @@ import { scoreQuestion } from '../dist/modules/quizzes/quiz-scoring.js';
 const ROOT_DIR = fileURLToPath(new URL('../../..', import.meta.url));
 const ENV_PATH = fileURLToPath(new URL('../.env.migration', import.meta.url));
 const PLAN_PATH = fileURLToPath(new URL('../../../ucb-planes-2026.json', import.meta.url));
-
-if (existsSync(ENV_PATH)) process.loadEnvFile(ENV_PATH);
-const databaseUrl = process.env.MIGRATION_DATABASE_URL || process.env.DATABASE_URL;
-if (!databaseUrl) {
-  console.error('Falta MIGRATION_DATABASE_URL o DATABASE_URL.');
-  process.exit(1);
-}
-
-const parsedUrl = new URL(databaseUrl);
-const dbName = parsedUrl.pathname.replace(/^\//, '');
-if (!dbName.startsWith('auluniva_')) {
-  console.error(`Bloqueado: db:seed:demo solo puede ejecutarse sobre bases auluniva_* (recibido: "${dbName}").`);
-  process.exit(1);
-}
 
 const plan = JSON.parse(readFileSync(PLAN_PATH, 'utf8'));
 const sisCareer = plan.carreras.find((c) => c.carrera === 'Ingeniería de Sistemas');
@@ -72,9 +58,20 @@ function dayString(days) {
   return new Date(Date.now() + days * 86_400_000).toISOString().slice(0, 10);
 }
 
-async function ensureUser(client, { name, email, passwordHash }) {
-  const existing = await client.query('SELECT id FROM auluniva.users WHERE lower(email)=lower($1)', [email]);
-  if (existing.rowCount) return existing.rows[0].id;
+async function ensureUser(client, { name, email, passwordHash, restore = false }) {
+  const existing = await client.query(
+    'SELECT id FROM auluniva.users WHERE lower(email)=lower($1)',
+    [email],
+  );
+  if (existing.rowCount) {
+    if (restore)
+      await client.query('UPDATE auluniva.users SET name=$1, password_hash=$2 WHERE id=$3', [
+        name,
+        passwordHash,
+        existing.rows[0].id,
+      ]);
+    return existing.rows[0].id;
+  }
   const inserted = await client.query(
     'INSERT INTO auluniva.users (name, email, password_hash) VALUES ($1, $2, $3) RETURNING id',
     [name, email, passwordHash],
@@ -91,11 +88,19 @@ async function ensureMembership(client, institutionId, userId, role) {
   );
 }
 
-async function run() {
+export async function seedDemo(databaseUrl, { beforeSeed } = {}) {
+  const dbName = decodeURIComponent(new URL(databaseUrl).pathname.slice(1));
+  if (!dbName.startsWith('auluniva_')) throw new Error('Solo se permiten bases auluniva_*.');
   const client = new Client({ connectionString: databaseUrl });
   await client.connect();
   try {
+    const actual = await client.query('SELECT current_database() AS name');
+    if (actual.rows[0].name !== dbName)
+      throw new Error('La base conectada no coincide con la URL.');
     await client.query('BEGIN');
+    await client.query("SET LOCAL lock_timeout = '5s'");
+    await client.query('SELECT pg_advisory_xact_lock(1791417600)');
+    if (beforeSeed) await beforeSeed(client);
 
     let institutionId;
     const instRes = await client.query("SELECT id FROM auluniva.institutions WHERE code='demo'");
@@ -116,6 +121,7 @@ async function run() {
       name: 'Responsable Demo',
       email: 'admin@demo.auluniva.test',
       passwordHash: adminHash,
+      restore: Boolean(beforeSeed),
     });
     await ensureMembership(client, institutionId, adminId, 'administrator');
 
@@ -146,6 +152,7 @@ async function run() {
       name: 'Prof. Carlos Mendoza',
       email: 'docente@demo.auluniva.test',
       passwordHash: teacherHash,
+      restore: Boolean(beforeSeed),
     });
     await ensureMembership(client, institutionId, teacherUserId, 'staff');
 
@@ -183,7 +190,12 @@ async function run() {
 
     const studentRecords = [];
     for (const s of DEMO_STUDENTS) {
-      const userId = await ensureUser(client, { name: s.name, email: s.email, passwordHash: studentHash });
+      const userId = await ensureUser(client, {
+        name: s.name,
+        email: s.email,
+        passwordHash: studentHash,
+        restore: Boolean(beforeSeed),
+      });
       await ensureMembership(client, institutionId, userId, 'student');
       let accountId;
       const saRes = await client.query(
@@ -285,7 +297,8 @@ async function run() {
         },
         {
           title: `Práctica 1 · Implementación base (${spec.codigo})`,
-          instructions: 'Implementa la solución modular sin mutar las estructuras de entrada y explica la complejidad.',
+          instructions:
+            'Implementa la solución modular sin mutar las estructuras de entrada y explica la complejidad.',
           unitId: unitIds[1],
           dueDate: dayString(3 + cIdx),
           dueAt: isoDaysFromNow(3 + cIdx, 23),
@@ -333,9 +346,24 @@ async function run() {
 
       const pastAssignmentId = assignmentIds[0];
       const submissionPlans = [
-        { student: studentRecords[0], timing: 'on_time', score: 9000, feedback: 'Excelente claridad en el análisis de casos borde, Ana.' },
-        { student: studentRecords[1], timing: 'on_time', score: 8200, feedback: 'Buena solución; revisa la complejidad auxiliar.' },
-        { student: studentRecords[2], timing: 'late', score: 7400, feedback: 'Entregado con retraso; implementación funcional.' },
+        {
+          student: studentRecords[0],
+          timing: 'on_time',
+          score: 9000,
+          feedback: 'Excelente claridad en el análisis de casos borde, Ana.',
+        },
+        {
+          student: studentRecords[1],
+          timing: 'on_time',
+          score: 8200,
+          feedback: 'Buena solución; revisa la complejidad auxiliar.',
+        },
+        {
+          student: studentRecords[2],
+          timing: 'late',
+          score: 7400,
+          feedback: 'Entregado con retraso; implementación funcional.',
+        },
         { student: studentRecords[3], timing: 'on_time', score: null, feedback: null },
       ];
       for (const sp of submissionPlans) {
@@ -456,21 +484,24 @@ async function run() {
         },
         {
           kind: 'true_false',
-          prompt: 'Una estructura inmutable evita alias inesperados al compartir referencias entre módulos.',
+          prompt:
+            'Una estructura inmutable evita alias inesperados al compartir referencias entre módulos.',
           pointsUnits: 1500,
           options: [],
           answerKey: { booleanValue: true },
         },
         {
           kind: 'short_answer',
-          prompt: '¿Qué estructura lineal sigue el principio LIFO (último en entrar, primero en salir)?',
+          prompt:
+            '¿Qué estructura lineal sigue el principio LIFO (último en entrar, primero en salir)?',
           pointsUnits: 1500,
           options: [],
           answerKey: { acceptedTexts: ['pila', 'stack'] },
         },
         {
           kind: 'numeric',
-          prompt: '¿Cuántas comparaciones como máximo requiere búsqueda binaria en un arreglo de 16 elementos? (tolerancia ±1)',
+          prompt:
+            '¿Cuántas comparaciones como máximo requiere búsqueda binaria en un arreglo de 16 elementos? (tolerancia ±1)',
           pointsUnits: 1500,
           options: [],
           answerKey: { numericValue: 4, tolerance: 1 },
@@ -530,7 +561,9 @@ async function run() {
             { booleanValue: true },
             { text: 'Pila' },
             { numericValue: 4 },
-            { text: 'Probaría colecciones vacías, un único elemento y valores límite máximos antes de integrar.' },
+            {
+              text: 'Probaría colecciones vacías, un único elemento y valores límite máximos antes de integrar.',
+            },
           ],
         },
         {
@@ -569,7 +602,12 @@ async function run() {
         let maxScore = 0;
         const scored = questionIds.map((qItem, idx) => {
           maxScore += qItem.spec.pointsUnits;
-          const res = scoreQuestion(qItem.spec.kind, qItem.spec.pointsUnits, qItem.spec.answerKey, ap.responses[idx]);
+          const res = scoreQuestion(
+            qItem.spec.kind,
+            qItem.spec.pointsUnits,
+            qItem.spec.answerKey,
+            ap.responses[idx],
+          );
           if (res.awardedUnits !== null) autoScore += res.awardedUnits;
           return { qItem, response: ap.responses[idx], res };
         });
@@ -611,7 +649,9 @@ async function run() {
         }
       }
 
-      const storageRoot = resolve(process.env.FILE_STORAGE_DIR || join(ROOT_DIR, 'apps', 'api', 'storage', 'files'));
+      const storageRoot = resolve(
+        process.env.FILE_STORAGE_DIR || join(ROOT_DIR, 'apps', 'api', 'storage', 'files'),
+      );
       const pdfTitle = `Guía de estudio · ${spec.nombre}`;
       const existingPdfMat = await client.query(
         'SELECT id FROM auluniva.course_materials WHERE institution_id=$1 AND course_id=$2 AND title=$3',
@@ -632,7 +672,16 @@ async function run() {
           `INSERT INTO auluniva.stored_files (
              id, institution_id, course_id, owner_user_id, purpose, original_name, mime_type, byte_size, sha256, storage_key
            ) VALUES ($1,$2,$3,$4,'material',$5,'application/pdf',$6,$7,$8)`,
-          [fileId, institutionId, courseId, teacherUserId, `guia-${courseCode}.pdf`, pdfBytes.length, sha256, storageKey],
+          [
+            fileId,
+            institutionId,
+            courseId,
+            teacherUserId,
+            `guia-${courseCode}.pdf`,
+            pdfBytes.length,
+            sha256,
+            storageKey,
+          ],
         );
         await client.query(
           `INSERT INTO auluniva.course_materials (
@@ -873,7 +922,16 @@ async function run() {
   }
 }
 
-run().catch((err) => {
-  console.error('Error ejecutando db:seed:demo:', err);
-  process.exit(1);
-});
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+  try {
+    if (existsSync(ENV_PATH)) process.loadEnvFile(ENV_PATH);
+    const databaseUrl = process.env.MIGRATION_DATABASE_URL || process.env.DATABASE_URL;
+    if (!databaseUrl) throw new Error('Falta MIGRATION_DATABASE_URL o DATABASE_URL.');
+    await seedDemo(databaseUrl);
+  } catch {
+    console.error(
+      'No se pudo sembrar la demo. Comprueba la base auluniva_*, migraciones y permisos.',
+    );
+    process.exitCode = 1;
+  }
+}

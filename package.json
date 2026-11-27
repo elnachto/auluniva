@@ -8,6 +8,8 @@
   },
   "scripts": {
     "demo:check": "node scripts/demo-check.mjs",
+    "perf:check": "node scripts/perf-check.mjs",
+    "test:ops": "node --test tests/repo/demo-reset.test.mjs tests/repo/perf-check.test.mjs",
     "test:unit": "pnpm --filter @auluniva/api build && node scripts/test-unit.mjs",
     "test:aula": "pnpm --filter @auluniva/web exec node --test test/draft-autosave.test.mjs test/submission-decision.test.mjs test/choice-field-accessibility.test.mjs",
     "test:submission-roster": "pnpm --filter @auluniva/api build && pnpm --filter @auluniva/api exec node --test test/submission-roster-input.test.mjs",
@@ -24,6 +26,8 @@
     "test:studio-preview": "node --test tests/e2e/studio-preview.test.mjs",
     "db:migrate": "pnpm --filter @auluniva/api db:migrate",
     "db:seed:demo": "pnpm --filter @auluniva/api build && node apps/api/scripts/seed-demo.mjs",
+    "demo:reset": "pnpm --filter @auluniva/api build && node apps/api/scripts/reset-demo.mjs",
+    "test:demo:reset:integration": "pnpm --filter @auluniva/api build && node --test tests/ops/demo-reset-postgres.test.mjs",
     "test:institution": "pnpm --filter @auluniva/api build && pnpm --filter @auluniva/api test:institution",
     "test:identity": "pnpm --filter @auluniva/api build && pnpm --filter @auluniva/api test:identity",
     "test:organization": "pnpm --filter @auluniva/api build && pnpm --filter @auluniva/api test:organization",
@@ -62,6 +66,7 @@
   },
   "devDependencies": {
     "@typescript-eslint/parser": "8.74.0",
+    "autocannon": "9.0.0",
     "eslint": "9.39.1",
     "prettier": "3.7.4"
   },
