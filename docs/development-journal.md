@@ -3283,3 +3283,23 @@ arrancó, pero Chrome y el navegador integrado no pudieron acceder.
 Detalle, guía e inventario en deliveries/37-base-tecnica.md. Solicitud escrita de
 integración del shell reservada para Claude/Gemini. Ronda0 no cerrada; no se
 inició ronda1 ni se hizo merge o push.
+
+
+## 27 de noviembre de 2026: ronda 1, bloque de entregas
+
+Nachus integró main y creó ronda1/aula. Se resolvieron 12 conflictos de formato
+comparando ambas versiones con Prettier; el contenido normalizado coincidía.
+Base resultante b753c88. Parser actualizado por Nachus a 8.74.0 y lock actualizado.
+
+Autoguardado con versiones, confirmación de envío, recuperación de borrador,
+recibo sin UUID y tabla docente con cuatro estados, búsqueda y corrección J/K/N.
+AssignmentResponses se dividió en componentes y hooks de menos de 250 líneas.
+La tabla conserva finales históricos y no proyecta borradores. Dos endpoints
+reutilizan autorización transaccional por curso; sin migraciones ni permisos nuevos.
+
+pnpm lint/typecheck correctos, API compilada, 46 pruebas web y 2 validaciones de
+roster aprobadas. Tres casos de integración añadidos pero pendientes de ejecución
+fuera del sandbox. La prueba CSS de Apertura se ajustó para ambas comillas tras
+el formato global. Chrome no encontró servidor en 3100 al intentar la revisión.
+Guía, comandos, inventario y pendientes en deliveries/38-aula.md. Sin commit del
+bloque desde el asistente; no se da por terminada la ronda 1.

@@ -15,6 +15,7 @@ interface Row extends ScheduleRow {
   id: string;
   title: string;
   instructions: string;
+  content_format: 'plain' | 'html';
   due_date: string | null;
   accepting_responses: boolean;
   state: AssignmentState;
@@ -25,11 +26,12 @@ interface Row extends ScheduleRow {
   created_at: Date;
   updated_at: Date;
 }
-const columns = `id,title,instructions,due_date::text,accepting_responses,state,unit_id,version,created_at,updated_at,time_zone,due_at,cutoff_at,${receptionSQL('course_assignments')} AS reception,statement_timestamp() AS server_now`;
+const columns = `id,title,instructions,content_format,due_date::text,accepting_responses,state,unit_id,version,created_at,updated_at,time_zone,due_at,cutoff_at,${receptionSQL('course_assignments')} AS reception,statement_timestamp() AS server_now`;
 const projection = (r: Row) => ({
   id: r.id,
   title: r.title,
   instructions: r.instructions,
+  format: r.content_format,
   dueDate: r.due_date,
   acceptingResponses: r.accepting_responses,
   schedule: scheduleProjection(r),
@@ -43,7 +45,7 @@ const projection = (r: Row) => ({
 });
 // Every read path applies both activity and container visibility before pagination.
 const readable = "a.state='published' AND (a.unit_id IS NULL OR u.state='published')";
-const select = `SELECT a.id,a.title,a.instructions,a.due_date::text,a.accepting_responses,a.state,a.unit_id,a.version,a.created_at,a.updated_at,a.time_zone,a.due_at,a.cutoff_at,${receptionSQL('a')} AS reception,statement_timestamp() AS server_now,u.title AS unit_title,u.state AS unit_state FROM auluniva.course_assignments a LEFT JOIN auluniva.course_units u ON (u.institution_id,u.course_id,u.id)=(a.institution_id,a.course_id,a.unit_id)`;
+const select = `SELECT a.id,a.title,a.instructions,a.content_format,a.due_date::text,a.accepting_responses,a.state,a.unit_id,a.version,a.created_at,a.updated_at,a.time_zone,a.due_at,a.cutoff_at,${receptionSQL('a')} AS reception,statement_timestamp() AS server_now,u.title AS unit_title,u.state AS unit_state FROM auluniva.course_assignments a LEFT JOIN auluniva.course_units u ON (u.institution_id,u.course_id,u.id)=(a.institution_id,a.course_id,a.unit_id)`;
 @Injectable()
 export class AssignmentsService {
   constructor(private readonly courses: CoursesService) {}
@@ -122,7 +124,7 @@ export class AssignmentsService {
         const unit = await this.container(c, i, courseId, input.unitId ?? null);
         const row = (
           await c.query<Row>(
-            `INSERT INTO auluniva.course_assignments(institution_id,course_id,title,instructions,due_date,state,unit_id,accepting_responses,time_zone,due_at,cutoff_at) VALUES($1,$2,$3,$4,$5::date,$6,$7,$8,$9,$10,$11) RETURNING ${columns}`,
+            `INSERT INTO auluniva.course_assignments(institution_id,course_id,title,instructions,due_date,state,unit_id,accepting_responses,time_zone,due_at,cutoff_at,content_format) VALUES($1,$2,$3,$4,$5::date,$6,$7,$8,$9,$10,$11,$12) RETURNING ${columns}`,
             [
               i,
               courseId,
@@ -135,6 +137,7 @@ export class AssignmentsService {
               schedule?.timeZone ?? null,
               schedule?.dueAt ?? null,
               schedule?.cutoffAt ?? null,
+              input.format ?? 'plain',
             ],
           )
         ).rows[0];
@@ -186,7 +189,7 @@ export class AssignmentsService {
         );
         const row = (
           await c.query<Row>(
-            `UPDATE auluniva.course_assignments SET title=$4,instructions=$5,due_date=$6::date,state=$7,unit_id=$8,accepting_responses=$9,time_zone=$10,due_at=$11,cutoff_at=$12,version=version+1,updated_at=now() WHERE institution_id=$1 AND course_id=$2 AND id=$3 RETURNING ${columns}`,
+            `UPDATE auluniva.course_assignments SET title=$4,instructions=$5,due_date=$6::date,state=$7,unit_id=$8,accepting_responses=$9,time_zone=$10,due_at=$11,cutoff_at=$12,content_format=$13,version=version+1,updated_at=now() WHERE institution_id=$1 AND course_id=$2 AND id=$3 RETURNING ${columns}`,
             [
               i,
               courseId,
@@ -200,12 +203,14 @@ export class AssignmentsService {
               schedule?.timeZone ?? null,
               schedule?.dueAt ?? null,
               schedule?.cutoffAt ?? null,
+              input.format ?? 'plain',
             ],
           )
         ).rows[0];
         const fields = [
           ...(before.title !== input.title ? ['title'] : []),
           ...(before.instructions !== input.instructions ? ['instructions'] : []),
+          ...(before.content_format !== (input.format ?? 'plain') ? ['format'] : []),
           ...(before.due_date !== input.dueDate ? ['dueDate'] : []),
           ...(before.state !== input.state ? ['state'] : []),
           ...(before.unit_id !== row.unit_id ? ['unitId'] : []),

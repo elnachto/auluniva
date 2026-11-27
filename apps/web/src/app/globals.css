@@ -12,6 +12,8 @@
 @import '../styles/classroom-reading.css';
 @import '../styles/submissions.css';
 @import '../styles/apertura-3.css';
+@import '../styles/assignment-detail.css';
+@import '../styles/rich-content.css';
 
 * {
   box-sizing: border-box;

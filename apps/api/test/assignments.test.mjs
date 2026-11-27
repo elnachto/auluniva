@@ -614,4 +614,40 @@ describe('Tareas y autorización por curso', { concurrency: false }, () => {
     await owner.query('UPDATE auluniva.sessions SET expires_at=now() WHERE token_hash=$1', [hash]);
     assert.equal((await request(base(), 'GET', undefined, editor)).status, 401);
   });
+  test('HTML de tarea se limpia antes de persistir y no amplía permisos', async () => {
+    const data = {
+      title: 'Rich task',
+      instructions: '<p onclick="x()">Safe <strong>task</strong></p><script>x()</script>',
+      format: 'html',
+      dueDate: null,
+      state: 'published',
+    };
+    assert.equal((await request(base(), 'POST', data, '')).status, 401);
+    assert.equal((await request(base(), 'POST', data, reader)).status, 403);
+    const row = (await json(await request(base(), 'POST', data), 201)).assignment;
+    assert.equal(row.format, 'html');
+    assert.equal(row.instructions, '<p>Safe <strong>task</strong></p>');
+    const stored = (
+      await owner.query(
+        'SELECT instructions,content_format FROM auluniva.course_assignments WHERE id=$1',
+        [row.id],
+      )
+    ).rows[0];
+    assert.equal(stored.instructions, row.instructions);
+    assert.equal(stored.content_format, 'html');
+    const updated = (
+      await json(
+        await request(
+          base() + '/' + row.id,
+          'PATCH',
+          edit(row, {
+            format: 'html',
+            instructions: '<p>Updated<img src="javascript:x" alt="x"></p>',
+          }),
+        ),
+        200,
+      )
+    ).assignment;
+    assert.equal(updated.instructions, '<p>Updated</p>');
+  });
 });

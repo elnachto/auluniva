@@ -49,6 +49,6 @@ test('apertura-3.css defines derived activity tokens and motion safety rules', (
     assert.ok(css.includes(token), `Missing token ${token}`);
   }
   assert.ok(css.includes('prefers-reduced-motion: reduce'));
-  assert.match(css, /\[data-motion=['"]off['"]\]/);
+  assert.match(css, /\[data-motion=(['"])off\1\]/);
   assert.equal(css.includes('opacity: 0'), false);
 });

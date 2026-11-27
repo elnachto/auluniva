@@ -1,11 +1,13 @@
 import { isSchedule, type AssignmentSchedule, type ReceptionState } from '@auluniva/scheduling';
-import { UiError } from './ui-error';
-import { reportSessionResponse } from './session-navigation';
 import { isAssignmentDate } from './assignment-date';
+import { isContentFormat, type ContentFormat } from './rich-text';
+import { reportSessionResponse } from './session-navigation';
+import { UiError } from './ui-error';
 export interface ResponseAssignment {
   version: number;
   title: string;
   instructions: string;
+  format?: ContentFormat;
   dueDate: string | null;
   schedule: AssignmentSchedule | null;
 }
@@ -54,6 +56,7 @@ function assignment(v: unknown): v is ResponseAssignment {
     typeof a.title === 'string' &&
     a.title.length >= 2 &&
     a.title.length <= 160 &&
+    isContentFormat(a.format) &&
     typeof a.instructions === 'string' &&
     a.instructions.length > 0 &&
     a.instructions.length <= 8000 &&
@@ -268,3 +271,29 @@ export async function publishGrade(
   if (!result || !grade(result.grade)) throw new UiError('error.unconfirmed');
   return result.grade;
 }
+
+export async function readReceivedResponse(
+  course: string,
+  assignmentId: string,
+  submissionId: string,
+  signal?: AbortSignal,
+) {
+  const result = (await request(
+    course,
+    assignmentId,
+    'received-responses/' + encodeURIComponent(submissionId),
+    undefined,
+    signal,
+  )) as { submission: unknown } | null;
+  if (
+    !result ||
+    !submission(result.submission) ||
+    result.submission.state !== 'submitted' ||
+    !('studentName' in result.submission) ||
+    typeof result.submission.studentName !== 'string'
+  )
+    throw new UiError('error.unexpected');
+  return result.submission as WrittenSubmission & { studentName: string };
+}
+
+export { grade as isSubmissionGrade, request as requestSubmission };

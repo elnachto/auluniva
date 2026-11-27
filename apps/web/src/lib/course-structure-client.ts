@@ -3,9 +3,10 @@ import {
   type CourseLayoutDocument,
   type CourseSectionKey,
 } from '@auluniva/appearance/course-layout';
+import type { MessageKey } from '../i18n/catalog';
+import { isContentFormat, type ContentFormat } from './rich-text';
 import { reportSessionResponse } from './session-navigation';
 import { UiError } from './ui-error';
-import type { MessageKey } from '../i18n/catalog';
 export type { CourseLayoutDocument, CourseSectionKey };
 export interface CourseLayout extends CourseLayoutDocument {
   version: number;
@@ -15,6 +16,7 @@ export interface CourseUnit {
   id: string;
   title: string;
   content: string;
+  format?: ContentFormat;
   state: 'draft' | 'published' | 'archived';
   version: number;
   createdAt: string;
@@ -54,6 +56,7 @@ function unit(v: unknown): v is CourseUnit {
     typeof u.title === 'string' &&
     u.title.length >= 2 &&
     u.title.length <= 160 &&
+    isContentFormat(u.format) &&
     typeof u.content === 'string' &&
     u.content.length > 0 &&
     u.content.length <= 8000 &&
@@ -147,7 +150,7 @@ export async function readUnits(
 export async function saveUnit(
   id: string,
   row: CourseUnit | null,
-  input: { title: string; content: string; state: CourseUnit['state'] },
+  input: { title: string; content: string; state: CourseUnit['state']; format?: ContentFormat },
 ) {
   const r = (await request(
     id,

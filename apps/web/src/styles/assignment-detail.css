@@ -1,0 +1,41 @@
+.assignment-heading {
+  margin-block-end: var(--space-8);
+}
+.assignment-heading > .ap3-activity-mark {
+  margin-block-end: var(--space-4);
+}
+.assignment-detail-dialog.workspace-dialog {
+  width: min(70rem, calc(100vw - 2rem));
+}
+.assignment-detail-close {
+  display: flex;
+  justify-content: flex-end;
+}
+.assignment-detail-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.4fr) minmax(16rem, 0.8fr);
+  gap: var(--space-12);
+}
+.assignment-detail-grid > * {
+  min-width: 0;
+}
+.assignment-detail-grid section {
+  max-width: 45rem;
+  overflow-wrap: anywhere;
+}
+.assignment-detail-grid dl {
+  margin: 0;
+}
+.assignment-detail-grid dt {
+  color: var(--color-muted);
+  margin-block-start: var(--space-4);
+}
+.assignment-detail-grid dd {
+  margin: 0;
+}
+@media (max-width: 48rem) {
+  .assignment-detail-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-6);
+  }
+}

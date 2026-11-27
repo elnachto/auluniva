@@ -1,14 +1,8 @@
 'use client';
-import { useEffect, useRef, useState, type FormEvent } from 'react';
-import {
-  readAnnouncements,
-  saveAnnouncement,
-  type CourseAnnouncement,
-  type AnnouncementPage,
-} from '../lib/announcement-client';
-import { useLocale } from '../i18n/locale-provider';
-import { errorKey } from '../lib/ui-error';
-import type { MessageKey } from '../i18n/catalog';
+import { RichContent } from './rich-content';
+
+import { CourseAnnouncementsDialog } from './course-announcements-dialog';
+import { useCourseAnnouncements } from './use-course-announcements';
 
 export function CourseAnnouncements({
   courseId,
@@ -23,103 +17,23 @@ export function CourseAnnouncements({
   onAccessLost: () => void;
   title?: string;
 }) {
-  const { t, locale } = useLocale();
-  const date = (value: string, options: Intl.DateTimeFormatOptions) =>
-    new Intl.DateTimeFormat(locale, options).format(new Date(value));
-  const [page, setPage] = useState<AnnouncementPage | null>(null),
-    [after, setAfter] = useState<string | null>(null),
-    [attempt, setAttempt] = useState(0);
-  const [loading, setLoading] = useState(true),
-    [busy, setBusy] = useState(false),
-    [blocked, setBlocked] = useState(false),
-    [saved, setSaved] = useState(false),
-    [error, setError] = useState<MessageKey | null>(null);
-  const [editor, setEditor] = useState<{ row: CourseAnnouncement | null } | null>(null),
-    [draft, setDraft] = useState({ title: '', body: '', active: true });
-  const dialog = useRef<HTMLDialogElement>(null),
-    first = useRef<HTMLInputElement>(null),
-    opener = useRef('announcement-add'),
-    restore = useRef(false);
-  const managing = mayManage && !publishedOnly;
-  useEffect(() => {
-    const abort = new AbortController();
-    setLoading(true);
-    setPage(null);
-    setError(null);
-    void readAnnouncements(courseId, after, publishedOnly, abort.signal)
-      .then((r) => {
-        if (!abort.signal.aborted) setPage(r);
-      })
-      .catch((e) => {
-        if (!abort.signal.aborted) setError(errorKey(e));
-      })
-      .finally(() => {
-        if (!abort.signal.aborted) setLoading(false);
-      });
-    return () => abort.abort();
-  }, [courseId, after, publishedOnly, attempt]);
-  useEffect(() => {
-    if (editor) {
-      dialog.current?.showModal();
-      first.current?.focus();
-    } else dialog.current?.close();
-  }, [editor]);
-  useEffect(() => {
-    if (!editor && !loading && page && restore.current) {
-      (
-        document.getElementById(opener.current) ?? document.getElementById('announcement-add')
-      )?.focus();
-      restore.current = false;
-    }
-  }, [editor, loading, page]);
-  function open(button: HTMLElement, row: CourseAnnouncement | null) {
-    opener.current = button.id;
-    restore.current = false;
-    setEditor({ row });
-    setDraft({ title: row?.title ?? '', body: row?.body ?? '', active: row?.active ?? true });
-    setError(null);
-    setBlocked(false);
-    setSaved(false);
-  }
-  function close() {
-    if (busy) return;
-    setEditor(null);
-    setDraft({ title: '', body: '', active: true });
-    setError(null);
-    setBlocked(false);
-    restore.current = true;
-  }
-  function refresh() {
-    setPage(null);
-    setLoading(true);
-    setEditor(null);
-    setDraft({ title: '', body: '', active: true });
-    setAfter(null);
-    setAttempt((v) => v + 1);
-    restore.current = true;
-  }
-  async function submit(e: FormEvent) {
-    e.preventDefault();
-    if (!editor || busy || blocked) return;
-    setBusy(true);
-    setError(null);
-    try {
-      await saveAnnouncement(courseId, editor.row, draft);
-      setSaved(true);
-      refresh();
-    } catch (e) {
-      const key = errorKey(e);
-      setError(key);
-      if (['announcement.conflict', 'error.unconfirmed'].includes(key)) setBlocked(true);
-      if (['error.access', 'announcement.unavailable'].includes(key)) {
-        setEditor(null);
-        setPage(null);
-        onAccessLost();
-      }
-    } finally {
-      setBusy(false);
-    }
-  }
+  const model = useCourseAnnouncements({ courseId, mayManage, publishedOnly, onAccessLost, title });
+  const {
+    t,
+    date,
+    page,
+    after,
+    setAfter,
+    setAttempt,
+    loading,
+    busy,
+    saved,
+    setSaved,
+    error,
+    editor,
+    managing,
+    open,
+  } = model;
   return (
     <section
       id="course-announcements"
@@ -164,7 +78,7 @@ export function CourseAnnouncements({
                   )}
                 </div>
                 <h3 id={'announcement-' + a.id}>{a.title}</h3>
-                <p className="course-message-body">{a.body}</p>
+                <RichContent value={a.body} format={a.format} />
                 {a.version > 1 && (
                   <p className="course-helper">
                     {t('announcement.updated', {
@@ -238,107 +152,7 @@ export function CourseAnnouncements({
       >
         {t('account.refresh')}
       </button>
-      <dialog
-        ref={dialog}
-        className="workspace-dialog responsibility-dialog"
-        aria-labelledby="announcement-editor"
-        aria-describedby="announcement-editor-help"
-        onCancel={(e) => {
-          e.preventDefault();
-          close();
-        }}
-      >
-        {editor && (
-          <>
-            <div className="workspace-dialog-heading">
-              <h2 id="announcement-editor">
-                {t(editor.row ? 'announcement.edit' : 'announcement.new')}
-              </h2>
-              <button
-                className="workspace-dialog-close"
-                type="button"
-                disabled={busy}
-                aria-label={t('organization.close')}
-                onClick={close}
-              >
-                <span aria-hidden="true">×</span>
-              </button>
-            </div>
-            <p id="announcement-editor-help" className="responsibility-context">
-              {t('announcement.shared')}
-            </p>
-            <form className="institution-form" onSubmit={submit}>
-              <div className="institution-field">
-                <label htmlFor="announcement-name">{t('announcement.subject')}</label>
-                <input
-                  ref={first}
-                  id="announcement-name"
-                  required
-                  minLength={2}
-                  maxLength={160}
-                  value={draft.title}
-                  disabled={busy}
-                  onChange={(e) => setDraft((v) => ({ ...v, title: e.target.value }))}
-                />
-              </div>
-              <div className="institution-field">
-                <label htmlFor="announcement-body">{t('announcement.message')}</label>
-                <textarea
-                  id="announcement-body"
-                  rows={7}
-                  required
-                  maxLength={8000}
-                  value={draft.body}
-                  disabled={busy}
-                  onChange={(e) => setDraft((v) => ({ ...v, body: e.target.value }))}
-                />
-              </div>
-              {editor.row ? (
-                <label className="workspace-check">
-                  <input
-                    type="checkbox"
-                    checked={draft.active}
-                    disabled={busy}
-                    onChange={(e) => setDraft((v) => ({ ...v, active: e.target.checked }))}
-                  />
-                  <span>{t('announcement.visible')}</span>
-                </label>
-              ) : (
-                <p className="teacher-note">{t('announcement.publishHelp')}</p>
-              )}
-              {editor.row && <p className="teacher-note">{t('announcement.archiveHelp')}</p>}
-              {error && (
-                <p className="status-message" data-state="unavailable" role="alert">
-                  {t(error)}
-                </p>
-              )}
-              <div className="unit-form-actions">
-                <button className="check-button" type="submit" disabled={busy || blocked}>
-                  {t(busy ? 'account.wait' : editor.row ? 'academic.save' : 'announcement.publish')}
-                </button>
-                <button
-                  className="institution-refresh"
-                  type="button"
-                  disabled={busy}
-                  onClick={close}
-                >
-                  {t('organization.cancel')}
-                </button>
-                {blocked && (
-                  <button
-                    className="institution-refresh"
-                    type="button"
-                    disabled={busy}
-                    onClick={refresh}
-                  >
-                    {t('account.refresh')}
-                  </button>
-                )}
-              </div>
-            </form>
-          </>
-        )}
-      </dialog>
+      <CourseAnnouncementsDialog model={model} />
     </section>
   );
 }

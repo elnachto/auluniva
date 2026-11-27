@@ -1,17 +1,14 @@
 'use client';
-import { useSession } from './session-provider';
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
-import { can, type AccountSession } from '../lib/identity-client';
-import { readCourse, type Course } from '../lib/course-client';
-import { errorKey } from '../lib/ui-error';
 import type { MessageKey } from '../i18n/catalog';
 import { useLocale } from '../i18n/locale-provider';
+import { readCourse, type Course } from '../lib/course-client';
+import { type AccountSession } from '../lib/identity-client';
+import { errorKey } from '../lib/ui-error';
+import { CourseManagement } from './course-management';
 import { CourseWorkspace } from './course-workspace';
-
-import { CoursePresentationEditor } from './course-presentation-editor';
-import { CourseEnrollments } from './course-enrollments';
-import { CourseTeachingAccess } from './course-teaching-access';
+import { useSession } from './session-provider';
 
 export function CourseDetail({
   id,
@@ -23,7 +20,7 @@ export function CourseDetail({
   studentAccess?: boolean;
 }) {
   const { session: currentSession, loading: sessionLoading } = useSession();
-  const { t, date } = useLocale();
+  const { t } = useLocale();
   const [course, setCourse] = useState<Course | null>(null);
   const [session, setSession] = useState<AccountSession | null>(null);
   const [loading, setLoading] = useState(true);
@@ -112,39 +109,36 @@ export function CourseDetail({
           <p>{t('course.codeValue', { code: course.code })}</p>
         </div>
       </header>
-      {!reading && course.permissions.includes('course:update') && (
-        <CoursePresentationEditor
+
+      {reading ? (
+        <CourseWorkspace
           course={course}
+          reading={reading}
+          canWrite={
+            studentAccess &&
+            session.role === 'student' &&
+            session.permissions.includes('submission:write')
+          }
+          onAccessLost={() => {
+            setCourse(null);
+            setAttempt((v) => v + 1);
+          }}
+        />
+      ) : (
+        <CourseManagement
+          course={course}
+          session={session}
           onSaved={setCourse}
           onRefresh={() => {
             setCourse(null);
             setAttempt((v) => v + 1);
           }}
+          onAccessLost={() => {
+            setCourse(null);
+            setAttempt((v) => v + 1);
+          }}
         />
       )}
-      <CourseWorkspace
-        course={course}
-        reading={reading}
-        canWrite={
-          studentAccess &&
-          session.role === 'student' &&
-          session.permissions.includes('submission:write')
-        }
-        onAccessLost={() => {
-          setCourse(null);
-          setAttempt((v) => v + 1);
-        }}
-      />
-      {!reading && course.permissions.includes('course:preview') && (
-        <div className="course-preview-actions">
-          <Link className="institution-refresh" href={url + '/vista-estudiante'}>
-            {t('course.previewOpen')}
-          </Link>
-          <p className="course-helper">{t('course.createdAt', { date: date(course.createdAt) })}</p>
-        </div>
-      )}
-      {!reading && can(session, 'teaching:manage') && <CourseTeachingAccess courseId={course.id} />}
-      {!reading && can(session, 'student:manage') && <CourseEnrollments courseId={course.id} />}
     </div>
   );
 }

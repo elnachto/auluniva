@@ -1,7 +1,8 @@
 import { isSchedule, type AssignmentSchedule, type ReceptionState } from '@auluniva/scheduling';
+import { isAssignmentDate } from './assignment-date';
+import { isContentFormat, type ContentFormat } from './rich-text';
 import { reportSessionResponse } from './session-navigation';
 import { UiError } from './ui-error';
-import { isAssignmentDate } from './assignment-date';
 export type AssignmentState = 'draft' | 'published' | 'archived';
 export interface AssignmentUnit {
   id: string;
@@ -12,6 +13,7 @@ export interface CourseAssignment {
   id: string;
   title: string;
   instructions: string;
+  format?: ContentFormat;
   dueDate: string | null;
   acceptingResponses: boolean;
   schedule: AssignmentSchedule | null;
@@ -48,6 +50,7 @@ function assignment(v: unknown): v is CourseAssignment {
     typeof a.title === 'string' &&
     a.title.length >= 2 &&
     a.title.length <= 160 &&
+    isContentFormat(a.format) &&
     typeof a.instructions === 'string' &&
     a.instructions.length > 0 &&
     a.instructions.length <= 8000 &&
@@ -164,6 +167,7 @@ export async function saveAssignment(
   draft: {
     title: string;
     instructions: string;
+    format?: ContentFormat;
     dueDate: string;
     state: AssignmentState;
     unitId: string | null;

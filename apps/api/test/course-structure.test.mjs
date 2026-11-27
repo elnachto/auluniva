@@ -651,6 +651,26 @@ describe('Estructura modular y unidades', { concurrency: false }, () => {
     );
     assert.equal((await request(base() + '/units', 'GET', undefined, student)).status, 401);
   });
+  test('HTML de unidad se limpia y requiere permiso de estructura', async () => {
+    const data = {
+      title: 'Rich unit',
+      content: '<p onmouseover="x()">Safe <strong>unit</strong></p>',
+      state: 'published',
+      format: 'html',
+    };
+    assert.equal((await request(base() + '/units', 'POST', data, '')).status, 401);
+    assert.equal((await request(base() + '/units', 'POST', data, reader)).status, 403);
+    const row = (await json(await request(base() + '/units', 'POST', data), 201)).unit;
+    assert.equal(row.content, '<p>Safe <strong>unit</strong></p>');
+    assert.equal(row.format, 'html');
+    const stored = (
+      await owner.query('SELECT content,content_format FROM auluniva.course_units WHERE id=$1', [
+        row.id,
+      ])
+    ).rows[0];
+    assert.equal(stored.content, row.content);
+    assert.equal(stored.content_format, 'html');
+  });
 });
 const input = {
   title: 'Una pregunta para investigar',

@@ -15,6 +15,7 @@ interface Assignment extends ScheduleRow {
   version: number;
   title: string;
   instructions: string;
+  content_format: 'plain' | 'html';
   due_date: string | null;
   accepting_responses: boolean;
 }
@@ -48,6 +49,7 @@ interface ResponseRow {
   assignment_version: number;
   snapshot_title: string;
   snapshot_instructions: string;
+  snapshot_content_format: 'plain' | 'html';
   snapshot_due_date: string | null;
   snapshot_time_zone: string | null;
   snapshot_due_at: Date | null;
@@ -59,7 +61,7 @@ interface ResponseRow {
   student_name?: string;
 }
 const columns =
-  's.id,s.body,s.state,s.assignment_version,s.snapshot_title,s.snapshot_instructions,s.snapshot_due_date::text,s.version,s.submitted_at,s.updated_at,s.snapshot_time_zone,s.snapshot_due_at,s.snapshot_cutoff_at,s.timing_status';
+  's.id,s.body,s.state,s.assignment_version,s.snapshot_title,s.snapshot_instructions,s.snapshot_content_format,s.snapshot_due_date::text,s.version,s.submitted_at,s.updated_at,s.snapshot_time_zone,s.snapshot_due_at,s.snapshot_cutoff_at,s.timing_status';
 const project = (s: ResponseRow) => ({
   id: s.id,
   body: s.body,
@@ -72,6 +74,7 @@ const project = (s: ResponseRow) => ({
     version: s.assignment_version,
     title: s.snapshot_title,
     instructions: s.snapshot_instructions,
+    format: s.snapshot_content_format,
     dueDate: s.snapshot_due_date,
     schedule: scheduleProjection({
       time_zone: s.snapshot_time_zone,
@@ -97,7 +100,7 @@ export class SubmissionsService {
   ) {
     const a = (
       await c.query<Assignment>(
-        `SELECT a.version,a.title,a.instructions,a.due_date::text,a.accepting_responses,a.time_zone,a.due_at,a.cutoff_at,${receptionSQL('a')} AS reception,statement_timestamp() AS server_now FROM auluniva.course_assignments a
+        `SELECT a.version,a.title,a.instructions,a.content_format,a.due_date::text,a.accepting_responses,a.time_zone,a.due_at,a.cutoff_at,${receptionSQL('a')} AS reception,statement_timestamp() AS server_now FROM auluniva.course_assignments a
    LEFT JOIN auluniva.course_units u ON (u.institution_id,u.course_id,u.id)=(a.institution_id,a.course_id,a.unit_id)
    WHERE a.institution_id=$1 AND a.course_id=$2 AND a.id=$3 AND (NOT $4::boolean OR (a.state='published' AND (a.unit_id IS NULL OR u.state='published')))`,
         [i, courseId, id, published],
@@ -154,6 +157,7 @@ export class SubmissionsService {
           version: a.version,
           title: a.title,
           instructions: a.instructions,
+          format: a.content_format,
           dueDate: a.due_date,
           schedule: scheduleProjection(a),
         },
@@ -184,7 +188,7 @@ export class SubmissionsService {
         ? (
             await c.query<{ id: string }>(
               `WITH moment AS MATERIALIZED(SELECT clock_timestamp() AS at)
-    UPDATE auluniva.assignment_submissions s SET body=$5,assignment_version=a.version,snapshot_title=a.title,snapshot_instructions=a.instructions,snapshot_due_date=a.due_date,snapshot_time_zone=a.time_zone,snapshot_due_at=a.due_at,snapshot_cutoff_at=a.cutoff_at,version=s.version+1,updated_at=moment.at
+    UPDATE auluniva.assignment_submissions s SET body=$5,assignment_version=a.version,snapshot_title=a.title,snapshot_instructions=a.instructions,snapshot_content_format=a.content_format,snapshot_due_date=a.due_date,snapshot_time_zone=a.time_zone,snapshot_due_at=a.due_at,snapshot_cutoff_at=a.cutoff_at,version=s.version+1,updated_at=moment.at
     FROM auluniva.course_assignments a CROSS JOIN moment WHERE s.institution_id=$1 AND s.course_id=$2 AND s.assignment_id=$3 AND s.account_id=$4 AND s.state='draft'
     AND (a.institution_id,a.course_id,a.id)=(s.institution_id,s.course_id,s.assignment_id) AND a.accepting_responses AND (a.cutoff_at IS NULL OR moment.at<a.cutoff_at) RETURNING s.id`,
               [i, courseId, id, account, input.body],
@@ -193,8 +197,8 @@ export class SubmissionsService {
         : (
             await c.query<{ id: string }>(
               `WITH moment AS MATERIALIZED(SELECT clock_timestamp() AS at)
-    INSERT INTO auluniva.assignment_submissions(institution_id,course_id,assignment_id,account_id,user_id,body,state,assignment_version,snapshot_title,snapshot_instructions,snapshot_due_date,snapshot_time_zone,snapshot_due_at,snapshot_cutoff_at,created_at,updated_at)
-    SELECT a.institution_id,a.course_id,a.id,$4,$5,$6,'draft',a.version,a.title,a.instructions,a.due_date,a.time_zone,a.due_at,a.cutoff_at,moment.at,moment.at FROM auluniva.course_assignments a CROSS JOIN moment
+    INSERT INTO auluniva.assignment_submissions(institution_id,course_id,assignment_id,account_id,user_id,body,state,assignment_version,snapshot_title,snapshot_instructions,snapshot_content_format,snapshot_due_date,snapshot_time_zone,snapshot_due_at,snapshot_cutoff_at,created_at,updated_at)
+    SELECT a.institution_id,a.course_id,a.id,$4,$5,$6,'draft',a.version,a.title,a.instructions,a.content_format,a.due_date,a.time_zone,a.due_at,a.cutoff_at,moment.at,moment.at FROM auluniva.course_assignments a CROSS JOIN moment
     WHERE a.institution_id=$1 AND a.course_id=$2 AND a.id=$3 AND a.accepting_responses AND (a.cutoff_at IS NULL OR moment.at<a.cutoff_at) RETURNING id`,
               [i, courseId, id, account, u, input.body],
             )
@@ -303,6 +307,41 @@ export class SubmissionsService {
       },
     );
   }
+  readReceived(token: string, courseId: string, assignmentId: string, submissionId: string) {
+    return this.courses.withCourseAccess(
+      token,
+      courseId,
+      'submission:review',
+      false,
+      async (client, institution) => {
+        await this.assignment(client, institution, courseId, assignmentId, false);
+        const row = (
+          await client.query<ResponseRow>(
+            `SELECT ${columns},person.name AS student_name
+        FROM auluniva.assignment_submissions s JOIN auluniva.users person ON person.id=s.user_id
+        WHERE s.institution_id=$1 AND s.course_id=$2 AND s.assignment_id=$3 AND s.id=$4 AND s.state='submitted'`,
+            [institution, courseId, assignmentId, submissionId],
+          )
+        ).rows[0];
+        if (!row) throw new NotFoundException({ errorCode: 'ASSIGNMENT_UNAVAILABLE' });
+        return {
+          submission: {
+            ...project(row),
+            studentName: row.student_name!,
+            feedback: await this.feedback(
+              client,
+              institution,
+              courseId,
+              assignmentId,
+              submissionId,
+            ),
+            grade: await this.grade(client, institution, courseId, assignmentId, submissionId),
+          },
+        };
+      },
+    );
+  }
+
   private async latestGrades(
     client: PoolClient,
     institution: string,
