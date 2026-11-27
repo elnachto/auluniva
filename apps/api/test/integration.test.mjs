@@ -488,33 +488,29 @@ describe('Integración con PostgreSQL real por HTTP', { concurrency: false }, ()
     assert.equal(mine.finalPercent, 81);
   });
 
-  test(
-    'Mis notas respeta la política de resultados que oculta el puntaje',
-    { todo: 'gradebook/me devuelve el puntaje aunque el cuestionario use resultsPolicy never' },
-    async () => {
-      const quiz = await post(
-        base + '/quizzes',
-        { title: 'Resultados ocultos', state: 'published', resultsPolicy: 'never' },
+  test('Mis notas respeta la política de resultados que oculta el puntaje', async () => {
+    const quiz = await post(
+      base + '/quizzes',
+      { title: 'Resultados ocultos', state: 'published', resultsPolicy: 'never' },
+      cast.teacher,
+    );
+    const path = base + '/quizzes/' + quiz.id;
+    await h.json(
+      await h.req(
+        path + '/items',
+        'PUT',
+        { items: [{ questionId: state.questions[0].id }] },
         cast.teacher,
-      );
-      const path = base + '/quizzes/' + quiz.id;
-      await h.json(
-        await h.req(
-          path + '/items',
-          'PUT',
-          { items: [{ questionId: state.questions[0].id }] },
-          cast.teacher,
-        ),
-        200,
-      );
-      const started = await post(path + '/attempts', {}, cast.ana);
-      const answerPath = `${path}/attempts/${started.attempt.id}/answers/${state.questions[0].id}`;
-      await h.json(await h.req(answerPath, 'PATCH', { optionId: 'a' }, cast.ana), 200);
-      const result = await post(`${path}/attempts/${started.attempt.id}/submit`, {}, cast.ana);
-      assert.equal(result.score, null);
-      const mine = await get(base + '/gradebook/me', cast.ana);
-      const cell = mine.items.find((i) => i.id === quiz.id).cell;
-      assert.equal(cell.scoreUnits, null);
-    },
-  );
+      ),
+      200,
+    );
+    const started = await post(path + '/attempts', {}, cast.ana);
+    const answerPath = `${path}/attempts/${started.attempt.id}/answers/${state.questions[0].id}`;
+    await h.json(await h.req(answerPath, 'PATCH', { optionId: 'a' }, cast.ana), 200);
+    const result = await post(`${path}/attempts/${started.attempt.id}/submit`, {}, cast.ana);
+    assert.equal(result.score, null);
+    const mine = await get(base + '/gradebook/me', cast.ana);
+    const cell = mine.items.find((i) => i.id === quiz.id).cell;
+    assert.equal(cell.scoreUnits, null);
+  });
 });

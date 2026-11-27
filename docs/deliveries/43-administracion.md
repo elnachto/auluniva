@@ -264,26 +264,25 @@ curso, comprobando que nada cambió.
 
 ### Resultado (27 de noviembre de 2026): la suite está en rojo
 
-9 correctas, 1 fallo real y 1 `todo`.
+Sobre `origin/main` en `ce7701d` ya integrado: 10 correctas y 1 fallo real.
 
 1. **Fallo · calificar ensayos no funciona.** `POST .../essays/:questionId/grade`
    responde 503. PostgreSQL: `42P08 inconsistent types deduced for parameter $6` en
    `QuizzesService.gradeEssay` (`awarded_units=$6, is_correct=($6 >= $7)`). La
    sentencia no se puede preparar, así que afecta a cualquier instalación. Arreglo
-   comprobado temporalmente sobre `dist` (la prueba pasa): `$6::int` y
+   comprobado temporalmente sobre `dist` (la prueba pasaba): `$6::int` y
    `($6::int >= $7::int)`. No se cambió el código fuente: cuestionarios es zona de
    Gemini.
-2. **`todo` · «Mis notas» ignora la política de resultados.** Con
-   `resultsPolicy: never`, el envío no revela el puntaje pero `GET gradebook/me`
-   devuelve 1000. `quiz-grades.source.ts` no consulta la política (tampoco para
-   `after_close` antes del cierre, esto último visto en el código, sin prueba).
-   Requiere decidir si es un fallo o el comportamiento querido.
+2. Resuelto en main (`8a7b422`): «Mis notas» mostraba el puntaje de un cuestionario
+   con `resultsPolicy: never`. La suite lo reprodujo antes de integrar y ahora lo
+   protege como prueba normal. `after_close` no tiene prueba propia.
 3. Observado en el código, sin prueba: `gradebook/me` llamado por personal con
    permiso de calificar devuelve las notas del primer estudiante como propias; y un
    intento con ensayo pendiente aparece en el libro con la nota parcial.
 
-Las suites `test:admin` y `test:editor`, que comparten el arnés modificado, siguen
-en verde (7/7 y 7/7 en API).
+Tras integrar main: typecheck y lint correctos; admin 7/7 y 11/11, editor 7/7 y
+4/4, files 8/8, gradebook 4/4, forums 4/4, notifications 3/3, quizzes 6/6 y web
+84/84. No se ejecutaron las suites de Swagger ni `tests/repo` que trajo main.
 
 ### Archivos
 

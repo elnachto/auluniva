@@ -3349,3 +3349,7 @@ real: calificar un ensayo devuelve 503 (PostgreSQL 42P08 en `gradeEssay`), invis
 para las pruebas con dobles. El todo: «Mis notas» muestra puntajes ocultos por la
 política del cuestionario. Sin cambios en zonas de Gemini. El seed ya crea foros.
 Sin bases ni carpetas temporales restantes. Detalle en entrega 43.
+
+Tras integrar `origin/main` (`ce7701d`): el puntaje oculto en «Mis notas» ya está
+corregido en main y la prueba pasó a ser normal. Integración 10/11; sigue el fallo
+al calificar ensayos.
