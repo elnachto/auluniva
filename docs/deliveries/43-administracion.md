@@ -385,3 +385,8 @@ Tras integrar main: typecheck y lint correctos; admin 7/7 y 11/11, editor 7/7 y
 - docs/decisions/0040-administration-at-scale.md: Markdown: decisiones del bloque.
 - docs/deliveries/43-administracion.md: Markdown: esta entrega.
 - docs/development-journal.md: Markdown: registro de la ronda.
+
+## Actualización posterior
+
+El fallo al calificar ensayos descrito en «Pruebas de integración» se corrigió con
+permiso del orquestador: `test:integration` pasa 11/11.

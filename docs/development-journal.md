@@ -3361,3 +3361,10 @@ Docentes. Migración 1796200200000. `test:passwords` 8/8 y 6/6. Integración sig
 10/11 por el ensayo (503) y `swagger-http` falla por una carrera de arranque ajena a
 esta entrega. Pendiente de permiso: ensayo en cuestionarios y título de `/cuenta`
 en el shell. Detalle en entrega 46.
+
+## 27 de noviembre de 2026 · Ensayos, proxy y recuperación (Claude)
+
+Corregido el 503 al calificar ensayos (integración 11/11), título de `/cuenta` y
+carrera de `swagger-http`. Nuevos `TRUST_PROXY` y `pnpm admin:reset-password`.
+PostgreSQL 306/306 y `test:unit` correcto. Sin verificar con Caddy real ni con
+`docker compose run`. El menú móvil queda para Gemini.

@@ -576,4 +576,6 @@ administración emite para estudiantes y docentes enlaces de un solo uso con 72 
 de validez; se guarda su hash, quién lo generó y cuándo. Ambos consumos limitan
 intentos. El rol de la aplicación no actualiza contraseñas directamente. Sustituye
 lo indicado antes sobre la falta de cambio de contraseña. Sigue sin haber correo,
-MFA ni recuperación para la administración. Detalle y límites en la entrega 46.
+MFA. La administración se recupera por consola con `pnpm admin:reset-password`.
+Detrás de un único proxy propio puede activarse `TRUST_PROXY` para limitar por la
+dirección real; apagado, `X-Forwarded-For` se ignora. Detalle en la entrega 46.

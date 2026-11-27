@@ -55,20 +55,42 @@ Aplicar la migración (`pnpm db:migrate`).
 
 ## Limitaciones
 
-- Si la **administración** olvida su contraseña sigue haciendo falta mantenimiento
-  sobre la base. Las cuentas de responsables de área pueden cambiar la suya, pero no
-  hay «Restablecer acceso» para ellas.
-- No se envían correos y la auditoría no se muestra en pantalla.
+- Las cuentas de responsables de área pueden cambiar su contraseña, pero no hay
+  «Restablecer acceso» para ellas en la aplicación.
+- No se envían correos y la auditoría de enlaces no se muestra en pantalla.
 - Generar enlaces no tiene límite propio (solo lo hace la administración).
-- El límite por dirección se comparte con el login. Detrás de un proxy, todas las
-  personas comparten esa dirección (ya ocurría con el login).
-- Al llegar a `/cuenta` navegando dentro de la aplicación, la pestaña muestra «Sedes
-  y áreas»: falta un caso en el título del shell, que solo podía recibir el enlace.
-- En el menú móvil «Inicio» y «Cursos» se solapan a 375 px; ocurre igual sin el
-  enlace nuevo y no se modificó.
+- En el menú móvil «Inicio» y «Cursos» se solapan a 375 px; queda para Gemini.
 - Un docente creado sin área no puede editarse con `PATCH teachers/:id` (limitación
   anterior); su acceso sí puede retirarse desde la cuenta.
 - La colección Postman no incluye las rutas nuevas.
+
+## Seguimiento: permisos y tareas posteriores
+
+- Calificar un ensayo ya no responde 503 (`$6::int` y `$7::int` en
+  `quizzes.service.ts`). `test:integration`: 11/11.
+- `/cuenta` tiene título propio en la pestaña, comprobado en Chrome headless
+  navegando desde el nombre.
+- `swagger-http.test.mjs` espera a que la API escuche. Cinco ejecuciones seguidas
+  correctas y `pnpm test:unit` completo en este equipo.
+- `TRUST_PROXY` (apagado por defecto) toma la dirección que añade un único proxy.
+  Activado en `compose.vps.yaml`; ver la guía de despliegue. `pnpm test:proxy` 4/4:
+  sin la variable la cabecera se ignora y falsearla no evita el límite.
+- `pnpm admin:reset-password` recupera una cuenta por consola, revoca sus sesiones y
+  enlaces pendientes y oculta la contraseña. Ver el manual, «Si la administración
+  pierde el acceso». `pnpm test:admin-reset` 4/4.
+
+Resultados finales: 306 pruebas con PostgreSQL sin fallos, `pnpm test:unit`
+correcto, typecheck y lint correctos.
+
+El comando se comprobó en local con `pnpm` contra la base propia usando un correo
+inexistente (sin cambios), y con `docker run` sobre la imagen
+`auluniva-prod-migrate` ya existente, montando el script y `dist` actuales, contra
+una base temporal. **No se ejecutó** `docker compose run` ni se reconstruyó la
+imagen, para no tocar la pila local. La ocultación se probó con una terminal
+simulada, no en una real.
+
+No se probó con un Caddy real: la confianza en su `X-Forwarded-For` se basa en su
+comportamiento documentado. `manual-instalacion.pdf` no se regeneró.
 
 ## Archivos
 
@@ -100,3 +122,12 @@ Aplicar la migración (`pnpm db:migrate`).
 - apps/api/package.json, apps/web/package.json, package.json: JSON/pnpm: `test:passwords`.
 - scripts/test-unit.mjs: JavaScript: clasifica las suites de integración y contraseñas.
 - docs/security.md, docs/development-journal.md, docs/deliveries/46-cuentas-acceso.md: Markdown.
+- apps/api/src/modules/quizzes/quizzes.service.ts: TypeScript/SQL: tipos al calificar ensayos.
+- apps/api/src/main.ts, config/environment.ts: NestJS: `TRUST_PROXY`.
+- apps/api/.env.production.example, compose.vps.yaml: dotenv/Compose: valor por entorno.
+- apps/api/test/proxy-trust.test.mjs: node:test: dirección usada con y sin la variable.
+- apps/api/test/swagger-http.test.mjs: node:test: espera de arranque.
+- apps/api/scripts/reset-password.mjs: Node/pg: comando de recuperación.
+- apps/api/test/admin-reset.test.mjs: node:test/PostgreSQL: comando, rechazos y ocultación.
+- tests/repo/deployment.test.mjs: node:test: la variable solo en el VPS.
+- docs/entrega/despliegue-auluniva-org.md, manual-instalacion.md: Markdown: proxy y recuperación.
