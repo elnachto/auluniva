@@ -163,13 +163,13 @@ git commit -m "feat: autoguardado y revisión de entregas"
 git log -1 --oneline
 ```
 
-## Resto de ronda 1
+## Resto de ronda 1, actualizado por Claude
 
 - Unificar la fecha en el formulario y completar el rediseño de tarea con 3.0.
 - Editor enriquecido en unidades/tareas/anuncios, imágenes y sanitización en
   servidor con pruebas XSS.
-- Archivos/materiales, límite de 25 MB, magic bytes, permisos y adjuntos congelados.
-- Libro de calificaciones con ponderación, CSV BOM/; y Mis notas.
+- Archivos y materiales: transferidos a Gemini; no se implementan en esta rama.
+- Libro de calificaciones y Mis notas: transferidos a Gemini; se preparará solo su enlace.
 - Pestañas Contenido/Personas/Calificaciones/Ajustes sin barra horizontal.
 - Completar B2, ayuda de unidad que cambia con selección y fechas de horario sin
   segundos/GMT. Dividir otros componentes propios al modificarlos.
@@ -213,3 +213,46 @@ git log -1 --oneline
 - docs/development-journal.md: Markdown: continuidad, conflictos resueltos y verificaciones reales.
 - package.json: JSON/pnpm: parser 8.74.0, scripts del aula y normalización de devDependencies duplicadas.
 - pnpm-lock.yaml: YAML/pnpm: resolución del parser y dependencias actualizada por Nachus.
+
+## Punto 1: B2, checkboxes del aula
+
+15 checkboxes usan WorkspaceCheckbox con label obligatorio traducido: plazos,
+recepción, anuncios, matrícula, nueve permisos/estados docentes y secciones del
+curso. Se conservan input nativo, checked, disabled, valor, handler y estructura
+visual. Los campos deshabilitados de lectura siguen deshabilitados; no se alteran
+permisos de API. No hay textos nuevos fuera de los catálogos.
+
+Se separaron controladores, diálogos y selector docente de los componentes
+grandes. Los componentes y hooks modificados quedan por debajo de 250 líneas.
+El horario separa además sus funciones puras de validación en un módulo de lib.
+
+pnpm lint y pnpm typecheck aprobados. Siete pruebas es/en de controles e i18n
+aprobadas, incluidas dos nuevas de checkboxes renderizados con React SSR. La
+comprobación en navegador sigue pendiente de servidor y datos demo.
+
+Comando de commit del punto, tras revisar el diff:
+
+```text
+git add apps/web/src/components apps/web/src/lib/assignment-schedule-draft.ts apps/web/test/workspace-checkbox.test.mjs docs/deliveries/38-aula.md
+git commit -m "fix(aula): nombres accesibles en checkboxes y formularios divididos"
+```
+
+Archivos añadidos por este punto:
+
+- apps/web/src/components/assignment-schedule-fields.tsx: React/TypeScript, campos de horario con nombres accesibles.
+- apps/web/src/components/course-announcements-dialog.tsx: React/TypeScript, formulario de anuncios separado.
+- apps/web/src/components/course-assignments-dialog.tsx: React/TypeScript, formulario de tareas separado.
+- apps/web/src/components/course-enrollments-dialog.tsx: React/TypeScript, formulario de matrícula separado.
+- apps/web/src/components/course-teaching-access-dialog.tsx: React/TypeScript, permisos docentes con nombres explícitos.
+- apps/web/src/components/course-layout-editor.tsx: React/TypeScript, editor de secciones del curso separado.
+- apps/web/src/components/teaching-account-picker.tsx: React/TypeScript, selector docente paginado separado.
+- apps/web/src/components/use-course-announcements.ts: React/TypeScript, estado y acciones de anuncios.
+- apps/web/src/components/use-course-assignments.ts: React/TypeScript, estado y acciones de tareas.
+- apps/web/src/components/use-course-enrollments.ts: React/TypeScript, estado y acciones de matrícula.
+- apps/web/src/components/use-course-teaching-access.ts: React/TypeScript, estado y acciones de permisos docentes.
+- apps/web/src/components/ui/workspace-checkbox.tsx: React/TypeScript, input checkbox nativo con etiqueta accesible obligatoria.
+- apps/web/src/lib/assignment-schedule-draft.ts: TypeScript, creación y validación pura del horario.
+- apps/web/test/workspace-checkbox.test.mjs: node:test/React SSR, nombres, traducciones y estados nativos.
+- apps/web/src/components/assignment-schedule.tsx: React/TypeScript, resumen/recepción y reexportación compatible de campos.
+- apps/web/src/components/course-workspace.tsx: React/TypeScript, delega el editor conservando acciones y foco.
+- docs/deliveries/38-aula.md: Markdown, resultado, alcance revisado y comandos por punto.
