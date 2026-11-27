@@ -220,7 +220,7 @@ Con `PUBLIC_DEMO_ACCOUNTS=true` la portada publica las tres contraseñas inicial
 - `.env.production` (permisos 600) con secretos generados en el servidor. `POSTGRES_DB=auluniva_demo`, `WEB_ORIGIN=https://auluniva.org`, `TRUST_PROXY=true`, `SWAGGER_ENABLED=true`, `PUBLIC_DEMO_ACCOUNTS=false`.
 - Imágenes compiladas en el servidor, 36 migraciones aplicadas, demo sembrada (administración, docente, 6 estudiantes, 3 cursos).
 - Certificados de Let's Encrypt para `auluniva.org` y `www`, válidos hasta el 25 de febrero de 2027; Caddy los renueva.
-- `Strict-Transport-Security: max-age=31536000` en ambos nombres, sin `includeSubDomains` ni `preload`. Solo se actualizó `deploy/Caddyfile` (commit `f832eb2`, posterior a la revisión desplegada), validado antes y recargado sin reiniciar; la copia anterior queda en `deploy/Caddyfile.anterior`. Comprobado desde fuera. Los navegadores recuerdan la cabecera un año: para retirarla hay que servir `max-age=0` mientras HTTPS siga funcionando. Une ese commit a `main` antes de la próxima actualización o se perderá.
+- `Strict-Transport-Security: max-age=31536000` en ambos nombres, sin `includeSubDomains` ni `preload` (commit `f832eb2`), comprobado desde fuera. **El repositorio ya tiene otro valor** (seis meses con `includeSubDomains`, commit `f430a18`) que todavía no está en el servidor: ver «HSTS: pendiente de aprobación».
 
 ### Comprobado desde fuera
 
@@ -234,7 +234,7 @@ Con `PUBLIC_DEMO_ACCOUNTS=true` la portada publica las tres contraseñas inicial
 
 - Cambiar las contraseñas de administración y docencia (sección 4) y entrar con la cuenta de estudiante: lo hace la persona responsable.
 - No se reinició el servidor después de levantar la aplicación.
-- No se probaron la actualización, la vuelta atrás, el reinicio de la demo ni la restauración de un respaldo en este servidor.
+- En el servidor no se han probado la actualización, la vuelta atrás, el reinicio de la demo, la restauración ni la copia de respaldos con `scp`. Sí en el simulacro local descrito abajo.
 
 ### Comandos de operación
 
@@ -246,15 +246,19 @@ cd /opt/auluniva
 C="docker compose -f compose.prod.yaml -f compose.vps.yaml --env-file .env.production"
 ```
 
-**Estado y registros** (en el servidor):
+#### Estado, registros y reinicios
 
 ```bash
 $C ps
 $C logs --tail 100 -f api web caddy
 curl -s http://127.0.0.1:3000/api/v1/health/ready
+$C restart
+$C up -d --wait
 ```
 
-**Respaldo** (en el servidor; los comandos devuelven datos, comprobado sin guardar archivos):
+Los contenedores usan `restart: unless-stopped`: si el proceso principal cae, Docker los levanta solo. Un contenedor detenido a mano con `stop` no vuelve hasta que se inicie. La API arranca aunque la base no esté: responde 503 y se recupera cuando la base vuelve.
+
+#### Respaldo
 
 ```bash
 umask 077; mkdir -p /root/respaldos; marca=$(date +%F-%H%M)
@@ -263,9 +267,41 @@ $C exec -T api tar -cz -C /data/files . > /root/respaldos/archivos-$marca.tar.gz
 ls -lh /root/respaldos
 ```
 
-Copia ambos fuera del servidor con `scp -P 22022 -i ~/.ssh/auluniva_vps root@153.79.249.136:/root/respaldos/* DESTINO` y guarda aparte, en privado, `.env.production`.
+Copia ambos fuera del servidor con `scp -P 22022 -i ~/.ssh/auluniva_vps root@153.79.249.136:/root/respaldos/* DESTINO` y guarda aparte, en privado, `.env.production`. El respaldo contiene las contraseñas (como hash) y las sesiones del momento en que se hizo.
 
-**Actualizar.** El servidor no usa `git pull`: se envía la revisión desde un clon. Haz antes un respaldo. Ejecutar en **Git Bash** (PowerShell corrompe el paquete al canalizarlo), con `main` ya actualizada:
+#### Restaurar sobre la instalación existente
+
+No borra la base actual: la renombra. Sustituye `MARCA` por la del respaldo.
+
+```bash
+$C stop web api
+ahora=$(date +%Y%m%d%H%M)
+$C exec -T -e MARCA=$ahora postgres sh -c 'psql -U "$POSTGRES_USER" -d postgres -v ON_ERROR_STOP=1 -c "ALTER DATABASE \"$POSTGRES_DB\" RENAME TO \"${POSTGRES_DB}_antes_$MARCA\"" -c "CREATE DATABASE \"$POSTGRES_DB\"" -c "GRANT CONNECT ON DATABASE \"$POSTGRES_DB\" TO auluniva_app"' < /dev/null
+$C exec -T postgres sh -c 'pg_restore -U "$POSTGRES_USER" -d "$POSTGRES_DB" --exit-on-error' < /root/respaldos/base-MARCA.dump
+$C run --rm --no-deps -T api tar -xz -C /data/files < /root/respaldos/archivos-MARCA.tar.gz
+$C up -d --wait
+```
+
+Si `pg_restore` falla, no continúes: la base anterior sigue con el nombre `…_antes_`. Los archivos subidos después del respaldo permanecen en el volumen. La base renombrada ocupa espacio; elimínala solo cuando hayas comprobado la restauración.
+
+#### Restaurar en una instalación limpia
+
+En un servidor nuevo, con el código en `/opt/auluniva` y un `.env.production` (los secretos pueden ser nuevos):
+
+```bash
+$C build
+$C up -d --wait postgres
+$C exec -T postgres sh -c 'until pg_isready -h 127.0.0.1 -q; do sleep 1; done'
+$C exec -T postgres sh -c 'pg_restore -U "$POSTGRES_USER" -d "$POSTGRES_DB" --exit-on-error' < /root/respaldos/base-MARCA.dump
+$C run --rm --no-deps -T api tar -xz -C /data/files < /root/respaldos/archivos-MARCA.tar.gz
+$C up -d --wait
+```
+
+Después de cualquier restauración las contraseñas son las del respaldo: **comprueba que las de administración y docencia no sean las iniciales** y cámbialas si lo son.
+
+#### Actualizar
+
+El servidor no usa `git pull`: se envía la revisión desde un clon. Haz antes un respaldo. Ejecutar en **Git Bash** (PowerShell corrompe el paquete al canalizarlo), con `main` ya actualizada:
 
 ```bash
 V="ssh -i ~/.ssh/auluniva_vps -p 22022 root@153.79.249.136"
@@ -276,14 +312,76 @@ $V 'cp -p /opt/auluniva/.env.production /opt/auluniva.nueva/ && mv /opt/auluniva
 $V 'cd /opt/auluniva && C="docker compose -f compose.prod.yaml -f compose.vps.yaml --env-file .env.production" && $C build && $C up -d --wait --force-recreate'
 ```
 
-El nombre de proyecto `auluniva-prod` está fijado en el Compose, así que se conservan base, archivos y certificados. La carpeta anterior queda para consulta, pero las migraciones no se revierten: si hay que volver atrás tras una migración, se necesita el respaldo.
+El nombre de proyecto `auluniva-prod` está fijado en el Compose, así que se conservan base, archivos y certificados. Las migraciones nuevas se aplican solas.
 
-**Reiniciar la demo** (en el servidor, durante una pausa):
+#### Volver a la revisión anterior
+
+En el servidor. Elige la carpeta con `ls -d /opt/auluniva.*`:
+
+```bash
+cd /opt
+mv auluniva auluniva.retirada.$(date +%Y%m%d%H%M)
+mv auluniva.MARCA auluniva
+cd auluniva
+$C build
+$C up -d --wait --force-recreate
+cat REVISION
+```
+
+Las migraciones **no se revierten**. La versión anterior arranca sobre la base ya migrada si las migraciones nuevas solo añaden tablas o columnas opcionales (comprobado con la de contraseñas). Si una migración cambia o elimina algo que la versión anterior usa, además hay que restaurar el respaldo previo a la actualización.
+
+#### Reiniciar la demo
+
+Durante una pausa:
 
 ```bash
 $C run --rm migrate node apps/api/scripts/reset-demo.mjs --yes
 ```
 
-Vuelve a poner las contraseñas iniciales: **repite inmediatamente el cambio de las de administración y docencia**. Se niega a ejecutarse si existe alguna cuenta que no sea de la demo.
+Borra el progreso de la demo y **vuelve a poner las contraseñas iniciales**: repite inmediatamente el cambio de las de administración y docencia.
+
+Si responde «La institución contiene cuentas ajenas a la demo», alguien creó una cuenta y el reinicio no cambia nada. La aplicación no permite eliminar cuentas: restaura sobre la instalación un respaldo anterior a esa cuenta y repite el reinicio. Conviene hacer un respaldo nada más sembrar y cambiar las contraseñas. La alternativa de la sección 4 (proyecto nuevo con `-p`) obliga a añadir ese mismo `-p` a **todos** los comandos de esta sección y no se ha probado.
+
+### HSTS: pendiente de aprobación
+
+Cambia la cabecera del servidor de un año sin subdominios a **seis meses con `includeSubDomains`**, sin `preload`. Antes de aprobarlo confirma que **todos** los subdominios de `auluniva.org` sirven HTTPS (o que no hay ninguno): los navegadores que visiten el sitio rechazarán HTTP en ellos durante seis meses. Sintaxis validada en local con Caddy 2.11.9.
+
+En Git Bash, desde el clon:
+
+```bash
+V="ssh -i ~/.ssh/auluniva_vps -p 22022 root@153.79.249.136"
+# 1. Solo lectura: las dos sumas deben coincidir
+git show f832eb2:deploy/Caddyfile | sha256sum
+$V 'sha256sum /opt/auluniva/deploy/Caddyfile'
+# 2. Subir como archivo nuevo y validar
+git show f430a18:deploy/Caddyfile | $V 'cat > /opt/auluniva/deploy/Caddyfile.nuevo'
+$V 'cd /opt/auluniva && docker compose -f compose.prod.yaml -f compose.vps.yaml --env-file .env.production run --rm --no-deps -T -v /opt/auluniva/deploy/Caddyfile.nuevo:/tmp/Caddyfile:ro caddy caddy validate --config /tmp/Caddyfile --adapter caddyfile < /dev/null'
+# 3. Solo si dice «Valid configuration»: copia, sustitución y recarga sin cortar el servicio
+$V 'cd /opt/auluniva && cp -p deploy/Caddyfile deploy/Caddyfile.anterior && cat deploy/Caddyfile.nuevo > deploy/Caddyfile && rm deploy/Caddyfile.nuevo && docker compose -f compose.prod.yaml -f compose.vps.yaml --env-file .env.production exec -T caddy caddy reload --config /etc/caddy/Caddyfile --adapter caddyfile < /dev/null'
+# 4. Comprobar
+curl -sSI https://auluniva.org | grep -i strict-transport
+curl -sSI https://www.auluniva.org | grep -iE 'strict-transport|location'
+```
+
+Vuelta atrás: `$V 'cd /opt/auluniva && cat deploy/Caddyfile.anterior > deploy/Caddyfile && docker compose -f compose.prod.yaml -f compose.vps.yaml --env-file .env.production exec -T caddy caddy reload --config /etc/caddy/Caddyfile --adapter caddyfile < /dev/null'`. Une `f430a18` a `main` antes de la próxima actualización o se enviará el valor anterior.
+
+### Simulacro local de operaciones (27 de noviembre de 2026)
+
+Con `compose.prod.yaml` en proyectos separados (`auluniva-drill` en 3500 y `auluniva-drill-clean` en 3501), base `auluniva_demo`, `NODE_ENV=development` y sin Caddy ni TLS. No se tocaron las bases ni los contenedores de desarrollo.
+
+| Ensayo | Resultado |
+| --- | --- |
+| Respaldo de base y archivos | Correcto |
+| Actualización de `f1b1afc` a `f430a18` | Aplicó 1 migración; entrega y adjunto del estudiante intactos |
+| Vuelta a `f1b1afc` sobre la base migrada | Arrancó, 0 migraciones aplicadas; datos intactos |
+| Restauración en instalación limpia con secretos nuevos | Entran estudiante, docencia y administración; entrega presente y adjunto idéntico byte a byte |
+| Reinicio de la demo | Borró la entrega y repuso la contraseña inicial de administración |
+| Reinicio con una cuenta ajena | Rechazado sin cambiar nada |
+| Restauración sobre la instalación existente | Datos recuperados, base anterior conservada; el reinicio volvió a funcionar |
+| Caída del proceso de `api`, `web` y `postgres` | Cada uno volvió solo y sano en 6 o 7 segundos |
+| `api` iniciada sin base | 503 y recuperación al volver la base, sin reiniciarla |
+| Cabecera HSTS nueva con un Caddy temporal en HTTP | Presente en portada, API, documentación y redirección de `www` |
+
+**No cubierto:** reinicio del servidor o del servicio Docker (afectaría a otros contenedores), Compose con Caddy y certificados, ni los comandos a través de SSH. El reinicio de la demo se ejecutó con el script de `demo:reset` dentro del contenedor, no con `pnpm demo:reset`, que usa la base de desarrollo.
 
 Referencias oficiales: [Docker en Ubuntu](https://docs.docker.com/engine/install/ubuntu/), [combinación de Compose](https://docs.docker.com/compose/how-tos/multiple-compose-files/merge/), [HTTPS automático de Caddy](https://caddyserver.com/docs/automatic-https), [proxy de Caddy](https://caddyserver.com/docs/caddyfile/directives/reverse_proxy) y [túneles locales con nombre](https://developers.cloudflare.com/tunnel/features/locally-managed-tunnels/create-local-tunnel/).
