@@ -166,6 +166,11 @@ export function CourseMaterialsManager({ courseId }: { courseId: string }) {
               kind="material"
               title={t('files.emptyTitle')}
               description={t('files.emptyBody')}
+              action={
+                <ArrowLink href={`/administracion/cursos/${courseId}`} tone="brand">
+                  {t('course.back')}
+                </ArrowLink>
+              }
             />
           ) : (
             <ul className="ap3-journey-rows">

@@ -136,6 +136,11 @@ export function StudentHome({ session }: { session: AccountSession }) {
             kind="material"
             title={t('studentHome.coursesEmptyTitle')}
             description={t('studentHome.coursesEmptyBody')}
+            action={
+              <ArrowLink href="/aula/calendario" tone="brand">
+                {t('studentHome.viewCalendar')}
+              </ArrowLink>
+            }
           />
         ) : (
           <div className="ap3-student-course-grid">
