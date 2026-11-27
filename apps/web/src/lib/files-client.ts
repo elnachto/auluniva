@@ -136,3 +136,43 @@ export async function deleteCourseMaterial(courseId: string, materialId: string)
   });
   if (!res.ok) throw new Error(`HTTP ${res.status}`);
 }
+
+export async function listSubmissionAttachments(
+  courseId: string,
+  assignmentId: string,
+  submissionId: string,
+  signal?: AbortSignal,
+): Promise<{ frozen: boolean; attachments: UploadedFileRecord[] }> {
+  const res = await fetch(
+    `/api/v1/courses/${courseId}/assignments/${assignmentId}/submissions/${submissionId}/attachments`,
+    { cache: 'no-store', credentials: 'same-origin', signal },
+  );
+  if (!res.ok) throw new Error(`HTTP ${res.status}`);
+  return (await res.json()) as { frozen: boolean; attachments: UploadedFileRecord[] };
+}
+
+export async function setSubmissionAttachments(
+  courseId: string,
+  assignmentId: string,
+  submissionId: string,
+  fileIds: string[],
+): Promise<{ frozen: boolean; attachments: UploadedFileRecord[] }> {
+  const res = await fetch(
+    `/api/v1/courses/${courseId}/assignments/${assignmentId}/submissions/${submissionId}/attachments`,
+    {
+      method: 'PUT',
+      credentials: 'same-origin',
+      headers: { 'Content-Type': 'application/json', 'X-Auluniva-Client': 'web' },
+      body: JSON.stringify({ fileIds }),
+    },
+  );
+  if (!res.ok) {
+    let message = `HTTP ${res.status}`;
+    try {
+      const parsed = (await res.json()) as { message?: string };
+      if (parsed?.message) message = parsed.message;
+    } catch {}
+    throw new Error(message);
+  }
+  return (await res.json()) as { frozen: boolean; attachments: UploadedFileRecord[] };
+}

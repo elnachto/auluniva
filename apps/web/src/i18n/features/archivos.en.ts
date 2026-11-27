@@ -27,4 +27,7 @@ export const archivos: Record<keyof typeof spanish, string> = {
   'files.publishedState': 'Published',
   'files.emptyTitle': 'No materials in this course yet.',
   'files.emptyBody': 'Upload PDF guides, notes, or external links to show them in the course journey.',
+  'files.attachmentsHeading': 'Attachments',
+  'files.attachmentsSaveDraftFirst': 'Write your response or save a draft to attach up to 5 files.',
+  'files.attachmentsFrozenHint': 'Attachments are frozen once the submission is sent.',
 };

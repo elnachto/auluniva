@@ -65,9 +65,19 @@ export function MyAssignmentResponse({
             <ScheduleSummary value={model.mine.assignment.schedule} />
           )}
           {model.sent ? (
-            <SubmissionReceipt submission={model.mine.submission!} focus={receipt} />
+            <SubmissionReceipt
+              courseId={courseId}
+              assignmentId={assignment.id}
+              submission={model.mine.submission!}
+              focus={receipt}
+            />
           ) : (
-            <SubmissionDraftEditor model={model} field={field} />
+            <SubmissionDraftEditor
+              courseId={courseId}
+              assignmentId={assignment.id}
+              model={model}
+              field={field}
+            />
           )}
         </>
       )}

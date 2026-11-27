@@ -2,6 +2,7 @@ import { createHash, randomUUID } from 'node:crypto';
 import type { Readable } from 'node:stream';
 import {
   BadRequestException,
+  ConflictException,
   ForbiddenException,
   Inject,
   Injectable,
@@ -156,8 +157,30 @@ export class FilesService {
       const canManage = course.permissions.includes('course:structure');
       const canReview = course.permissions.includes('submission:review');
 
-      if (row.purpose === 'submission' && row.owner_user_id !== user && !canReview) {
-        throw new ForbiddenException({ errorCode: 'FORBIDDEN', message: 'Sin permiso para descargar esta entrega.' });
+      if (row.purpose === 'submission' && row.owner_user_id !== user) {
+        if (!canReview) {
+          throw new ForbiddenException({
+            errorCode: 'FORBIDDEN',
+            message: 'Sin permiso para descargar esta entrega.',
+          });
+        }
+        const linked = await client.query(
+          `SELECT 1
+           FROM auluniva.submission_attachments a
+           JOIN auluniva.assignment_submissions s
+             ON (s.institution_id, s.course_id, s.assignment_id, s.id)
+              = (a.institution_id, a.course_id, a.assignment_id, a.submission_id)
+           WHERE a.institution_id=$1 AND a.course_id=$2 AND a.file_id=$3
+             AND s.state='submitted'
+           LIMIT 1`,
+          [institution, courseId, fileId],
+        );
+        if (!linked.rowCount) {
+          throw new ForbiddenException({
+            errorCode: 'FORBIDDEN',
+            message: 'Solo se pueden descargar adjuntos de entregas enviadas.',
+          });
+        }
       }
       if (row.purpose === 'material' && !canManage) {
         const visible = await client.query(
@@ -293,6 +316,170 @@ export class FilesService {
       );
       if (!res.rowCount) throw new NotFoundException({ errorCode: 'NOT_FOUND', message: 'Material no encontrado.' });
       return { deleted: true };
+    });
+  }
+
+  listSubmissionAttachments(
+    token: string,
+    courseId: string,
+    assignmentId: string,
+    submissionId: string,
+  ) {
+    if (!UUID_RE.test(assignmentId) || !UUID_RE.test(submissionId)) {
+      throw new BadRequestException({ errorCode: 'INVALID_INPUT', message: 'Identificador inválido.' });
+    }
+    return this.courses.withCourseAccess(token, courseId, 'course:read', false, async (client, institution, user, course) => {
+      const subRes = await client.query<{ id: string; user_id: string; state: 'draft' | 'submitted' }>(
+        `SELECT id, user_id, state
+         FROM auluniva.assignment_submissions
+         WHERE institution_id=$1 AND course_id=$2 AND assignment_id=$3 AND id=$4`,
+        [institution, courseId, assignmentId, submissionId],
+      );
+      if (!subRes.rowCount) {
+        throw new NotFoundException({ errorCode: 'NOT_FOUND', message: 'Entrega no encontrada.' });
+      }
+      const sub = subRes.rows[0];
+      const canReview = course.permissions.includes('submission:review');
+      if (sub.user_id !== user && !(canReview && sub.state === 'submitted')) {
+        throw new ForbiddenException({
+          errorCode: 'FORBIDDEN',
+          message: 'Sin permiso para consultar los adjuntos de esta entrega.',
+        });
+      }
+
+      const rows = (
+        await client.query<StoredFileRow>(
+          `SELECT f.id, f.owner_user_id, f.purpose, f.original_name, f.mime_type, f.byte_size, f.sha256, f.storage_key, f.created_at
+           FROM auluniva.submission_attachments a
+           JOIN auluniva.stored_files f
+             ON (f.institution_id, f.course_id, f.id) = (a.institution_id, a.course_id, a.file_id)
+           WHERE a.institution_id=$1 AND a.course_id=$2 AND a.assignment_id=$3 AND a.submission_id=$4
+           ORDER BY a.position ASC`,
+          [institution, courseId, assignmentId, submissionId],
+        )
+      ).rows;
+
+      return {
+        frozen: sub.state === 'submitted',
+        attachments: rows.map((row) => ({
+          id: row.id,
+          name: row.original_name,
+          mimeType: row.mime_type,
+          byteSize: row.byte_size,
+          purpose: row.purpose,
+          createdAt: row.created_at.toISOString(),
+        })),
+      };
+    });
+  }
+
+  setSubmissionAttachments(
+    token: string,
+    courseId: string,
+    assignmentId: string,
+    submissionId: string,
+    rawFileIds: unknown,
+  ) {
+    if (!UUID_RE.test(assignmentId) || !UUID_RE.test(submissionId)) {
+      throw new BadRequestException({ errorCode: 'INVALID_INPUT', message: 'Identificador inválido.' });
+    }
+    if (!Array.isArray(rawFileIds)) {
+      throw new BadRequestException({ errorCode: 'INVALID_INPUT', message: 'Lista de adjuntos inválida.' });
+    }
+    const uniqueIds: string[] = [];
+    for (const item of rawFileIds) {
+      if (typeof item !== 'string' || !UUID_RE.test(item)) {
+        throw new BadRequestException({ errorCode: 'INVALID_INPUT', message: 'Identificador de archivo inválido.' });
+      }
+      const normalized = item.toLowerCase();
+      if (!uniqueIds.includes(normalized)) uniqueIds.push(normalized);
+    }
+    if (uniqueIds.length > 5) {
+      throw new BadRequestException({
+        errorCode: 'ATTACHMENT_LIMIT',
+        message: 'Solo se permiten hasta 5 archivos adjuntos por entrega.',
+      });
+    }
+
+    return this.courses.withCourseAccess(token, courseId, 'course:read', true, async (client, institution, user) => {
+      const subRes = await client.query<{ id: string; user_id: string; state: 'draft' | 'submitted' }>(
+        `SELECT id, user_id, state
+         FROM auluniva.assignment_submissions
+         WHERE institution_id=$1 AND course_id=$2 AND assignment_id=$3 AND id=$4
+         FOR UPDATE`,
+        [institution, courseId, assignmentId, submissionId],
+      );
+      if (!subRes.rowCount) {
+        throw new NotFoundException({ errorCode: 'NOT_FOUND', message: 'Entrega no encontrada.' });
+      }
+      const sub = subRes.rows[0];
+      if (sub.user_id !== user) {
+        throw new ForbiddenException({
+          errorCode: 'FORBIDDEN',
+          message: 'Solo puedes modificar los adjuntos de tu propia entrega.',
+        });
+      }
+      if (sub.state === 'submitted') {
+        throw new ConflictException({
+          errorCode: 'SUBMISSION_FROZEN',
+          message: 'La entrega ya fue enviada y sus adjuntos quedaron congelados.',
+        });
+      }
+
+      if (uniqueIds.length > 0) {
+        const owned = await client.query<{ id: string }>(
+          `SELECT id
+           FROM auluniva.stored_files
+           WHERE institution_id=$1 AND course_id=$2 AND owner_user_id=$3
+             AND purpose='submission' AND id = ANY($4::uuid[])`,
+          [institution, courseId, user, uniqueIds],
+        );
+        if (owned.rowCount !== uniqueIds.length) {
+          throw new BadRequestException({
+            errorCode: 'INVALID_ATTACHMENT',
+            message: 'Alguno de los archivos no pertenece a tu entrega en este curso.',
+          });
+        }
+      }
+
+      await client.query(
+        `DELETE FROM auluniva.submission_attachments
+         WHERE institution_id=$1 AND course_id=$2 AND assignment_id=$3 AND submission_id=$4`,
+        [institution, courseId, assignmentId, submissionId],
+      );
+
+      for (let idx = 0; idx < uniqueIds.length; idx += 1) {
+        await client.query(
+          `INSERT INTO auluniva.submission_attachments (
+             institution_id, course_id, assignment_id, submission_id, file_id, position
+           ) VALUES ($1,$2,$3,$4,$5,$6)`,
+          [institution, courseId, assignmentId, submissionId, uniqueIds[idx], idx + 1],
+        );
+      }
+
+      const rows = (
+        await client.query<StoredFileRow>(
+          `SELECT f.id, f.owner_user_id, f.purpose, f.original_name, f.mime_type, f.byte_size, f.sha256, f.storage_key, f.created_at
+           FROM auluniva.submission_attachments a
+           JOIN auluniva.stored_files f
+             ON (f.institution_id, f.course_id, f.id) = (a.institution_id, a.course_id, a.file_id)
+           WHERE a.institution_id=$1 AND a.course_id=$2 AND a.assignment_id=$3 AND a.submission_id=$4
+           ORDER BY a.position ASC`,
+          [institution, courseId, assignmentId, submissionId],
+        )
+      ).rows;
+
+      return {
+        frozen: false,
+        attachments: rows.map((row) => ({
+          id: row.id,
+          name: row.original_name,
+          mimeType: row.mime_type,
+          byteSize: row.byte_size,
+          purpose: row.purpose,
+          createdAt: row.created_at.toISOString(),
+        })),
+      };
     });
   }
 }

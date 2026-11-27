@@ -9,6 +9,7 @@ import {
   Patch,
   PayloadTooLargeException,
   Post,
+  Put,
   Query,
   Req,
   Res,
@@ -121,5 +122,39 @@ export class FilesController {
     @Param('materialId') materialId: string,
   ) {
     return this.files.deleteMaterial(req.sessionToken, courseId, materialId);
+  }
+
+  @Get('assignments/:assignmentId/submissions/:submissionId/attachments')
+  @RequirePermission('course:read')
+  listSubmissionAttachments(
+    @Req() req: AuthorizedRequest,
+    @Param('courseId') courseId: string,
+    @Param('assignmentId') assignmentId: string,
+    @Param('submissionId') submissionId: string,
+  ) {
+    return this.files.listSubmissionAttachments(
+      req.sessionToken,
+      courseId,
+      assignmentId,
+      submissionId,
+    );
+  }
+
+  @Put('assignments/:assignmentId/submissions/:submissionId/attachments')
+  @RequirePermission('course:read')
+  setSubmissionAttachments(
+    @Req() req: AuthorizedRequest,
+    @Param('courseId') courseId: string,
+    @Param('assignmentId') assignmentId: string,
+    @Param('submissionId') submissionId: string,
+    @Body() body: { fileIds?: unknown },
+  ) {
+    return this.files.setSubmissionAttachments(
+      req.sessionToken,
+      courseId,
+      assignmentId,
+      submissionId,
+      body?.fileIds,
+    );
   }
 }

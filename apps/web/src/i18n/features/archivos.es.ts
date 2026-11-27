@@ -25,4 +25,7 @@ export const archivos = {
   'files.publishedState': 'Publicado',
   'files.emptyTitle': 'Aún no hay materiales en este curso.',
   'files.emptyBody': 'Sube guías en PDF, apuntes o enlaces externos para que aparezcan en el recorrido.',
+  'files.attachmentsHeading': 'Archivos adjuntos',
+  'files.attachmentsSaveDraftFirst': 'Escribe tu respuesta o guarda el borrador para adjuntar hasta 5 archivos.',
+  'files.attachmentsFrozenHint': 'Los adjuntos quedan congelados al enviar la entrega.',
 } as const;

@@ -6,13 +6,18 @@ import { useLocale } from '../i18n/locale-provider';
 import { formatCourseTimestamp } from '../lib/course-timestamp';
 import type { WrittenSubmission } from '../lib/submission-client';
 import { ScheduleSummary } from './assignment-schedule';
+import { SubmissionAttachmentsList } from './submission-attachments-list';
 import { SubmissionFeedback } from './submission-feedback';
 import { SubmissionGrade } from './submission-grade';
 
 export function SubmissionReceipt({
+  courseId,
+  assignmentId,
   submission,
   focus,
 }: {
+  courseId: string;
+  assignmentId: string;
   submission: WrittenSubmission;
   focus: RefObject<HTMLElement | null>;
 }) {
@@ -32,6 +37,11 @@ export function SubmissionReceipt({
         </time>
       </p>
       <pre className="submission-body submission-code">{submission.body}</pre>
+      <SubmissionAttachmentsList
+        courseId={courseId}
+        assignmentId={assignmentId}
+        submissionId={submission.id}
+      />
       {submission.timingStatus && (
         <p>{t(submission.timingStatus === 'late' ? 'schedule.lateReceipt' : 'schedule.onTime')}</p>
       )}

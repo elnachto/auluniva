@@ -1,15 +1,25 @@
 'use client';
 import { RichContent } from './rich-content';
 
-import { useId, type RefObject } from 'react';
+import { useEffect, useId, useState, type RefObject } from 'react';
 import { useLocale } from '../i18n/locale-provider';
+import {
+  listSubmissionAttachments,
+  setSubmissionAttachments,
+  type UploadedFileRecord,
+} from '../lib/files-client';
 import type { MySubmissionModel } from './use-my-submission';
 import { PillButton } from './apertura';
+import { FileUploadDropzone } from './files';
 
 export function SubmissionDraftEditor({
+  courseId,
+  assignmentId,
   model,
   field,
 }: {
+  courseId: string;
+  assignmentId: string;
   model: MySubmissionModel;
   field: RefObject<HTMLTextAreaElement | null>;
 }) {
@@ -17,6 +27,39 @@ export function SubmissionDraftEditor({
   const id = useId();
   const locked = model.phase !== 'idle' || !!model.confirmation || model.recovery;
   const unavailable = model.closed || model.blocked || locked;
+  const submissionId = model.mine?.submission?.id ?? null;
+  const [attachments, setAttachments] = useState<UploadedFileRecord[]>([]);
+  const [attachError, setAttachError] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!submissionId) {
+      setAttachments([]);
+      return;
+    }
+    const controller = new AbortController();
+    listSubmissionAttachments(courseId, assignmentId, submissionId, controller.signal)
+      .then((data) => setAttachments(data.attachments))
+      .catch(() => {});
+    return () => controller.abort();
+  }, [courseId, assignmentId, submissionId]);
+
+  async function handleAttachmentsChange(next: UploadedFileRecord[]) {
+    if (!submissionId) return;
+    setAttachError(null);
+    setAttachments(next);
+    try {
+      const saved = await setSubmissionAttachments(
+        courseId,
+        assignmentId,
+        submissionId,
+        next.map((item) => item.id),
+      );
+      setAttachments(saved.attachments);
+    } catch (err: unknown) {
+      setAttachError(err instanceof Error ? err.message : t('error.operation'));
+    }
+  }
+
   return (
     <>
       {model.recovery && (
@@ -83,6 +126,29 @@ export function SubmissionDraftEditor({
           onChange={(event) => model.edit(event.target.value)}
         />
         <p id={id + '-help'}>{t('aula.response.autosaveHelp')}</p>
+        <div className="ap3-submission-attachments">
+          <h4>{t('files.attachmentsHeading')}</h4>
+          {submissionId ? (
+            <>
+              <FileUploadDropzone
+                courseId={courseId}
+                purpose="submission"
+                value={attachments}
+                onChange={(next) => void handleAttachmentsChange(next)}
+                maxFiles={5}
+                disabled={unavailable}
+              />
+              <p className="ap3-journey-meta">{t('files.attachmentsFrozenHint')}</p>
+            </>
+          ) : (
+            <p className="ap3-journey-meta">{t('files.attachmentsSaveDraftFirst')}</p>
+          )}
+          {attachError ? (
+            <p className="status-message" role="alert">
+              {attachError}
+            </p>
+          ) : null}
+        </div>
         <p role="status">
           {t(
             model.closed && model.dirty

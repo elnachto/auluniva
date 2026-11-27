@@ -7,6 +7,7 @@ import { RichContent } from './rich-content';
 import type { SubmissionGrade as Grade } from '../lib/submission-client';
 import { useSubmissionCorrection } from './use-submission-correction';
 import { GradeEditor, SubmissionGrade } from './submission-grade';
+import { SubmissionAttachmentsList } from './submission-attachments-list';
 import { SubmissionFeedback } from './submission-feedback';
 import { PillButton } from './apertura';
 
@@ -94,6 +95,11 @@ export function SubmissionCorrectionPanel({
             <p>{t(row.timingStatus === 'late' ? 'schedule.lateReceipt' : 'schedule.onTime')}</p>
           )}
           <pre className="submission-body submission-code">{row.body}</pre>
+          <SubmissionAttachmentsList
+            courseId={courseId}
+            assignmentId={assignmentId}
+            submissionId={submissionId}
+          />
           <details>
             <summary>{t('submission.acceptedInstructions')}</summary>
             <h4>{row.assignment.title}</h4>
