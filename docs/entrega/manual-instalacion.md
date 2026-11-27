@@ -200,3 +200,78 @@ pnpm dev
 | `001-app-role.sh` falló al inicializar el contenedor en Windows | Finales de línea CRLF en el script shell | Guardar `infrastructure/postgres/init/001-app-role.sh` con LF y recrear el volumen vacío (`docker compose down -v && docker compose up -d --wait`, **solo en desarrollo local sin datos valiosos**). |
 | `db:seed:demo` rechaza ejecutarse | El nombre de la base no empieza por `auluniva_` | Usar una base dedicada de demo/pruebas (por ejemplo `auluniva_demo`) en `MIGRATION_DATABASE_URL` y `DATABASE_URL`. |
 | Puerto `5433` o `3000`/`3001` ocupado | Otra instancia local usando el mismo puerto | Ajustar `POSTGRES_PORT`, `PORT`, `WEB_ORIGIN` y `API_INTERNAL_URL` en los `.env` y levantar Next.js con `--port <puerto>`. |
+
+---
+
+## 9. Despliegue en producción con Docker Compose (`compose.prod.yaml`)
+
+El repositorio incluye imágenes multi-etapa sin usuario root (`apps/api/Dockerfile` y `apps/web/Dockerfile` en modo `standalone`), `.dockerignore` para impedir la copia de secretos, y `compose.prod.yaml` con PostgreSQL, servicio previo de migración (`migrate`), API y Web con healthchecks y volúmenes persistentes (`postgres_prod_data` y `files_prod_data`).
+
+### Paso 1 — Preparar variables de producción (sin commitear)
+
+Copia `.env.production.example` a `.env.production` y reemplaza todas las contraseñas y el dominio HTTPS real:
+
+```powershell
+# Windows (PowerShell)
+Copy-Item .env.production.example .env.production
+```
+```bash
+# Linux (bash)
+cp .env.production.example .env.production
+```
+
+Valores clave en `.env.production`:
+```env
+POSTGRES_DB=auluniva
+POSTGRES_USER=auluniva_owner
+POSTGRES_PASSWORD=<clave_fuerte_propietario>
+AULUNIVA_APP_PASSWORD=<clave_fuerte_api>
+
+NODE_ENV=production
+WEB_BIND_HOST=127.0.0.1
+WEB_PORT=3000
+WEB_ORIGIN=https://auluniva.tu-dominio.edu
+SETUP_TOKEN=<token_aleatorio_32_a_128_chars_solo_para_registro_inicial>
+```
+
+> **Importante:** con `NODE_ENV=production`, la API exige `WEB_ORIGIN` con esquema `https://` y emite cookies con `Secure` y prefijo `__Host-`. Coloca un proxy inverso TLS (Nginx, Caddy, Traefik o balanceador del proveedor) delante de `127.0.0.1:${WEB_PORT}`.
+> Para una prueba local sin TLS (solo verificación en equipo local), puedes usar temporalmente `NODE_ENV=development` y `WEB_ORIGIN=http://127.0.0.1:<WEB_PORT>`.
+
+### Paso 2 — Construir imágenes, migrar automáticamente y levantar servicios
+
+El servicio `migrate` se ejecuta automáticamente cuando `postgres` está saludable y debe terminar con código `0` antes de que arranque `api`:
+
+```bash
+docker compose -f compose.prod.yaml --env-file .env.production up --build -d --wait
+```
+
+Comprueba que `postgres`, `api` y `web` estén `healthy` y que `migrate` haya salido limpiamente:
+```bash
+docker compose -f compose.prod.yaml --env-file .env.production ps
+```
+
+### Paso 3 — Verificar salud y usuario no root
+
+```bash
+curl http://127.0.0.1:3000/api/v1/health/ready
+# Respuesta esperada: {"api":"available","database":"available","checkedAt":"..."}
+
+docker exec auluniva-prod-api-1 whoami
+docker exec auluniva-prod-web-1 whoami
+# Salida esperada en ambos: node
+```
+
+### Paso 4 — Inicialización (cuenta inicial o demo)
+
+- **Producción real:** abre `https://auluniva.tu-dominio.edu/instalacion`, registra la institución y el primer administrador con `SETUP_TOKEN`, luego vacía `SETUP_TOKEN` en `.env.production` y reinicia `api` (`docker compose -f compose.prod.yaml --env-file .env.production up -d api`).
+- **Entorno de demostración (solo si `POSTGRES_DB` empieza por `auluniva_`):**
+  ```bash
+  docker compose -f compose.prod.yaml --env-file .env.production run --rm migrate node apps/api/scripts/seed-demo.mjs
+  ```
+
+### Paso 5 — Detener servicios (conservando volúmenes persistentes)
+
+```bash
+docker compose -f compose.prod.yaml --env-file .env.production down
+```
+*(No uses `-v` en producción: eliminaría los volúmenes `postgres_prod_data` y `files_prod_data`.)*

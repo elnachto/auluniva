@@ -236,14 +236,23 @@ En Windows PowerShell usar `pnpm.cmd`; en Linux usar `pnpm`.
 
 ## 8. Despliegue
 
-> **Estado: Pendiente.**
+Auluniva está empaquetado para despliegue en contenedores sin acoplarse a un proveedor específico:
 
-Auluniva cuenta con configuración reproducible de desarrollo local (`compose.yaml` para PostgreSQL 18.4 + ejecución local de Next.js y NestJS), pero el despliegue productivo queda marcado como **pendiente** hasta completar:
-- **Pendiente:** infraestructura de producción (contenedores/imágenes para `apps/web` y `apps/api`, o despliegue gestionado) y terminación TLS/HTTPS con `WEB_ORIGIN` en `https://`.
-- **Pendiente:** driver de almacenamiento de objetos S3/GCS sobre la interfaz `FileStorageDriver` (actualmente opera `LocalDiskStorageDriver`).
-- **Pendiente:** respaldo cifrado automatizado de PostgreSQL y prueba documentada de restauración.
-- **Pendiente:** pipeline de CI/CD para ejecutar `typecheck`, `lint` y suites de pruebas en cada integración.
-- **Pendiente:** datos del operador legal, jurisdicción y contacto en `/terminos` y `/privacidad`.
+- **Imágenes multi-etapa livianas y sin secretos (`.dockerignore`):**
+  - `apps/api/Dockerfile`: basado en `node:24-alpine`, con etapa `migrator` (aplica migraciones antes de arrancar la API) y etapa `runner` (~192 MB) con dependencias solo de producción y usuario no root (`node`).
+  - `apps/web/Dockerfile`: basado en `node:24-alpine`, Next.js 16 en modo `output: 'standalone'` (~216 MB), usuario no root (`node`) y `API_INTERNAL_URL=http://api:3001`.
+- **Orquestación (`compose.prod.yaml`):**
+  - `postgres` (`postgres:18.4-alpine`): volumen persistente `postgres_prod_data`, inicialización del rol `auluniva_app` (`001-app-role.sh`) y healthcheck `pg_isready`.
+  - `migrate`: depende de `postgres` (`service_healthy`), ejecuta `node apps/api/scripts/migrate.mjs` y finaliza antes de levantar `api`.
+  - `api`: depende de `postgres` (`service_healthy`) y `migrate` (`service_completed_successfully`), monta el volumen persistente `files_prod_data` en `FILE_STORAGE_DIR=/data/files`, exige `WEB_ORIGIN` en `https://` cuando `NODE_ENV=production` y expone healthcheck sobre `/api/v1/health/ready`.
+  - `web`: depende de `api` (`service_healthy`), enlaza por defecto a `127.0.0.1:3000` listo para situarse detrás de un proxy inverso TLS (Nginx, Caddy, Traefik o balanceador gestionado) y expone healthcheck sobre `/`.
+- **Plantillas de entorno sin secretos:** `.env.production.example`, `apps/api/.env.production.example` y `apps/web/.env.production.example`.
+- **Verificación local real:** probado con `docker compose -f compose.prod.yaml up --build -d --wait`, ejecución automática de migraciones, healthchecks en verde (`200` en `/api/v1/health/ready`), usuario `node` en ambos contenedores, siembra demo y acceso completo con la cuenta estudiantil.
+
+### Pendientes específicos del proveedor de infraestructura
+- **Pendiente:** elección de proveedor/servidor y terminación TLS/HTTPS con certificado válido (`WEB_ORIGIN=https://...`).
+- **Pendiente:** driver S3/GCS sobre `FileStorageDriver` (en contenedor opera `LocalDiskStorageDriver` sobre el volumen persistente `files_prod_data`).
+- **Pendiente:** respaldos cifrados automatizados de `postgres_prod_data`, monitoreo/alertas, pipeline CI/CD y datos del operador legal en `/terminos` y `/privacidad`.
 
 ---
 
