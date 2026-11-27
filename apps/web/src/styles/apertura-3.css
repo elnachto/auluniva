@@ -995,3 +995,122 @@
     padding: 0.3rem;
   }
 }
+
+.ap3-home-section {
+  padding-block: 2rem;
+  border-top: 1px solid var(--ap3-line);
+}
+
+.ap3-home-section-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.5rem;
+  margin-bottom: 1.25rem;
+}
+
+.ap3-home-section-head h2 {
+  margin: 0;
+  font-family: var(--font-heading);
+  font-size: clamp(1.45rem, 2.6vw, 2rem);
+  font-weight: 650;
+  letter-spacing: -0.035em;
+}
+
+.ap3-home-section-head p {
+  margin: 0;
+  color: var(--color-muted);
+  font-size: 0.9375rem;
+}
+
+.ap3-student-course-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 17.5rem), 1fr));
+  gap: 1.75rem;
+}
+
+.ap3-student-course-card {
+  display: grid;
+  gap: 0.875rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--ap3-line);
+}
+
+.ap3-student-course-cover {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1.15rem 1.35rem;
+  border-radius: var(--ap3-radius-panel);
+  background: var(--ap3-surface-warm);
+}
+
+.ap3-student-course-cover[data-alt="true"] {
+  background: var(--ap3-surface-quiet);
+}
+
+.ap3-student-course-copy h3 {
+  margin: 0;
+  font-family: var(--font-heading);
+  font-size: 1.35rem;
+  font-weight: 650;
+  line-height: 1.15;
+  letter-spacing: -0.03em;
+}
+
+.ap3-student-course-copy p {
+  margin: 0.25rem 0 0;
+  color: var(--color-muted);
+  font-size: 0.9375rem;
+}
+
+.ap3-journey-units {
+  display: grid;
+  gap: 2.25rem;
+}
+
+.ap3-journey-unit-head h2 {
+  margin: 0 0 0.5rem;
+  font-family: var(--font-heading);
+  font-size: clamp(1.35rem, 2.2vw, 1.75rem);
+  font-weight: 650;
+  letter-spacing: -0.035em;
+}
+
+.ap3-journey-unit-summary {
+  margin: 0 0 1rem;
+  color: var(--color-muted);
+  max-width: 44rem;
+}
+
+.ap3-journey-rows {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  border-top: 1px solid var(--ap3-line);
+}
+
+.ap3-journey-row {
+  display: grid;
+  grid-template-columns: 9.5rem minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.75rem 1.5rem;
+  padding-block: 1.05rem;
+  border-bottom: 1px solid var(--ap3-line);
+}
+
+.ap3-journey-meta {
+  display: block;
+  font-size: 0.875rem;
+  color: var(--color-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+@media (max-width: 48rem) {
+  .ap3-journey-row {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.35rem;
+  }
+}

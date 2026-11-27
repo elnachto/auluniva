@@ -16,6 +16,7 @@ import {
 } from '../lib/home-preferences';
 import { errorKey } from '../lib/ui-error';
 import { ChoiceField } from './ui/choice-field';
+import { StudentHome } from './student-home';
 
 interface Props {
   session: AccountSession;
@@ -57,6 +58,13 @@ const shortcuts = [
 ] as const;
 
 export function PersonalHome({ session, busy, onRefresh, onLogout }: Props) {
+  if (session.role === 'student') {
+    return <StudentHome session={session} />;
+  }
+  return <StaffPersonalHome session={session} busy={busy} onRefresh={onRefresh} onLogout={onLogout} />;
+}
+
+function StaffPersonalHome({ session, busy, onRefresh, onLogout }: Props) {
   const { t, locale } = useLocale(),
     prefix = useId();
   const [preferences, setPreferences] = useState<HomePreferences>(defaultHomePreferences);

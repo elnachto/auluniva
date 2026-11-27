@@ -227,7 +227,7 @@
 }
 @keyframes personal-arrive {
   from {
-    opacity: 0.72;
+    opacity: 1;
     transform: translateY(18px);
   }
   to {
