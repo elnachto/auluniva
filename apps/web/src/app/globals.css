@@ -11,6 +11,7 @@
 @import "../styles/group-members.css";
 @import "../styles/classroom-reading.css";
 @import "../styles/submissions.css";
+@import "../styles/apertura-3.css";
 
 * { box-sizing: border-box; }
 body {
