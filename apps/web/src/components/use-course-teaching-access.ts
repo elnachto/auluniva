@@ -4,6 +4,11 @@ import type { MessageKey } from '../i18n/catalog';
 import { useLocale } from '../i18n/locale-provider';
 import { saveTeachingGrant, teachingGrants, type TeachingGrant } from '../lib/teaching-client';
 import { errorKey } from '../lib/ui-error';
+import {
+  normalizeCapabilities,
+  TEACHING_TEMPLATES,
+  type TeachingCapability,
+} from '../lib/teaching-templates';
 export function useCourseTeachingAccess({ courseId }: { courseId: string }) {
   const { t } = useLocale();
   const [page, setPage] = useState<{ grants: TeachingGrant[]; nextCursor: string | null } | null>(
@@ -15,13 +20,9 @@ export function useCourseTeachingAccess({ courseId }: { courseId: string }) {
     [busy, setBusy] = useState(false),
     [error, setError] = useState<MessageKey | null>(null);
   const [editor, setEditor] = useState<{ row: TeachingGrant | null } | null>(null),
-    [edit, setEdit] = useState(false),
-    [announcements, setAnnouncements] = useState(false),
-    [assignments, setAssignments] = useState(false),
-    [structure, setStructure] = useState(false),
-    [review, setReview] = useState(false),
-    [feedback, setFeedback] = useState(false),
-    [grade, setGrade] = useState(false),
+    [capabilities, setCapabilities] = useState<TeachingCapability[]>([
+      ...TEACHING_TEMPLATES.holder,
+    ]),
     [active, setActive] = useState(true),
     [blocked, setBlocked] = useState(false),
     [accountId, setAccountId] = useState(''),
@@ -68,13 +69,9 @@ export function useCourseTeachingAccess({ courseId }: { courseId: string }) {
     restore.current = false;
     setEditor({ row });
     setAccountId(row?.accountId ?? '');
-    setEdit(row?.capabilities.includes('course:update') ?? false);
-    setAnnouncements(row?.capabilities.includes('announcement:manage') ?? false);
-    setAssignments(row?.capabilities.includes('assignment:manage') ?? false);
-    setStructure(row?.capabilities.includes('course:structure') ?? false);
-    setReview(row?.capabilities.includes('submission:review') ?? false);
-    setFeedback(row?.capabilities.includes('submission:feedback') ?? false);
-    setGrade(row?.capabilities.includes('submission:grade') ?? false);
+    setCapabilities(
+      row ? normalizeCapabilities(row.capabilities) : [...TEACHING_TEMPLATES.holder],
+    );
     setActive(row?.active ?? true);
     setBlocked(false);
     setError(null);
@@ -94,19 +91,7 @@ export function useCourseTeachingAccess({ courseId }: { courseId: string }) {
     setBusy(true);
     setError(null);
     try {
-      await saveTeachingGrant(
-        courseId,
-        accountId,
-        editor.row,
-        edit,
-        active,
-        announcements,
-        assignments,
-        structure,
-        review,
-        feedback,
-        grade,
-      );
+      await saveTeachingGrant(courseId, accountId, editor.row, capabilities, active);
       setEditor(null);
       setAccountId('');
       setSaved(true);
@@ -136,20 +121,8 @@ export function useCourseTeachingAccess({ courseId }: { courseId: string }) {
     busy,
     error,
     editor,
-    edit,
-    setEdit,
-    announcements,
-    setAnnouncements,
-    assignments,
-    setAssignments,
-    structure,
-    setStructure,
-    review,
-    setReview,
-    feedback,
-    setFeedback,
-    grade,
-    setGrade,
+    capabilities,
+    setCapabilities,
     active,
     setActive,
     blocked,

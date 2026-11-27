@@ -1,6 +1,5 @@
 import type { Metadata } from 'next';
-import { StudentDirectory } from '../../../components/student-directory';
-import { WorkspaceIntro } from '../../../components/workspace-intro';
+import { StudentAdmin } from '../../../components/student-admin';
 import { requestLocale } from '../../../i18n/server';
 import { translate } from '../../../i18n/catalog';
 export async function generateMetadata(): Promise<Metadata> {
@@ -10,10 +9,5 @@ export async function generateMetadata(): Promise<Metadata> {
   };
 }
 export default function StudentsPage() {
-  return (
-    <>
-      <WorkspaceIntro section="student" />
-      <StudentDirectory />
-    </>
-  );
+  return <StudentAdmin />;
 }

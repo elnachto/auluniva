@@ -1,5 +1,6 @@
 import { reportSessionResponse } from './session-navigation';
 import { UiError } from './ui-error';
+import { isTeachingCapability } from './teaching-templates';
 export interface TeachingAccount {
   id: string;
   teacherId: string;
@@ -23,6 +24,7 @@ export interface TeachingGrant {
   active: boolean;
   version: number;
   effective: boolean;
+  pending?: boolean;
 }
 export interface TeachingInvitation {
   account: TeachingAccount;
@@ -53,20 +55,7 @@ function grant(v: unknown): v is TeachingGrant {
     version(r.version) &&
     Array.isArray(r.capabilities) &&
     r.capabilities.includes('course:read') &&
-    r.capabilities.every((x) =>
-      [
-        'course:read',
-        'course:update',
-        'announcement:manage',
-        'assignment:manage',
-        'course:structure',
-        'submission:review',
-        'submission:feedback',
-        'submission:grade',
-        'quiz:manage',
-        'quiz:grade',
-      ].includes(x),
-    )
+    r.capabilities.every(isTeachingCapability)
   );
 }
 async function request(
@@ -192,22 +181,9 @@ export async function saveTeachingGrant(
   courseId: string,
   accountId: string,
   row: TeachingGrant | null,
-  edit: boolean,
+  capabilities: string[],
   active: boolean,
-  announcements: boolean,
-  assignments: boolean,
-  structure: boolean,
-  review = false,
-  feedback = false,
-  grade = false,
 ) {
-  const capabilities = edit ? ['course:read', 'course:update'] : ['course:read'];
-  if (announcements) capabilities.push('announcement:manage');
-  if (assignments) capabilities.push('assignment:manage');
-  if (structure) capabilities.push('course:structure');
-  if (review) capabilities.push('submission:review');
-  if (feedback) capabilities.push('submission:feedback');
-  if (grade) capabilities.push('submission:grade');
   const r = (await request(
     'grants' + (row ? '/' + encodeURIComponent(row.id) : ''),
     row ? 'PATCH' : 'POST',
@@ -215,6 +191,45 @@ export async function saveTeachingGrant(
   )) as { grant: unknown } | null;
   if (!r || !grant(r.grant)) throw new UiError('error.unconfirmed');
   return r.grant;
+}
+export async function inviteTeacherDirect(input: { name: string; email: string }) {
+  return invitation(await request('directory', 'POST', input));
+}
+export type RosterIssue = 'name' | 'email' | 'duplicate' | 'taken';
+export interface RosterResult<A> {
+  index: number;
+  name: string;
+  email: string;
+  issue: RosterIssue | null;
+  account?: A;
+  invitation?: { token: string; expiresAt: string };
+}
+export function rosterResponse<A>(v: unknown, isAccount: (a: unknown) => a is A) {
+  const r = v as { dryRun?: unknown; ready?: unknown; results?: unknown } | null;
+  if (
+    !r ||
+    typeof r.dryRun !== 'boolean' ||
+    !Number.isSafeInteger(r.ready) ||
+    !Array.isArray(r.results) ||
+    !r.results.every(
+      (x: RosterResult<A>) =>
+        x &&
+        Number.isSafeInteger(x.index) &&
+        typeof x.name === 'string' &&
+        typeof x.email === 'string' &&
+        (x.issue === null || ['name', 'email', 'duplicate', 'taken'].includes(x.issue)) &&
+        (x.account === undefined || isAccount(x.account)) &&
+        (x.invitation === undefined || /^[A-Za-z0-9_-]{43}$/.test(x.invitation.token)),
+    )
+  )
+    throw new UiError('error.unexpected');
+  return r as { dryRun: boolean; ready: number; results: RosterResult<A>[] };
+}
+export async function inviteTeachersBatch(
+  rows: { name: string; email: string }[],
+  dryRun: boolean,
+) {
+  return rosterResponse(await request('directory/batch', 'POST', { rows, dryRun }), account);
 }
 export async function activateTeacher(token: string, password: string) {
   const r = (await request('activate', 'POST', { token, password })) as {

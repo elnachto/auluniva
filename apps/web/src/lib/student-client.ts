@@ -1,5 +1,6 @@
 import { reportSessionResponse } from './session-navigation';
 import { UiError } from './ui-error';
+import { rosterResponse } from './teaching-client';
 export interface StudentAccount {
   id: string;
   userId: string;
@@ -201,4 +202,40 @@ export async function saveEnrollment(
   )) as { enrollment: unknown } | null;
   if (!r || !enrollment(r.enrollment)) throw new UiError('error.unconfirmed');
   return r.enrollment;
+}
+export async function inviteStudentsBatch(
+  rows: { name: string; email: string }[],
+  dryRun: boolean,
+) {
+  return rosterResponse(await request('accounts/batch', 'POST', { rows, dryRun }), account);
+}
+export type EnrollmentOutcome = 'enrolled' | 'reactivated' | 'already' | 'notFound' | 'inactive';
+export interface BulkEnrollmentResult {
+  key: string;
+  outcome: EnrollmentOutcome;
+  account: StudentAccount | null;
+}
+export async function enrollMany(
+  courseId: string,
+  targets: { accountIds: string[]; emails: string[] },
+  dryRun: boolean,
+) {
+  const r = (await request('enrollments/batch', 'POST', { courseId, ...targets, dryRun })) as {
+    dryRun?: unknown;
+    results?: unknown;
+  } | null;
+  if (
+    !r ||
+    typeof r.dryRun !== 'boolean' ||
+    !Array.isArray(r.results) ||
+    !r.results.every(
+      (x: BulkEnrollmentResult) =>
+        x &&
+        typeof x.key === 'string' &&
+        ['enrolled', 'reactivated', 'already', 'notFound', 'inactive'].includes(x.outcome) &&
+        (x.account === null || account(x.account)),
+    )
+  )
+    throw new UiError('error.unexpected');
+  return r.results as BulkEnrollmentResult[];
 }

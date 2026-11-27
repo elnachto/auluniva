@@ -70,6 +70,7 @@ const grantProject = (r: Grant) => ({
   active: r.active,
   version: r.version,
   effective: r.active && r.account_active && r.teacher_active && !!r.activated_at,
+  pending: !r.activated_at,
 });
 const absent = () =>
   new NotFoundException({

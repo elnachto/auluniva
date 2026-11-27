@@ -14,6 +14,7 @@
 @import '../styles/apertura-3.css';
 @import '../styles/assignment-detail.css';
 @import '../styles/rich-content.css';
+@import '../styles/administration.css';
 
 * {
   box-sizing: border-box;

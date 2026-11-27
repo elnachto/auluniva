@@ -1,5 +1,6 @@
 'use client';
 import { TeachingAccountPicker } from './teaching-account-picker';
+import { TeachingTemplatePicker } from './teaching-template-picker';
 import { WorkspaceCheckbox } from './ui/workspace-checkbox';
 import { useCourseTeachingAccess } from './use-course-teaching-access';
 
@@ -13,20 +14,8 @@ export function CourseTeachingAccessDialog({
     busy,
     error,
     editor,
-    edit,
-    setEdit,
-    announcements,
-    setAnnouncements,
-    assignments,
-    setAssignments,
-    structure,
-    setStructure,
-    review,
-    setReview,
-    feedback,
-    setFeedback,
-    grade,
-    setGrade,
+    capabilities,
+    setCapabilities,
     active,
     setActive,
     blocked,
@@ -70,77 +59,12 @@ export function CourseTeachingAccessDialog({
             ) : (
               <TeachingAccountPicker value={accountId} onChange={setAccountId} disabled={busy} />
             )}
-            <fieldset className="workspace-checks" disabled={busy}>
-              <legend>{t('teaching.actions')}</legend>
-              <label>
-                <WorkspaceCheckbox label={t('teaching.readPermission')} checked disabled />
-                <span>{t('teaching.readPermission')}</span>
-              </label>
-              <label>
-                <WorkspaceCheckbox
-                  label={t('teaching.editPermission')}
-                  checked={edit}
-                  onChange={(e) => setEdit(e.target.checked)}
-                />
-                <span>{t('teaching.editPermission')}</span>
-              </label>
-              <label>
-                <WorkspaceCheckbox
-                  label={t('announcement.managePermission')}
-                  checked={announcements}
-                  onChange={(e) => setAnnouncements(e.target.checked)}
-                />
-                <span>{t('announcement.managePermission')}</span>
-              </label>
-              <label>
-                <WorkspaceCheckbox
-                  label={t('assignment.managePermission')}
-                  checked={assignments}
-                  onChange={(e) => setAssignments(e.target.checked)}
-                />
-                <span>{t('assignment.managePermission')}</span>
-              </label>
-              <label>
-                <WorkspaceCheckbox
-                  label={t('structure.permission')}
-                  checked={structure}
-                  onChange={(e) => setStructure(e.target.checked)}
-                />
-                <span>{t('structure.permission')}</span>
-              </label>
-              <label>
-                <WorkspaceCheckbox
-                  label={t('submission.reviewPermission')}
-                  checked={review}
-                  onChange={(e) => {
-                    setReview(e.target.checked);
-                    if (!e.target.checked) {
-                      setFeedback(false);
-                      setGrade(false);
-                    }
-                  }}
-                />
-                <span>{t('submission.reviewPermission')}</span>
-              </label>
-              <label>
-                <WorkspaceCheckbox
-                  label={t('feedback.permission')}
-                  checked={feedback}
-                  disabled={!review}
-                  onChange={(e) => setFeedback(e.target.checked)}
-                />
-                <span>{t('feedback.permission')}</span>
-              </label>
-              <label>
-                <WorkspaceCheckbox
-                  label={t('grade.permission')}
-                  checked={grade}
-                  disabled={!review}
-                  onChange={(e) => setGrade(e.target.checked)}
-                />
-                <span>{t('grade.permission')}</span>
-              </label>
-            </fieldset>
+            <TeachingTemplatePicker
+              id="course-teaching"
+              value={capabilities}
+              onChange={setCapabilities}
+              disabled={busy}
+            />
             {editor.row && (
               <label className="workspace-check">
                 <WorkspaceCheckbox
