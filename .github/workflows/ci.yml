@@ -1,0 +1,93 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  checks:
+    name: Calidad y suites sin PostgreSQL
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    outputs:
+      integration_available: ${{ steps.suites.outputs.integration_available }}
+    steps:
+      - uses: actions/checkout@v6
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '24.21.0'
+          cache: pnpm
+          cache-dependency-path: pnpm-lock.yaml
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm --filter @auluniva/web exec next typegen
+      - run: pnpm lint
+      - run: pnpm typecheck
+      - run: pnpm test:unit
+      - name: Detectar contrato de integración
+        id: suites
+        run: |
+          node --input-type=module <<'JS'
+          import { appendFileSync, readFileSync } from 'node:fs';
+          const { scripts } = JSON.parse(readFileSync('package.json', 'utf8'));
+          const available = typeof scripts?.['test:integration'] === 'string' && scripts['test:integration'].trim().length > 0;
+          appendFileSync(process.env.GITHUB_OUTPUT, `integration_available=${available}\n`);
+          console.log(available ? 'Integración habilitada.' : 'Integración desactivada: falta test:integration en package.json.');
+          JS
+
+  integration:
+    name: PostgreSQL (solo con test:integration)
+    needs: checks
+    if: ${{ needs.checks.outputs.integration_available == 'true' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    services:
+      postgres:
+        image: postgres:18
+        env:
+          POSTGRES_USER: auluniva_owner
+          POSTGRES_PASSWORD: ci_owner_only
+          POSTGRES_DB: auluniva_ci
+          AULUNIVA_APP_PASSWORD: ci_app_only
+        ports:
+          - '127.0.0.1:5432:5432'
+        options: >-
+          --health-cmd "pg_isready -U auluniva_owner -d auluniva_ci"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 12
+    env:
+      NODE_ENV: test
+      WEB_ORIGIN: http://127.0.0.1:3000
+      DATABASE_URL: postgresql://auluniva_app:ci_app_only@127.0.0.1:5432/auluniva_ci
+      MIGRATION_DATABASE_URL: postgresql://auluniva_owner:ci_owner_only@127.0.0.1:5432/auluniva_ci
+      SETUP_TOKEN: ''
+    steps:
+      - uses: actions/checkout@v6
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '24.21.0'
+          cache: pnpm
+          cache-dependency-path: pnpm-lock.yaml
+      - run: pnpm install --frozen-lockfile
+      - name: Crear rol limitado con el inicializador del repositorio
+        env:
+          POSTGRES_CONTAINER: ${{ job.services.postgres.id }}
+        run: docker exec -i "$POSTGRES_CONTAINER" bash -s < infrastructure/postgres/init/001-app-role.sh
+      - name: Preparar entornos efímeros de prueba
+        run: |
+          printf 'MIGRATION_DATABASE_URL=%s\n' "$MIGRATION_DATABASE_URL" > apps/api/.env.migration
+          printf 'DATABASE_URL=%s\nWEB_ORIGIN=%s\nNODE_ENV=test\nSETUP_TOKEN=\n' "$DATABASE_URL" "$WEB_ORIGIN" > apps/api/.env
+      - run: pnpm --filter @auluniva/api build
+      - run: pnpm db:migrate
+      - run: pnpm test:integration

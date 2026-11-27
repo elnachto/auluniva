@@ -7,6 +7,8 @@
     "node": ">=24.15.0 <25"
   },
   "scripts": {
+    "demo:check": "node scripts/demo-check.mjs",
+    "test:unit": "pnpm --filter @auluniva/api build && node scripts/test-unit.mjs",
     "test:aula": "pnpm --filter @auluniva/web exec node --test test/draft-autosave.test.mjs test/submission-decision.test.mjs test/choice-field-accessibility.test.mjs",
     "test:submission-roster": "pnpm --filter @auluniva/api build && pnpm --filter @auluniva/api exec node --test test/submission-roster-input.test.mjs",
     "format": "prettier --write .",

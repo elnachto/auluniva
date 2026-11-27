@@ -10,6 +10,7 @@
 ![NestJS](https://img.shields.io/badge/NestJS-12-E0234E)
 ![PostgreSQL](https://img.shields.io/badge/PostgreSQL-18-4169E1)
 ![Docker](https://img.shields.io/badge/Docker-Compose-2496ED)
+[![CI](https://github.com/elnachto/auluniva/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/elnachto/auluniva/actions/workflows/ci.yml)
 
 ![Inicio del estudiante: cursos y próximas entregas](docs/entrega/capturas/02-estudiante-inicio.png)
 
@@ -175,6 +176,15 @@ En Windows, los tres últimos comandos también se pueden ejecutar con `pnpm.cmd
 
 [Las seis cuentas estudiantiles y contenido sembrado](docs/sprint/cuentas-demo.md).
 
+### Verificar la demo
+
+```bash
+pnpm demo:check
+pnpm demo:check https://auluniva.org
+```
+
+Comprueba salud de API/PostgreSQL, portada, acceso, sesión de estudiante y cursos matriculados; cierra su sesión al terminar. Devuelve 0 si todo se confirma y 1 ante un fallo. Usa la cuenta estudiantil demo documentada; DEMO_EMAIL y DEMO_PASSWORD permiten indicar otra cuenta de prueba sin guardarla en Git. No se imprimen credenciales. La URL remota requiere HTTPS y no debe incluir una ruta.
+
 ## Pruebas
 
 Desde la raíz, con dependencias instaladas:
@@ -182,6 +192,7 @@ Desde la raíz, con dependencias instaladas:
 ```bash
 pnpm typecheck
 pnpm lint
+pnpm test:unit
 pnpm --filter @auluniva/web exec node --test test/*.test.mjs
 pnpm --filter @auluniva/appearance test
 pnpm --filter @auluniva/scheduling test
