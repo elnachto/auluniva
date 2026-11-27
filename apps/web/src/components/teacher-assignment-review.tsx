@@ -59,27 +59,30 @@ export function TeacherAssignmentReview({
       onAccessLost();
     }
   }, [roster.error]);
+  useEffect(() => {
+    function onKeyDown(event: KeyboardEvent) {
+      const target = event.target instanceof Element ? event.target : null;
+      const action = reviewShortcut(
+        event,
+        !!target?.closest(
+          'input,textarea,select,[contenteditable]:not([contenteditable="false"])',
+        ),
+      );
+      if (!action || busy || discarding || roster.loading) return;
+      if (action === 'grade' && canGrade && !editing) {
+        event.preventDefault();
+        gradeRequest.current?.();
+      } else if (action === 'next' || action === 'previous') {
+        event.preventDefault();
+        move(action === 'next' ? 1 : -1);
+      }
+    }
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  });
 
   return (
-    <div
-      onKeyDown={(event) => {
-        const target = event.target instanceof Element ? event.target : null;
-        const action = reviewShortcut(
-          event,
-          !!target?.closest(
-            'input,textarea,select,[contenteditable]:not([contenteditable="false"])',
-          ),
-        );
-        if (!action || busy || discarding || roster.loading) return;
-        if (action === 'grade' && canGrade && !editing) {
-          event.preventDefault();
-          gradeRequest.current?.();
-        } else if (action === 'next' || action === 'previous') {
-          event.preventDefault();
-          move(action === 'next' ? 1 : -1);
-        }
-      }}
-    >
+    <div>
       <p>{t('aula.review.shortcuts')}</p>
       {roster.loading && <p role="status">{t('account.loading')}</p>}
       <div className="submission-review-layout">

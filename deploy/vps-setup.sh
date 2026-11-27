@@ -61,6 +61,11 @@ chmod 600 .env.production
 
 compose=(docker compose -f compose.prod.yaml -f compose.vps.yaml --env-file .env.production)
 "${compose[@]}" config --quiet
+database_name=$("${compose[@]}" config --environment | sed -n 's/^POSTGRES_DB=//p')
+if [ "$database_name" != auluniva_demo ]; then
+  printf '%s\n' 'La demo pública requiere POSTGRES_DB=auluniva_demo. Corrige el entorno; no se iniciaron servicios ni migraciones.' >&2
+  exit 1
+fi
 "${compose[@]}" up --build -d --wait
 "${compose[@]}" run --rm migrate node apps/api/scripts/seed-demo.mjs
 printf '%s\n' 'Servicios preparados. Verifica DNS, HTTPS y acceso en https://auluniva.org antes de anunciar la demo.'

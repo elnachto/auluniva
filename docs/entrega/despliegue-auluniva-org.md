@@ -21,6 +21,8 @@ Preparación revisable: **no se ha ejecutado el despliegue, modificado DNS ni ab
    SETUP_TOKEN=
    ```
 
+La demo pública usa exactamente `POSTGRES_DB=auluniva_demo`, igual que las dos plantillas de producción y el script VPS. El script comprueba el valor efectivo de Compose antes de iniciar servicios o migraciones y rechaza un entorno anterior con otro nombre. Cambiar la variable no crea una base nueva dentro de un volumen ya inicializado: para una demo nueva conserva los volúmenes anteriores y usa otro nombre de proyecto Compose, como se explica en la sección 4.
+
 4. No expongas PostgreSQL ni la API directamente a Internet. `compose.prod.yaml` solo publica la web en loopback. El proxy o túnel es la entrada HTTPS.
 5. La API ya exige un origen HTTPS en producción. Emite `__Host-auluniva_session` con `Secure`, `HttpOnly`, `SameSite=Lax`, `Path=/` y sin `Domain`. El proxy conserva `Origin`; la API no necesita inferir seguridad de `X-Forwarded-Proto` para emitir la cookie.
 6. `SWAGGER_ENABLED=false` es el valor de producción por defecto. Si el responsable decide publicar la documentación, cámbialo a `true` y recrea `api`. Habilitar Swagger no concede acceso a datos ni altera los permisos. [Uso de Swagger y Postman](api.md).
@@ -79,7 +81,9 @@ Preparación revisable: **no se ha ejecutado el despliegue, modificado DNS ni ab
    curl --fail https://auluniva.org/api/v1/health/ready
    ```
 
-5. Abre `https://auluniva.org`, inicia sesión con una cuenta demo, recarga una página privada y cierra sesión. En las herramientas del navegador verifica la cookie segura y que las peticiones privadas usan el mismo origen. Un `Origin` ajeno o la ausencia de `X-Auluniva-Client: web` debe producir 403 en una mutación. Las credenciales demo están en [cuentas-demo.md](../sprint/cuentas-demo.md).
+5. Desde un clon con Node 24 y dependencias instaladas, valida el sitio con `pnpm demo:check https://auluniva.org`. El comando usa la cuenta estudiantil demo, consulta sus cursos y cierra la sesión de comprobación. Un fallo devuelve código 1.
+
+6. Abre `https://auluniva.org`, inicia sesión con una cuenta demo, recarga una página privada y cierra sesión. En las herramientas del navegador verifica la cookie segura y que las peticiones privadas usan el mismo origen. Un `Origin` ajeno o la ausencia de `X-Auluniva-Client: web` debe producir 403 en una mutación. Las credenciales demo están en [cuentas-demo.md](../sprint/cuentas-demo.md).
 
 `compose.vps.yaml` amplía `compose.prod.yaml` mediante los dos argumentos `-f`, en ese orden. Caddy conserva la ruta `/api/*` hacia `api:3001`; el resto va a `web:3000`. No se elimina `/api` con `handle_path`. Los volúmenes `caddy_data` y `caddy_config` conservan el estado TLS; PostgreSQL y archivos conservan sus propios volúmenes.
 
@@ -147,7 +151,7 @@ Esta opción publica el mismo Compose sin abrir puertos entrantes. La PC y `clou
    En VPS añade `-f compose.vps.yaml` antes de `--env-file`.
 
 2. El script actual es idempotente, pero **no vacía la base, no revierte entregas de visitantes ni restablece contraseñas de usuarios existentes**. También reactiva la concesión docente demo. No lo uses como restauración de una instalación real.
-3. Para empezar con una demo totalmente nueva sin borrar la anterior, usa un proyecto Compose nuevo y una base `auluniva_demo_*`. Guarda primero una copia privada de `.env.production`, cambia `POSTGRES_DB` por el nombre nuevo y detén el proyecto anterior sin `-v`. Ejemplo para VPS, durante una ventana de mantenimiento:
+3. Para empezar con una demo totalmente nueva sin borrar la anterior, usa un proyecto Compose nuevo y conserva `POSTGRES_DB=auluniva_demo`. La base vive en el contenedor y volumen del nuevo proyecto. Guarda el archivo de entorno y nombre de proyecto anteriores, y detén el proyecto anterior sin `-v`. Ejemplo para VPS, durante una ventana de mantenimiento:
 
    ```bash
    docker compose -f compose.prod.yaml -f compose.vps.yaml --env-file .env.production down

@@ -1,5 +1,4 @@
 'use client';
-import { formatDeadline } from '@auluniva/scheduling';
 
 import Link from 'next/link';
 import { useEffect, useId, useState, type FormEvent } from 'react';
@@ -7,7 +6,7 @@ import { useLocale } from '../i18n/locale-provider';
 import type { MessageKey } from '../i18n/catalog';
 import { can, type AccountSession } from '../lib/identity-client';
 import { readCourseOverview, type CourseOverview } from '../lib/course-client';
-import { formatAssignmentDate } from '../lib/assignment-date';
+import { formatDate, formatDateTime } from '../lib/format-date';
 import {
   defaultHomePreferences,
   homePreferenceKey,
@@ -481,9 +480,9 @@ function StaffPersonalHome({ session, busy, onRefresh, onLogout }: Props) {
                 {page.upcoming.map((item) => (
                   <li key={item.id}>
                     <time dateTime={item.at ?? item.dueDate}>
-                      {item.at && item.timeZone
-                        ? formatDeadline(locale, item.at, item.timeZone)
-                        : formatAssignmentDate(locale, item.dueDate)}
+                      {item.at
+                        ? formatDateTime(item.at, locale, item.timeZone ?? undefined)
+                        : formatDate(item.dueDate, locale)}
                     </time>
                     {item.kind && (
                       <p>{t(item.kind === 'cutoff' ? 'schedule.cutoff' : 'schedule.due')}</p>
