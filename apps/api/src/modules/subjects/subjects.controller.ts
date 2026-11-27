@@ -1,7 +1,8 @@
-import { Body, Controller, Get, Param, Patch, Post, Query, Req } from '@nestjs/common';
+import { Body, Controller, Get, HttpCode, Param, Patch, Post, Query, Req } from '@nestjs/common';
 import { RequirePermission, type AuthorizedRequest } from '../identity/access.policy.js';
 import { SubjectsService } from './subjects.service.js';
 import {
+  parseSubjectBatch,
   parseSubjectCursor,
   parseSubjectId,
   parseSubjectInput,
@@ -35,6 +36,17 @@ export class SubjectsController {
   ) {
     requireEmptySubjectQuery(query);
     return this.service.create(req.sessionToken, parseSubjectInput(body));
+  }
+  @Post('batch')
+  @HttpCode(200)
+  @RequirePermission('subject:create')
+  batch(
+    @Req() req: AuthorizedRequest,
+    @Body() body: unknown,
+    @Query() query: Record<string, unknown>,
+  ) {
+    requireEmptySubjectQuery(query);
+    return this.service.batch(req.sessionToken, parseSubjectBatch(body));
   }
   @Patch(':id')
   @RequirePermission('subject:update')

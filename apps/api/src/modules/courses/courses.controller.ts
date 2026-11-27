@@ -2,7 +2,7 @@ import { Body, Controller, Get, Param, Patch, Post, Query, Req } from '@nestjs/c
 import { RequirePermission, type AuthorizedRequest } from '../identity/access.policy.js';
 import { CoursesService } from './courses.service.js';
 import {
-  parseCourseCursor,
+  parseCourseListQuery,
   parseCourseId,
   parseCourseInput,
   parseCourseUpdate,
@@ -15,7 +15,7 @@ export class CoursesController {
   @Get()
   @RequirePermission('course:read')
   list(@Req() request: AuthorizedRequest, @Query() query: Record<string, unknown>) {
-    return this.courses.list(request.sessionToken, parseCourseCursor(query));
+    return this.courses.list(request.sessionToken, parseCourseListQuery(query));
   }
   @Get('overview')
   @RequirePermission('course:read')
