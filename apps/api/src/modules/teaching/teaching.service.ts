@@ -12,7 +12,7 @@ import type { PoolClient } from 'pg';
 import { DatabaseService } from '../../infrastructure/database/database.service.js';
 import { IdentityService } from '../identity/identity.service.js';
 import { digest, hashPassword } from '../identity/identity.security.js';
-interface Account {
+export interface Account {
   id: string;
   teacher_id: string;
   teacher_name: string;
@@ -38,16 +38,16 @@ interface Grant {
   teacher_active: boolean;
   activated_at: Date | null;
 }
-const accounts = `SELECT a.id,a.teacher_id,t.name AS teacher_name,o.name AS unit_name,a.user_id,u.email,a.active,t.active AS teacher_active,a.version,m.activated_at,i.expires_at FROM auluniva.teaching_accounts a
+export const accounts = `SELECT a.id,a.teacher_id,t.name AS teacher_name,COALESCE(o.name,'') AS unit_name,a.user_id,u.email,a.active,t.active AS teacher_active,a.version,m.activated_at,i.expires_at FROM auluniva.teaching_accounts a
  JOIN auluniva.teachers t ON (t.institution_id,t.id)=(a.institution_id,a.teacher_id)
- JOIN auluniva.organizational_units o ON (o.institution_id,o.id)=(t.institution_id,t.unit_id)
+ LEFT JOIN auluniva.organizational_units o ON (o.institution_id,o.id)=(t.institution_id,t.unit_id)
  JOIN auluniva.users u ON u.id=a.user_id JOIN auluniva.institution_memberships m ON (m.institution_id,m.user_id)=(a.institution_id,a.user_id)
  LEFT JOIN auluniva.teaching_invitations i ON (i.institution_id,i.account_id)=(a.institution_id,a.id)`;
 const grants = `SELECT g.id,g.account_id,g.course_id,t.name AS teacher_name,u.email,g.capabilities,g.active,g.version,a.active AS account_active,t.active AS teacher_active,m.activated_at
  FROM auluniva.teaching_grants g JOIN auluniva.teaching_accounts a ON (a.institution_id,a.id)=(g.institution_id,g.account_id)
  JOIN auluniva.teachers t ON (t.institution_id,t.id)=(a.institution_id,a.teacher_id)
  JOIN auluniva.users u ON u.id=a.user_id JOIN auluniva.institution_memberships m ON (m.institution_id,m.user_id)=(a.institution_id,a.user_id)`;
-const accountProject = (r: Account) => ({
+export const accountProject = (r: Account) => ({
   id: r.id,
   teacherId: r.teacher_id,
   name: r.teacher_name,
@@ -175,7 +175,7 @@ export class TeachingService {
       const rows = (
         await c.query<Account>(
           accounts +
-            " WHERE a.institution_id=$1 AND strpos(lower(t.name||' '||o.name||' '||u.email),lower($2))>0 AND ($3::uuid IS NULL OR a.id>$3) ORDER BY a.id LIMIT 21",
+            " WHERE a.institution_id=$1 AND strpos(lower(t.name||' '||COALESCE(o.name,'')||' '||u.email),lower($2))>0 AND ($3::uuid IS NULL OR a.id>$3) ORDER BY a.id LIMIT 21",
           [i, q.q, q.after],
         )
       ).rows;
@@ -319,7 +319,7 @@ export class TeachingService {
   ) {
     return this.authorized(token, true, async (c, i, u) => {
       const a = await this.account(c, i, input.accountId);
-      if (!a.active || !a.teacher_active || !a.activated_at) throw conflict();
+      if (!a.active || !a.teacher_active) throw conflict();
       await this.course(c, i, input.courseId);
       const id = (
         await c.query<{ id: string }>(
@@ -362,7 +362,7 @@ export class TeachingService {
       if (!r) throw absent();
       if (
         r.version !== input.version ||
-        (input.active && (!r.account_active || !r.teacher_active || !r.activated_at))
+        (input.active && (!r.account_active || !r.teacher_active))
       )
         throw conflict();
       await c.query(
