@@ -47,8 +47,8 @@ const SEMESTER_COURSES = [
       { title: 'Acceso al Google Drive de la Asignatura', url: DEFAULT_REF_URL },
       { title: 'Plan de Asignatura', url: DEFAULT_REF_URL },
       { title: 'Lista del Curso', url: DEFAULT_REF_URL },
-      { title: 'Análisis de Algoritmos Maria del Carmen Gómez', url: DEFAULT_REF_URL },
-      { title: 'Análisis de Algoritmos Joel Ayala', url: DEFAULT_REF_URL },
+      { title: 'Bibliografía base — Análisis de Algoritmos (Texto 1)', url: DEFAULT_REF_URL },
+      { title: 'Bibliografía base — Análisis de Algoritmos (Texto 2)', url: DEFAULT_REF_URL },
       { title: 'Evaluación Diagnóstica', url: DEFAULT_REF_URL },
     ],
     units: [
@@ -341,8 +341,7 @@ const SEMESTER_COURSES = [
     sigla: 'SIS-215',
     code: 'sis-215',
     name: 'Tecnologías Web II',
-    description:
-      'Semestre 2-2026 · Paralelo 1 · Ingeniería de Sistemas (SIS-215) · Docente: Ing. Miguel Ángel Pacheco Arteaga.',
+    description: 'Semestre 2-2026 · Paralelo 1 · Ingeniería de Sistemas (SIS-215).',
     weights: { assignments: 70, quizzes: 30 },
     generalAssignments: [],
     generalMaterials: [
