@@ -84,11 +84,13 @@ export function InstitutionalShell({
                   ? 'subject.title'
                   : pathname === '/administracion/estudiantes'
                     ? 'student.title'
-                    : pathname === '/administracion' || pathname === '/aula'
-                      ? 'home.title'
-                      : pathname === '/administracion/apariencia'
-                        ? 'appearance.title'
-                        : 'organization.title',
+                    : pathname === '/administracion/docentes'
+                      ? 'admin.teachers.metaTitle'
+                      : pathname === '/administracion' || pathname === '/aula'
+                        ? 'home.title'
+                        : pathname === '/administracion/apariencia'
+                          ? 'appearance.title'
+                          : 'organization.title',
     )} | Auluniva`;
   }, [locale, pathname, access, studentPreview, t]);
 

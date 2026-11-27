@@ -18,6 +18,13 @@ test('el menú ofrece Docentes después de Estudiantes y solo con teaching:manag
   assert.equal(en['admin.teachers.metaTitle'], 'Teachers');
 });
 
+test('la pestaña del navegador se titula Docentes al navegar a esa ruta', () => {
+  assert.match(
+    source('institutional-shell'),
+    /pathname === '\/administracion\/docentes'\s*\?\s*'admin\.teachers\.metaTitle'/,
+  );
+});
+
 test('el estudiante lee unidades, tareas y anuncios con el lector sanitizado, sin etiquetas', () => {
   const journey = source('student-course-journey');
   assert.match(journey, /<RichContent value=\{unit\.content\} format=\{unit\.format\} \/>/);
