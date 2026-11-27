@@ -47,4 +47,16 @@ export const estudiante = {
   'studentHome.viewCalendar': 'Ver calendario',
   'studentCourse.journeyShort': 'Tu recorrido.',
   'studentCourse.gradesTab': 'Mis notas',
+  'demoAccounts.title': 'Probar la demo.',
+  'demoAccounts.subtitle': 'Tres roles listos para entrar.',
+  'demoAccounts.note':
+    'Cuentas públicas de demostración con datos ficticios. Copia cada credencial e ingresa desde Acceso.',
+  'demoAccounts.roleStudent': 'Estudiante',
+  'demoAccounts.roleTeacher': 'Docente',
+  'demoAccounts.roleAdmin': 'Administración',
+  'demoAccounts.emailLabel': 'Correo',
+  'demoAccounts.passwordLabel': 'Contraseña',
+  'demoAccounts.copy': 'Copiar',
+  'demoAccounts.copied': 'Copiado',
+  'demoAccounts.goToAccess': 'Ir a Acceso',
 } as const;
