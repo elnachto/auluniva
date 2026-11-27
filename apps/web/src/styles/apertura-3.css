@@ -1884,3 +1884,136 @@
 .ap3-text-action:hover:not(:disabled) {
   color: var(--color-brand);
 }
+
+.ap3-notif-wrap {
+  position: relative;
+}
+
+.ap3-notif-trigger {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 2.75rem;
+  min-height: 2.75rem;
+  padding: 0 0.65rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--ap3-radius-pill);
+  background: var(--color-surface);
+  color: var(--color-text);
+  cursor: pointer;
+}
+
+.ap3-notif-trigger:hover {
+  border-color: var(--color-brand);
+  color: var(--color-brand);
+}
+
+.ap3-notif-badge {
+  position: absolute;
+  top: -0.25rem;
+  right: -0.25rem;
+  min-width: 1.25rem;
+  height: 1.25rem;
+  padding: 0 0.3rem;
+  border-radius: 999px;
+  background: var(--color-brand);
+  color: #ffffff;
+  font-size: 0.72rem;
+  font-weight: 700;
+  display: inline-grid;
+  place-items: center;
+  font-variant-numeric: tabular-nums;
+}
+
+.ap3-notif-popover {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 0.5rem);
+  z-index: 40;
+  width: min(22rem, calc(100vw - 2rem));
+  max-height: 26rem;
+  overflow-y: auto;
+  border: 1px solid var(--ap3-line);
+  border-radius: var(--ap3-radius-panel);
+  background: var(--color-surface);
+  box-shadow: var(--ap3-shadow-layer);
+  padding: 1rem;
+  display: grid;
+  gap: 0.75rem;
+}
+
+.ap3-notif-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding-bottom: 0.5rem;
+  border-bottom: 1px solid var(--ap3-line);
+}
+
+.ap3-notif-empty {
+  margin: 0;
+  padding-block: 0.75rem;
+  color: var(--color-muted);
+  font-size: 0.9375rem;
+}
+
+.ap3-notif-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+}
+
+.ap3-notif-item {
+  border-bottom: 1px solid var(--ap3-line);
+}
+
+.ap3-notif-item:last-child {
+  border-bottom: 0;
+}
+
+.ap3-notif-item[data-unread="true"] {
+  background: var(--ap3-surface-warm);
+  margin-inline: -0.5rem;
+  padding-inline: 0.5rem;
+  border-radius: 0.5rem;
+}
+
+.ap3-notif-link {
+  display: grid;
+  gap: 0.2rem;
+  width: 100%;
+  padding-block: 0.7rem;
+  border: 0;
+  background: transparent;
+  text-align: left;
+  text-decoration: none;
+  color: var(--color-text);
+  font: inherit;
+  cursor: pointer;
+}
+
+.ap3-notif-row-top {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.ap3-notif-kind {
+  font-size: 0.78rem;
+  font-weight: 650;
+  color: var(--color-brand);
+}
+
+.ap3-notif-title {
+  font-size: 0.9375rem;
+  font-weight: 600;
+}
+
+.ap3-notif-body {
+  font-size: 0.85rem;
+  color: var(--color-muted);
+}

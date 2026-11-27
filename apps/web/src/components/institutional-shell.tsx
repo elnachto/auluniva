@@ -12,6 +12,7 @@ import { useAppearance } from './appearance-provider';
 import { useSession } from './session-provider';
 import { useWorkspaceMotion } from './workspace-motion';
 import { WorkspacePreferences } from './workspace-preferences';
+import { NotificationsBell } from './notifications-bell';
 
 export function InstitutionalShell({
   children,
@@ -302,6 +303,7 @@ export function InstitutionalShell({
           <div className="workspace-tools">
             {!access && session ? (
               <div className="workspace-header-account" aria-label={t('shell.account')}>
+                <NotificationsBell />
                 <span className="workspace-account-name">{session.user.name}</span>
                 <button
                   type="button"

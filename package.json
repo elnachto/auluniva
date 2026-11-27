@@ -47,7 +47,8 @@
     "test:quizzes": "pnpm --filter @auluniva/api build && pnpm --filter @auluniva/api test:quizzes",
     "test:files": "pnpm --filter @auluniva/api build && pnpm --filter @auluniva/api test:files",
     "test:gradebook": "pnpm --filter @auluniva/api build && pnpm --filter @auluniva/api test:gradebook",
-    "test:forums": "pnpm --filter @auluniva/api build && pnpm --filter @auluniva/api test:forums"
+    "test:forums": "pnpm --filter @auluniva/api build && pnpm --filter @auluniva/api test:forums",
+    "test:notifications": "pnpm --filter @auluniva/api build && pnpm --filter @auluniva/api test:notifications"
   },
   "devDependencies": {
     "@typescript-eslint/parser": "8.74.0",

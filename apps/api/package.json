@@ -28,7 +28,8 @@
     "test:quizzes": "node --test test/quizzes.test.mjs",
     "test:files": "node --test test/files.test.mjs",
     "test:gradebook": "node --test test/gradebook.test.mjs",
-    "test:forums": "node --test test/forums.test.mjs"
+    "test:forums": "node --test test/forums.test.mjs",
+    "test:notifications": "node --test test/notifications.test.mjs"
   },
   "dependencies": {
     "@auluniva/appearance": "workspace:*",

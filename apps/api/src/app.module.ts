@@ -22,6 +22,7 @@ import { CalendarModule } from './modules/calendar/calendar.module.js';
 import { FilesModule } from './modules/files/files.module.js';
 import { GradebookModule } from './modules/gradebook/gradebook.module.js';
 import { ForumsModule } from './modules/forums/forums.module.js';
+import { NotificationsModule } from './modules/notifications/notifications.module.js';
 
 @Module({
   imports: [
@@ -50,6 +51,7 @@ import { ForumsModule } from './modules/forums/forums.module.js';
     FilesModule,
     GradebookModule,
     ForumsModule,
+    NotificationsModule,
   ],
 })
 export class AppModule implements NestModule {

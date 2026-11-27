@@ -3,8 +3,10 @@ import {
   ForbiddenException,
   Injectable,
   NotFoundException,
+  Optional,
 } from '@nestjs/common';
 import { CoursesService } from '../courses/courses.service.js';
+import { NotificationsService } from '../notifications/notifications.service.js';
 
 const UUID_RE = /^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/i;
 
@@ -92,7 +94,10 @@ function projectPost(row: PostRow) {
 
 @Injectable()
 export class ForumsService {
-  constructor(private readonly courses: CoursesService) {}
+  constructor(
+    private readonly courses: CoursesService,
+    @Optional() private readonly notifications?: NotificationsService,
+  ) {}
 
   listForums(token: string, courseId: string) {
     return this.courses.withCourseAccess(token, courseId, 'course:read', false, async (client, institution, _user, course) => {
@@ -347,9 +352,10 @@ export class ForumsService {
         });
       }
 
+      let parentAuthorId: string | null = null;
       if (parentPostId) {
-        const parentRes = await client.query<{ id: string }>(
-          `SELECT id FROM auluniva.forum_posts
+        const parentRes = await client.query<{ id: string; author_user_id: string }>(
+          `SELECT id, author_user_id FROM auluniva.forum_posts
            WHERE institution_id=$1 AND course_id=$2 AND forum_id=$3 AND topic_id=$4 AND id=$5`,
           [institution, courseId, forumId, topicId, parentPostId],
         );
@@ -359,6 +365,7 @@ export class ForumsService {
             message: 'La respuesta padre no pertenece a este tema.',
           });
         }
+        parentAuthorId = parentRes.rows[0].author_user_id;
       }
 
       const inserted = await client.query<{ id: string }>(
@@ -373,6 +380,21 @@ export class ForumsService {
          WHERE institution_id=$1 AND course_id=$2 AND forum_id=$3 AND id=$4`,
         [institution, courseId, forumId, topicId],
       );
+
+      if (this.notifications) {
+        const recipients = [topic.author_user_id, ...(parentAuthorId ? [parentAuthorId] : [])]
+          .filter((id) => id !== user);
+        if (recipients.length > 0) {
+          await this.notifications.notifyInTx(client, {
+            institutionId: institution,
+            userIds: recipients,
+            kind: 'forum_reply',
+            title: `Nueva respuesta en: ${topic.title}`,
+            body: content.slice(0, 140),
+            href: `/aula/cursos/${courseId}`,
+          });
+        }
+      }
       const row = (
         await client.query<PostRow>(
           `SELECT p.id, p.topic_id, p.parent_post_id, p.author_user_id, u.name AS author_name,
