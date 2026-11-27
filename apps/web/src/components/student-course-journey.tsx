@@ -8,6 +8,12 @@ import { readAssignments, type CourseAssignment } from '../lib/assignment-client
 import { readUnits, type CourseUnit } from '../lib/course-structure-client';
 import { listCourseQuizzes, type CourseQuiz } from '../lib/quiz-client';
 import {
+  fileDownloadUrl,
+  formatFileSize,
+  listCourseMaterials,
+  type CourseMaterial,
+} from '../lib/files-client';
+import {
   ActivityMark,
   ArrowLink,
   EmptyState,
@@ -26,6 +32,7 @@ export function StudentCourseJourney({ id }: { id: string }) {
   const [units, setUnits] = useState<CourseUnit[]>([]);
   const [assignments, setAssignments] = useState<CourseAssignment[]>([]);
   const [quizzes, setQuizzes] = useState<CourseQuiz[]>([]);
+  const [materials, setMaterials] = useState<CourseMaterial[]>([]);
   const [tab, setTab] = useState<'units' | 'assignments' | 'quizzes' | 'announcements'>('units');
   const [loading, setLoading] = useState(true);
 
@@ -40,13 +47,15 @@ export function StudentCourseJourney({ id }: { id: string }) {
         nextCursor: null,
       })),
       listCourseQuizzes(id, true, controller.signal).catch(() => ({ quizzes: [] })),
+      listCourseMaterials(id, true, controller.signal).catch(() => ({ materials: [] })),
     ])
-      .then(([courseRes, unitsRes, assignRes, quizzesRes]) => {
+      .then(([courseRes, unitsRes, assignRes, quizzesRes, materialsRes]) => {
         if (controller.signal.aborted) return;
         setCourse(courseRes);
         setUnits(unitsRes.units);
         setAssignments(assignRes.assignments);
         setQuizzes(quizzesRes.quizzes);
+        setMaterials(materialsRes.materials);
       })
       .finally(() => {
         if (!controller.signal.aborted) setLoading(false);
@@ -87,6 +96,7 @@ export function StudentCourseJourney({ id }: { id: string }) {
     ) : (
       <div className="ap3-journey-units">
         {units.map((unit) => {
+          const unitMaterials = materials.filter((m) => m.unit?.id === unit.id);
           const unitAssignments = assignments.filter((a) => a.unit?.id === unit.id);
           const unitQuizzes = quizzes.filter((q) => q.unit?.id === unit.id);
           return (
@@ -96,6 +106,38 @@ export function StudentCourseJourney({ id }: { id: string }) {
               </div>
               {unit.content ? <p className="ap3-journey-unit-summary">{unit.content}</p> : null}
               <ul className="ap3-journey-rows">
+                {unitMaterials.map((m) => (
+                  <li key={m.id} className="ap3-journey-row">
+                    <ActivityMark kind="material" label={t('files.materialLabel')} />
+                    <div>
+                      <strong>{m.title}</strong>
+                      <span className="ap3-journey-meta">
+                        {m.file
+                          ? `${m.file.name} · ${formatFileSize(m.file.byteSize)}`
+                          : m.description || m.externalUrl}
+                      </span>
+                    </div>
+                    {m.file ? (
+                      <a
+                        className="ap3-arrow-link ap3-arrow-link--brand"
+                        href={fileDownloadUrl(course.id, m.file.id)}
+                      >
+                        <span>{t('files.download')}</span>
+                        <span aria-hidden="true">↓</span>
+                      </a>
+                    ) : m.externalUrl ? (
+                      <a
+                        className="ap3-arrow-link ap3-arrow-link--brand"
+                        href={m.externalUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                      >
+                        <span>{t('files.openLink')}</span>
+                        <span aria-hidden="true">↗</span>
+                      </a>
+                    ) : null}
+                  </li>
+                ))}
                 {unitAssignments.map((a) => (
                   <li key={a.id} className="ap3-journey-row">
                     <ActivityMark kind="assignment" label={t('calendar.sourceAssignment')} />
