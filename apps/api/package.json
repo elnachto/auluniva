@@ -30,6 +30,7 @@
     "test:editor": "node --test test/rich-text.test.mjs test/rich-text-security.test.mjs",
     "test:integration": "node --test test/integration.test.mjs",
     "test:passwords": "node --test test/passwords.test.mjs",
+    "test:proxy": "node --test test/proxy-trust.test.mjs",
     "test:files": "node --test test/files.test.mjs",
     "test:gradebook": "node --test test/gradebook.test.mjs",
     "test:forums": "node --test test/forums.test.mjs",

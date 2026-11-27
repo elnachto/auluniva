@@ -2,13 +2,15 @@ import 'reflect-metadata';
 import { Logger } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { NestFactory } from '@nestjs/core';
+import type { NestExpressApplication } from '@nestjs/platform-express';
 import { AppModule } from './app.module.js';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
 import { cookieName } from './modules/identity/identity.security.js';
 
 async function bootstrap(): Promise<void> {
-  const app = await NestFactory.create(AppModule);
+  const app = await NestFactory.create<NestExpressApplication>(AppModule);
   const config = app.get(ConfigService);
+  if (config.get<boolean>('TRUST_PROXY')) app.set('trust proxy', 1);
   app.setGlobalPrefix('api/v1');
   app.enableShutdownHooks();
   if (config.get<boolean>('SWAGGER_ENABLED')) {

@@ -23,6 +23,9 @@ test('Compose mantiene DB/API privadas y añade únicamente la entrada HTTPS del
   );
   for (const name of ['caddy_data', 'caddy_config']) assert.ok(Object.hasOwn(vps.volumes, name));
   assert.equal(base.services.api.environment.SWAGGER_ENABLED, '${SWAGGER_ENABLED:-false}');
+  assert.equal(base.services.api.environment.TRUST_PROXY, undefined);
+  assert.equal(vps.services.api.environment.TRUST_PROXY, 'true');
+  assert.equal(vps.services.api.ports, undefined);
 });
 
 test('Git ignora datos privados y conserva las plantillas de entorno', () => {

@@ -85,6 +85,16 @@ La demo pública usa exactamente `POSTGRES_DB=auluniva_demo`, igual que las dos 
 
 6. Abre `https://auluniva.org`, inicia sesión con una cuenta demo, recarga una página privada y cierra sesión. En las herramientas del navegador verifica la cookie segura y que las peticiones privadas usan el mismo origen. Un `Origin` ajeno o la ausencia de `X-Auluniva-Client: web` debe producir 403 en una mutación. Las credenciales demo están en [cuentas-demo.md](../sprint/cuentas-demo.md).
 
+### IP real de las personas detrás de Caddy
+
+La API limita los intentos de acceso, activación, cambio de contraseña y restablecimiento por dirección (20 cada diez minutos). Detrás de Caddy, sin más ajustes, todas las personas tendrían la dirección del proxy y compartirían ese cupo.
+
+`compose.vps.yaml` activa `TRUST_PROXY=true` en `api`. Con ello la API toma la dirección de `X-Forwarded-For`, confiando en **un solo salto**: la última dirección de la cabecera, que es la que escribe el proxy conectado directamente. Caddy descarta por defecto la `X-Forwarded-For` que envíe el navegador.
+
+La variable está desactivada por defecto (admite `true` o `false`) y entonces la cabecera se ignora. Actívala solo si a la API se llega **únicamente** a través de tu proxy: si alguien puede conectarse directamente, podría inventar la dirección y esquivar el límite. No publiques el puerto 3001.
+
+Si pones otro proxy o la red de Cloudflare **delante** de Caddy, la API verá la dirección de ese intermediario; hace falta configurar `trusted_proxies` en Caddy y comprobarlo antes de confiar en el límite. Comprobación tras desplegar: dos personas en redes distintas no deben compartir el bloqueo.
+
 `compose.vps.yaml` amplía `compose.prod.yaml` mediante los dos argumentos `-f`, en ese orden. Caddy conserva la ruta `/api/*` hacia `api:3001`; el resto va a `web:3000`. No se elimina `/api` con `handle_path`. Los volúmenes `caddy_data` y `caddy_config` conservan el estado TLS; PostgreSQL y archivos conservan sus propios volúmenes.
 
 ## 3. Opción PC con túnel de Cloudflare con nombre
@@ -137,7 +147,7 @@ Esta opción publica el mismo Compose sin abrir puertos entrantes. La PC y `clou
    cloudflared tunnel --config "$HOME/.cloudflared/config.yml" run auluniva-org
    ```
 
-7. Verifica `https://auluniva.org/api/v1/health/ready`, acceso y cierre de sesión. El túnel apunta a la web, que reenvía `/api/v1` y `/api/docs` a la API interna. El tramo público usa HTTPS; el enlace HTTP local a loopback no justifica desactivar cookies seguras. No uses la IP local para iniciar sesión con configuración de producción.
+7. En esta opción deja `TRUST_PROXY` sin activar: la web reenvía las peticiones a la API y todas las personas comparten el límite de intentos por dirección. Verifica `https://auluniva.org/api/v1/health/ready`, acceso y cierre de sesión. El túnel apunta a la web, que reenvía `/api/v1` y `/api/docs` a la API interna. El tramo público usa HTTPS; el enlace HTTP local a loopback no justifica desactivar cookies seguras. No uses la IP local para iniciar sesión con configuración de producción.
 8. Para mantenerlo tras reinicios, instala `cloudflared` como servicio siguiendo la [documentación de ejecución como servicio](https://developers.cloudflare.com/cloudflare-one/networks/connectors/cloudflare-tunnel/do-more-with-tunnels/local-management/as-a-service/). Prueba primero el comando en primer plano. Protege las credenciales con permisos del usuario del servicio.
 
 ## 4. Volver a sembrar y restablecer la demo

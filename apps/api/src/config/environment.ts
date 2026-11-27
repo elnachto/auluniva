@@ -52,6 +52,9 @@ export function validateEnvironment(input: Record<string, unknown>): Record<stri
   const swagger = input.SWAGGER_ENABLED ?? (input.NODE_ENV === 'production' ? 'false' : 'true');
   if (!['true', 'false'].includes(String(swagger)))
     throw new Error('SWAGGER_ENABLED debe ser true o false.');
+  const trustProxy = String(input.TRUST_PROXY ?? 'false');
+  if (!['true', 'false'].includes(trustProxy))
+    throw new Error('TRUST_PROXY debe ser true o false.');
   return {
     ...input,
     PORT: port,
@@ -60,5 +63,6 @@ export function validateEnvironment(input: Record<string, unknown>): Record<stri
     SETUP_TOKEN: setupToken,
     WEB_ORIGIN: web.origin,
     SWAGGER_ENABLED: String(swagger) === 'true',
+    TRUST_PROXY: trustProxy === 'true',
   };
 }

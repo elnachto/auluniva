@@ -1,4 +1,8 @@
 services:
+  api:
+    environment:
+      TRUST_PROXY: 'true'
+
   caddy:
     image: caddy:2-alpine
     ports:
