@@ -68,3 +68,13 @@ test('el script preparado preserva volúmenes y usa finales LF', () => {
   assert.ok(source.includes('WEB_ORIGIN=https://auluniva.org'));
   assert.ok(source.includes('SWAGGER_ENABLED=false'));
 });
+
+test('la demo pública mantiene el mismo nombre en plantillas, script y guía antes de arrancar', () => {
+  const source = read('deploy/vps-setup.sh');
+  assert.ok(source.includes('POSTGRES_DB=auluniva_demo'));
+  const guard = source.indexOf('if [ "$database_name" != auluniva_demo ]');
+  assert.ok(guard > 0 && guard < source.indexOf('"${compose[@]}" up --build'));
+  assert.match(read('.env.production.example'), /^POSTGRES_DB=auluniva_demo$/m);
+  assert.match(read('apps/api/.env.production.example'), /DATABASE_URL=.*\/auluniva_demo$/m);
+  assert.ok(!read('docs/entrega/despliegue-auluniva-org.md').includes('auluniva_demo_*'));
+});
