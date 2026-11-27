@@ -183,6 +183,18 @@ export function InstitutionalShell({
             {t('student.title')}
           </Link>
         )}
+        {can(session, 'teaching:manage') && (
+          <Link
+            href="/administracion/docentes"
+            aria-current={pathname === '/administracion/docentes' ? 'page' : undefined}
+          >
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <rect x="3" y="3" width="18" height="12" rx="3" />
+              <path d="M7 8h7M7 11h4M12 15v3M8 21l4-3 4 3" />
+            </svg>
+            {t('admin.teachers.metaTitle')}
+          </Link>
+        )}
         {can(session, 'organization:read') && (
           <Link
             href="/administracion/organizacion"
