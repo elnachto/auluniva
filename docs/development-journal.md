@@ -3353,3 +3353,11 @@ Sin bases ni carpetas temporales restantes. Detalle en entrega 43.
 Tras integrar `origin/main` (`ce7701d`): el puntaje oculto en «Mis notas» ya está
 corregido en main y la prueba pasó a ser normal. Integración 10/11; sigue el fallo
 al calificar ensayos.
+
+## 27 de noviembre de 2026 · Contraseñas y recuperación de acceso (Claude)
+
+`/cuenta` para cambiar la contraseña y «Restablecer acceso» en Estudiantes y
+Docentes. Migración 1796200200000. `test:passwords` 8/8 y 6/6. Integración sigue en
+10/11 por el ensayo (503) y `swagger-http` falla por una carrera de arranque ajena a
+esta entrega. Pendiente de permiso: ensayo en cuestionarios y título de `/cuenta`
+en el shell. Detalle en entrega 46.

@@ -568,3 +568,12 @@ En el diálogo estudiantil, schedule null de una consulta reciente es autoritati
 retirar un horario desde otra sesión no debe recuperar el horario obsoleto de la
 lista. Verificado en navegador guardando un borrador tras retirar un cutoff cerrado.
 No cambia autoridad SQL, concesiones o evidencia final. Ver entrega35.
+
+## Contraseñas y recuperación de acceso: entrega 46
+
+Cambio propio con contraseña actual y revocación de las demás sesiones. La
+administración emite para estudiantes y docentes enlaces de un solo uso con 72 horas
+de validez; se guarda su hash, quién lo generó y cuándo. Ambos consumos limitan
+intentos. El rol de la aplicación no actualiza contraseñas directamente. Sustituye
+lo indicado antes sobre la falta de cambio de contraseña. Sigue sin haber correo,
+MFA ni recuperación para la administración. Detalle y límites en la entrega 46.
