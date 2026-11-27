@@ -12,7 +12,14 @@ coverage/
 .DS_Store
 Thumbs.db
 .ucb26-transfer/
-.ucb26-transfer/
-.ucb26-transfer/
 
 apps/api/storage/
+storage/
+/volumes/
+/pgdata/
+/backups/
+.cloudflared/
+*.dump
+*.tmp
+*.pem
+*.key

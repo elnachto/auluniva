@@ -21,3 +21,15 @@ apps/web/.next
 docs
 tests
 *.log
+.ucb26-transfer
+**/.ucb26-transfer
+.cloudflared
+**/.cloudflared
+**/storage
+volumes
+pgdata
+backups
+*.dump
+*.tmp
+*.pem
+*.key
