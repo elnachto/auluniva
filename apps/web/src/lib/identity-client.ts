@@ -1,5 +1,5 @@
-import { reportSessionResponse } from './session-navigation';
 import { UiError } from './ui-error';
+import { createSessionStore } from './session-store.ts';
 
 export interface SetupStatus { institutionConfigured: boolean; administratorConfigured: boolean; setupEnabled: boolean }
 export interface AccountSession {
@@ -48,11 +48,11 @@ export async function createAdministrator(name: string, email: string, password:
 
 export async function signIn(email: string, password: string) {
   await requireSuccess(await request('login', { email, password }));
+  accountSessionStore.reset();
 }
 
-export async function readAccountSession(signal?: AbortSignal): Promise<AccountSession | null> {
+async function fetchAccountSession(signal?: AbortSignal): Promise<AccountSession | null> {
   const response = await request('session', undefined, undefined, signal);
-  reportSessionResponse(response.status, signal);
   if (response.status === 401) return null;
   await requireSuccess(response);
   const data = await response.json() as Partial<AccountSession> | null;
@@ -62,7 +62,19 @@ export async function readAccountSession(signal?: AbortSignal): Promise<AccountS
   return data as AccountSession;
 }
 
-export async function signOut() { await requireSuccess(await request('logout', {})); }
+export const accountSessionStore = createSessionStore(fetchAccountSession);
+
+export async function readAccountSession(signal?: AbortSignal): Promise<AccountSession | null> {
+  signal?.throwIfAborted();
+  const session = await accountSessionStore.read();
+  signal?.throwIfAborted();
+  return session;
+}
+
+export async function signOut() {
+  await requireSuccess(await request('logout', {}));
+  accountSessionStore.clear();
+}
 
 export const can = (session: AccountSession | null, permission: string) => !!session?.permissions.includes(permission);
 export function canAt(session: AccountSession | null, path: string[], permission: string) {

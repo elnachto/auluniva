@@ -1,9 +1,10 @@
 'use client';
+import { useSession } from './session-provider';
 import Link from 'next/link';
 import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react';
 import { useLocale } from '../i18n/locale-provider';
 import type { MessageKey } from '../i18n/catalog';
-import { can, readAccountSession, type AccountSession } from '../lib/identity-client';
+import { can, type AccountSession } from '../lib/identity-client';
 import { AcademicAccessError, readAcademicPage, saveAcademic, type AcademicKind, type AcademicRow, type AcademicPage, type AcademicReference } from '../lib/academics-client';
 import { errorKey } from '../lib/ui-error';
 import { WorkspaceTabs } from './ui/workspace-tabs';
@@ -11,16 +12,28 @@ import { AcademicReferencePicker } from './academic-reference-picker';
 import { GroupMembers } from './group-members';
 
 export function AcademicPlanner(){
-  const {t}=useLocale();const [kind,setKind]=useState<AcademicKind>('groups');
+  const {t}=useLocale();
+  const [kind,setKind]=useState<AcademicKind>('groups');
   return <div className="academic-planner"><WorkspaceTabs label={t('academic.view')} value={kind} onChange={setKind} items={(['groups','periods'] as const).map(value=>({value,label:t(value==='groups'?'academic.groups':'academic.periods'),content:<AcademicCatalog key={value} kind={value}/>}))}/></div>;
 }
 const blank=()=>({name:'',code:'',startsOn:'',endsOn:''});
 function AcademicCatalog({kind}:{kind:AcademicKind}){
-  const {t,locale}=useLocale();const [session,setSession]=useState<AccountSession|null>(null);
-  const [page,setPage]=useState<AcademicPage|null>(null),[after,setAfter]=useState<string|null>(null),[attempt,setAttempt]=useState(0);
-  const [loading,setLoading]=useState(true),[busy,setBusy]=useState(false),[editor,setEditor]=useState<{row:AcademicRow|null}|null>(null);
-  const [draft,setDraft]=useState(blank),[active,setActive]=useState(true),[blocked,setBlocked]=useState(false),[saved,setSaved]=useState(false);
-  const [subject,setSubject]=useState<AcademicReference|null>(null),[period,setPeriod]=useState<AcademicReference|null>(null),[course,setCourse]=useState<AcademicReference|null>(null);
+  const { session: currentSession, loading: sessionLoading } = useSession();
+  const {t,locale}=useLocale();
+  const [session,setSession]=useState<AccountSession|null>(null);
+  const [page,setPage]=useState<AcademicPage|null>(null);
+  const [after,setAfter]=useState<string|null>(null);
+  const [attempt,setAttempt]=useState(0);
+  const [loading,setLoading]=useState(true);
+  const [busy,setBusy]=useState(false);
+  const [editor,setEditor]=useState<{row:AcademicRow|null}|null>(null);
+  const [draft,setDraft]=useState(blank);
+  const [active,setActive]=useState(true);
+  const [blocked,setBlocked]=useState(false);
+  const [saved,setSaved]=useState(false);
+  const [subject,setSubject]=useState<AcademicReference|null>(null);
+  const [period,setPeriod]=useState<AcademicReference|null>(null);
+  const [course,setCourse]=useState<AcademicReference|null>(null);
   const [error,setError]=useState<MessageKey|null>(null);
   const [membersGroup,setMembersGroup]=useState<string|null>(null);
   const dialog=useRef<HTMLDialogElement>(null),first=useRef<HTMLInputElement>(null),opener=useRef('academic-add'),returnFocus=useRef(false);
@@ -29,15 +42,17 @@ function AcademicCatalog({kind}:{kind:AcademicKind}){
   const clearReferences=useCallback(()=>{setSubject(null);setPeriod(null);setCourse(null);},[]);
   const lost=useCallback(()=>{setSession(null);setPage(null);setEditor(null);setMembersGroup(null);setDraft(blank());clearReferences();},[clearReferences]);
   useEffect(()=>{
+    if (sessionLoading) return;
+    setSession(currentSession);
     const controller=new AbortController();setPage(null);setLoading(true);setError(null);
     void(async()=>{
-      const current=await readAccountSession(controller.signal);if(controller.signal.aborted)return;
+      const current = currentSession;if(controller.signal.aborted)return;
       if(!current||!can(current,kind==='periods'?'period:read':'offering:read'))throw new AcademicAccessError();
       const data=await readAcademicPage(kind,after,controller.signal);if(!controller.signal.aborted){setSession(current);setPage(data);}
     })().catch(cause=>{if(!controller.signal.aborted){lost();setError(errorKey(cause));}}).finally(()=>{if(!controller.signal.aborted)setLoading(false);});
     return()=>controller.abort();
-  },[kind,after,attempt,lost]);
-  useEffect(()=>{const refresh=()=>{if(!busy&&document.visibilityState==='visible')reload();};window.addEventListener('focus',refresh);document.addEventListener('visibilitychange',refresh);return()=>{window.removeEventListener('focus',refresh);document.removeEventListener('visibilitychange',refresh);};},[busy,reload]);
+  },[kind,after,attempt,lost, currentSession, sessionLoading]);
+
   useEffect(()=>{const modal=dialog.current;if(!modal)return;if(editor&&manage){if(!modal.open)modal.showModal();first.current?.focus();}else if(modal.open)modal.close();},[editor,manage]);
   useEffect(()=>{if(editor||membersGroup||loading||!page||!returnFocus.current)return;const target=document.getElementById(opener.current)??document.getElementById('academic-add');if(target){target.focus();returnFocus.current=false;}},[editor,membersGroup,loading,page]);
   const calendarDate=(value:string)=>new Intl.DateTimeFormat(locale,{year:'numeric',month:'long',day:'numeric',timeZone:'UTC'}).format(new Date(value+'T00:00:00Z'));

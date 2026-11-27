@@ -3,6 +3,7 @@ import type { ReactNode } from 'react';
 import '@fontsource-variable/bricolage-grotesque/standard.css';
 import '@fontsource-variable/hanken-grotesk';
 import './globals.css';
+import { SessionProvider } from '../components/session-provider';
 
 export const metadata: Metadata = {
   title: { default: 'Auluniva | Aprender a tu manera', template: '%s | Auluniva' },
@@ -15,7 +16,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
     <html lang="es">
       <body>
         <a className="skip-link" href="#main-content">Ir al contenido</a>
-        {children}
+        <SessionProvider>{children}</SessionProvider>
       </body>
     </html>
   );

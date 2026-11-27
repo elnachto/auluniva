@@ -1,7 +1,8 @@
 'use client';
+import { useSession } from './session-provider';
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
-import { can, readAccountSession, type AccountSession } from '../lib/identity-client';
+import { can, type AccountSession } from '../lib/identity-client';
 import { readCourse, type Course } from '../lib/course-client';
 import { errorKey } from '../lib/ui-error';
 import type { MessageKey } from '../i18n/catalog';
@@ -13,6 +14,7 @@ import { CourseEnrollments } from './course-enrollments';
 import { CourseTeachingAccess } from './course-teaching-access';
 
 export function CourseDetail({ id, studentPreview = false, studentAccess = false }: { id: string; studentPreview?: boolean; studentAccess?: boolean }) {
+  const { session: currentSession, loading: sessionLoading } = useSession();
   const { t, date } = useLocale();
   const [course, setCourse] = useState<Course | null>(null);
   const [session, setSession] = useState<AccountSession | null>(null);
@@ -20,11 +22,13 @@ export function CourseDetail({ id, studentPreview = false, studentAccess = false
   const [error, setError] = useState<MessageKey | null>(null);
   const [attempt, setAttempt] = useState(0);
   useEffect(() => {
+    if (sessionLoading) return;
+    setSession(currentSession);
     const controller = new AbortController();
-    setLoading(true); setCourse(null); setSession(null); setError(null);
+    setLoading(true); setCourse(null); setError(null);
     void (async () => {
       try {
-        const current = await readAccountSession(controller.signal);
+        const current = currentSession;
         if (!current || controller.signal.aborted) return;
         const result = await readCourse(id, studentPreview, controller.signal);
         if (!controller.signal.aborted) { setSession(current); setCourse(result); }
@@ -32,13 +36,8 @@ export function CourseDetail({ id, studentPreview = false, studentAccess = false
       finally { if (!controller.signal.aborted) setLoading(false); }
     })();
     return () => controller.abort();
-  }, [id, studentPreview, attempt]);
-  useEffect(() => {
-    const refresh = () => { if (document.visibilityState === 'visible' && !document.querySelector('dialog[open], [data-course-editing="true"]')) { setCourse(null); setSession(null); setAttempt((value) => value + 1); } };
-    window.addEventListener('focus', refresh); document.addEventListener('visibilitychange', refresh);
-    const timer = session ? window.setTimeout(() => { setCourse(null); setSession(null); }, Math.max(0, Date.parse(session.expiresAt) - Date.now())) : undefined;
-    return () => { window.removeEventListener('focus', refresh); document.removeEventListener('visibilitychange', refresh); if (timer !== undefined) window.clearTimeout(timer); };
-  }, [session]);
+  }, [id, studentPreview, attempt, currentSession, sessionLoading]);
+
   if (loading) return <p role="status">{t('course.loading')}</p>;
   if (error) return <div className="course-error"><h1>{t('course.viewTitle')}</h1><p className="status-message" data-state="unavailable" role="alert">{t(error)}</p>{error === 'error.access' && <Link href="/acceso">{t('account.loginLink')}</Link>}<Link href={studentAccess?'/aula/cursos':'/administracion/cursos'}>{t('course.back')}</Link><button className="institution-refresh" type="button" onClick={() => setAttempt((value) => value + 1)}>{t('account.refresh')}</button></div>;
   if (!session || !course) return <p>{t('course.login')} <Link href="/acceso">{t('account.loginLink')}</Link></p>;

@@ -1,8 +1,9 @@
 'use client';
+import { useSession } from './session-provider';
 
 import Link from 'next/link';
 import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react';
-import { can, canAt, readAccountSession, type AccountSession } from '../lib/identity-client';
+import { can, canAt, type AccountSession } from '../lib/identity-client';
 import { createUnit, updateUnit, readUnitPath, readUnits, OrganizationAccessError, type AcademicUnit, type UnitPage, type UnitDraft } from '../lib/organization-client';
 import { AreaResponsibilities } from './area-responsibilities';
 import { AreaTeachers } from './area-teachers';
@@ -20,6 +21,7 @@ function AreaIcon() {
 }
 
 export function AcademicOrganization() {
+  const { session: currentSession, loading: sessionLoading } = useSession();
   const { t, date } = useLocale();
   const [branchId, setBranchId] = useState<string | null>(null);
   const [path, setPath] = useState<AcademicUnit[]>([]);
@@ -56,11 +58,13 @@ export function AcademicOrganization() {
   }
 
   useEffect(() => {
+    if (sessionLoading) return;
+    setSession(currentSession);
     const controller = new AbortController();
     setLoading(true); setPage(null); setError(null);
     void (async () => {
       try {
-        const current = await readAccountSession(controller.signal);
+        const current = currentSession;
         if (controller.signal.aborted) return;
         if (!current) { clearPrivate(); return; }
         const location = await readUnitPath(branchId, controller.signal);
@@ -71,16 +75,9 @@ export function AcademicOrganization() {
       } finally { if (!controller.signal.aborted) setLoading(false); }
     })();
     return () => controller.abort();
-  }, [attempt, cursor, branchId, clearPrivate]);
+  }, [attempt, cursor, branchId, clearPrivate, currentSession, sessionLoading]);
 
-  useEffect(() => {
-    const refresh = () => {
-      if (document.visibilityState === 'visible' && !busy) { setLoading(true); setPage(null); setAttempt((value) => value + 1); }
-    };
-    window.addEventListener('focus', refresh); document.addEventListener('visibilitychange', refresh);
-    const timer = session ? window.setTimeout(clearPrivate, Math.max(0, Date.parse(session.expiresAt) - Date.now())) : undefined;
-    return () => { window.removeEventListener('focus', refresh); document.removeEventListener('visibilitychange', refresh); if (timer !== undefined) window.clearTimeout(timer); };
-  }, [session, busy, clearPrivate]);
+
 
   useEffect(() => {
     const element = dialog.current;

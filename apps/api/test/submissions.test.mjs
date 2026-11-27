@@ -7,6 +7,8 @@ import {before,after,describe,test} from 'node:test';
 import {Client} from 'pg';
 import {NestFactory} from '@nestjs/core';
 import {migrate} from '../scripts/migrate.mjs';
+import {GRADE_SOURCE} from '../dist/contracts/grade-source.js';
+import {AGENDA_SOURCE} from '../dist/contracts/agenda-source.js';
 describe('Respuestas escritas privadas y recepción por curso',{concurrency:false},()=>{
  const databaseName='auluniva_test_'+randomBytes(6).toString('hex'),password='Respuestas privadas para aprender 2026!',webOrigin='http://127.0.0.1:3000',setupKey=randomBytes(32).toString('base64url');
  let maintenance,owner,runtime,app,origin,created=false,admin,alice,bob,teacher,teacherAccount,grant,institution,course,otherCourse,foreignCourse,unit,task,saved,received;
@@ -413,6 +415,47 @@ describe('Respuestas escritas privadas y recepción por curso',{concurrency:fals
   await assert.rejects(runtime.query('DELETE FROM auluniva.submission_grade_revisions WHERE submission_id=$1',[received.id]),{code:'42501'});
   await changeGrant(['course:read','submission:review']);
   assert.equal((await req(gradePath(),'POST',{version:2,scoreUnits:9900,reason:'Sin permiso'},teacher)).status,403);
+ });
+ test('GradeSource limita notas al propio estudiante y exige revisión por curso para ver el grupo',async()=>{
+  const source=app.get(GRADE_SOURCE),token=cookie=>cookie.slice(cookie.indexOf('=')+1);
+  const own=await source.entries(token(alice.cookie),course.id);
+  assert.ok(own.length>0);assert.ok(own.every(entry=>entry.studentId===alice.account.id));
+  assert.equal(own.find(entry=>entry.itemId===task.id).scoreUnits,correctedGrade.scoreUnits);
+  assert.ok(!JSON.stringify(own).includes(bob.account.id));
+  const group=await source.entries(token(teacher),course.id);
+  assert.ok(group.some(entry=>entry.studentId===bob.account.id));
+  assert.equal(group.find(entry=>entry.itemId===task.id&&entry.studentId===bob.account.id).scoreUnits,null);
+  for(const entry of group)assert.ok(!('body'in entry)&&!('email'in entry)&&!('reason'in entry));
+  await assert.rejects(source.entries('',course.id),error=>error.getStatus()===401);
+  for(const cookie of [alice.cookie,teacher,admin])await assert.rejects(source.entries(token(cookie),foreignCourse.id),error=>error.getStatus()===404);
+  await changeGrant(['course:read']);
+  await assert.rejects(source.entries(token(teacher),course.id),error=>error.getStatus()===403);
+  await changeGrant(['course:read','submission:review']);
+ });
+ test('GradeSource aplica publicación combinada a items y notas del estudiante',async()=>{
+  const source=app.get(GRADE_SOURCE),token=cookie=>cookie.slice(cookie.indexOf('=')+1);
+  assert.ok((await source.items(token(alice.cookie),course.id)).some(item=>item.id===task.id&&item.maxScoreUnits===10000));
+  unit=(await json(await req(`courses/${course.id}/units/${unit.id}`,'PATCH',{title:unit.title,content:unit.content,state:'draft',version:unit.version}))).unit;
+  assert.ok(!(await source.items(token(alice.cookie),course.id)).some(item=>item.id===task.id));
+  assert.ok(!(await source.entries(token(alice.cookie),course.id)).some(entry=>entry.itemId===task.id));
+  assert.ok((await source.items(token(teacher),course.id)).some(item=>item.id===task.id));
+  unit=(await json(await req(`courses/${course.id}/units/${unit.id}`,'PATCH',{title:unit.title,content:unit.content,state:'published',version:unit.version}))).unit;
+ });
+ test('AgendaSource solo admite estudiantes vigentes y fechas publicadas de sus matrículas',async()=>{
+  const source=app.get(AGENDA_SOURCE),token=cookie=>cookie.slice(cookie.indexOf('=')+1);
+  for(const cookie of [admin,teacher])await assert.rejects(source.upcoming(token(cookie)),error=>error.getStatus()===403);
+  await assert.rejects(source.upcoming(''),error=>error.getStatus()===401);
+  const future=await makeScheduled(await scheduleFrom(600));
+  const create=async(c,patch={})=>(await json(await req(`courses/${c.id}/assignments`,'POST',{title:'Agenda source scope',instructions:'Read',state:'published',dueDate:'2099-01-01',...patch}),201)).assignment;
+  const inaccessible=await create(otherCourse),draft=await create(course,{state:'draft'}),closed=await create(course,{acceptingResponses:false});
+  let rows=await source.upcoming(token(alice.cookie),100);
+  assert.ok(rows.some(row=>row.id===future.id&&row.source==='assignment'&&row.kind==='due'&&row.at===future.schedule.dueAt));
+  assert.ok(rows.every(row=>row.courseId===course.id));
+  assert.ok(!rows.some(row=>[inaccessible.id,draft.id,closed.id].includes(row.id)));
+  alice.enrollment=(await json(await req(`students/enrollments/${alice.enrollment.id}`,'PATCH',{active:false,version:alice.enrollment.version}))).enrollment;
+  rows=await source.upcoming(token(alice.cookie),100);assert.deepEqual(rows,[]);
+  await assert.rejects(app.get(GRADE_SOURCE).entries(token(alice.cookie),course.id),error=>error.getStatus()===404);
+  alice.enrollment=(await json(await req(`students/enrollments/${alice.enrollment.id}`,'PATCH',{active:true,version:alice.enrollment.version}))).enrollment;
  });
  test('recibo conserva datos tras reinicio; no se reviven sesiones terminadas',async()=>{
   await app.close();await start();const s=(await json(await req(base()+'/my-response','GET',undefined,alice.cookie))).submission;assert.equal(s.id,received.id);assert.equal(s.submittedAt,received.submittedAt);assert.equal(s.body,received.body);assert.deepEqual(s.feedback,publishedFeedback);assert.deepEqual(s.grade,correctedGrade);

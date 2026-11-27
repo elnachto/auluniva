@@ -1,20 +1,24 @@
 'use client';
+import { useSession } from './session-provider';
 import Link from 'next/link';
 import { useEffect, useRef, useState, type FormEvent } from 'react';
-import { can, readAccountSession, type AccountSession } from '../lib/identity-client';
+import { can, type AccountSession } from '../lib/identity-client';
 import { readCourses, createCourse, CourseAccessError, type CoursePage, type Course } from '../lib/course-client';
 import { useLocale } from '../i18n/locale-provider';
 import type { MessageKey } from '../i18n/catalog';
 import { errorKey } from '../lib/ui-error';
+import { courseCodePattern } from '../lib/course-code';
 
 export function CourseCatalog({studentSpace=false}:{studentSpace?:boolean}) {
+  const { session: currentSession, loading: sessionLoading } = useSession();
   const { t } = useLocale();
   const [session, setSession] = useState<AccountSession | null>(null);
   const [page, setPage] = useState<CoursePage | null>(null);
   const [cursor, setCursor] = useState<string | null>(null);
   const [attempt, setAttempt] = useState(0);
   const [draft, setDraft] = useState({ name: '', code: '', description: '' });
-  const [loading, setLoading] = useState(true), [busy, setBusy] = useState(false);
+  const [loading, setLoading] = useState(true);
+  const [busy, setBusy] = useState(false);
   const [error, setError] = useState<MessageKey | null>(null);
   const [created, setCreated] = useState<Course | null>(null);
   const [uncertain, setUncertain] = useState(false);
@@ -22,11 +26,13 @@ export function CourseCatalog({studentSpace=false}:{studentSpace?:boolean}) {
 
   useEffect(() => { mounted.current = true; return () => { mounted.current = false; }; }, []);
   useEffect(() => {
+    if (sessionLoading) return;
+    setSession(currentSession);
     const controller = new AbortController();
-    setLoading(true); setPage(null); setSession(null); setError(null);
+    setLoading(true); setPage(null); setError(null);
     void (async () => {
       try {
-        const current = await readAccountSession(controller.signal);
+        const current = currentSession;
         if (!current || controller.signal.aborted) return;
         const result = await readCourses(cursor, controller.signal);
         if (!controller.signal.aborted) { setSession(current); setPage(result); setUncertain(false); }
@@ -34,13 +40,8 @@ export function CourseCatalog({studentSpace=false}:{studentSpace?:boolean}) {
       finally { if (!controller.signal.aborted) setLoading(false); }
     })();
     return () => controller.abort();
-  }, [cursor, attempt]);
-  useEffect(() => {
-    const refresh = () => { if (document.visibilityState === 'visible') { setSession(null); setPage(null); setCreated(null); setAttempt((value) => value + 1); } };
-    window.addEventListener('focus', refresh); document.addEventListener('visibilitychange', refresh);
-    const timer = session ? window.setTimeout(() => { setSession(null); setPage(null); setCreated(null); setDraft({ name: '', code: '', description: '' }); }, Math.max(0, Date.parse(session.expiresAt) - Date.now())) : undefined;
-    return () => { window.removeEventListener('focus', refresh); document.removeEventListener('visibilitychange', refresh); if (timer !== undefined) window.clearTimeout(timer); };
-  }, [session]);
+  }, [cursor, attempt, currentSession, sessionLoading]);
+
   useEffect(() => { if (!loading && !session) { setDraft({ name: '', code: '', description: '' }); setCreated(null); } }, [loading, session]);
 
   async function submit(event: FormEvent<HTMLFormElement>) {
@@ -67,7 +68,7 @@ export function CourseCatalog({studentSpace=false}:{studentSpace?:boolean}) {
         <h2 id="create-course">{t('course.new')}</h2><p className="course-helper">{t('course.newHelp')}</p>
         <form className="institution-form course-form" onSubmit={submit}>
           <div><label htmlFor="course-name">{t('course.name')}</label><input id="course-name" value={draft.name} onChange={(event) => setDraft({ ...draft, name: event.target.value })} minLength={2} maxLength={160} required disabled={busy} /></div>
-          <div><label htmlFor="course-code">{t('course.code')}</label><input id="course-code" value={draft.code} onChange={(event) => setDraft({ ...draft, code: event.target.value })} minLength={2} maxLength={40} pattern="[a-zA-Z0-9][a-zA-Z0-9_-]{1,39}" autoCapitalize="none" autoComplete="off" spellCheck={false} required disabled={busy} aria-describedby="course-code-help" /><p id="course-code-help" className="course-helper">{t('course.codePurpose')}</p><details className="unit-code-guide"><summary>{t('course.codeFormat')}</summary><p>{t('course.codeHelp')}</p></details></div>
+          <div><label htmlFor="course-code">{t('course.code')}</label><input id="course-code" value={draft.code} onChange={(event) => setDraft({ ...draft, code: event.target.value })} minLength={2} maxLength={40} pattern={courseCodePattern} autoCapitalize="none" autoComplete="off" spellCheck={false} required disabled={busy} aria-describedby="course-code-help" /><p id="course-code-help" className="course-helper">{t('course.codePurpose')}</p><details className="unit-code-guide"><summary>{t('course.codeFormat')}</summary><p>{t('course.codeHelp')}</p></details></div>
           <div><label htmlFor="course-description">{t('course.description')}</label><textarea id="course-description" rows={5} maxLength={4000} value={draft.description} onChange={(event) => setDraft({ ...draft, description: event.target.value })} disabled={busy} aria-describedby="course-description-help" /><p className="course-helper" id="course-description-help">{t('course.descriptionHelp')}</p></div>
           <button className="check-button" type="submit" disabled={busy || uncertain}>{t(busy ? 'organization.saving' : 'course.create')}</button>
         </form>

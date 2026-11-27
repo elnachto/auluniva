@@ -3,7 +3,8 @@
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useEffect, useState, type FormEvent } from 'react';
-import { createAdministrator, readAccountSession, readSetupStatus, signIn, signOut, type AccountSession, type SetupStatus } from '../lib/identity-client';
+import { createAdministrator, readSetupStatus, signIn, signOut, type AccountSession, type SetupStatus } from '../lib/identity-client';
+import { useSession } from './session-provider';
 import { useLocale } from '../i18n/locale-provider';
 import type { MessageKey } from '../i18n/catalog';
 import { errorKey } from '../lib/ui-error';
@@ -16,6 +17,7 @@ type Mode = 'setup' | 'login' | 'panel';
 
 export function AccountAccess({ mode, returnTo }: { mode: Mode; returnTo?: string }) {
   const router = useRouter();
+  const { session: currentSession, loading: sessionLoading, error: sessionError, refreshSession } = useSession();
   const { t } = useLocale();
   const loginCopy = useAccessCopy('login');
   const Heading = mode === 'login' ? loginCopy.Heading : 'h2';
@@ -27,38 +29,31 @@ export function AccountAccess({ mode, returnTo }: { mode: Mode; returnTo?: strin
   const [error, setError] = useState<MessageKey | null>(null);
   const [message, setMessage] = useState<MessageKey | null>(null);
 
+  function retry() {
+    if (mode === 'panel') void refreshSession().catch(() => {});
+    else setAttempt(value => value + 1);
+  }
+
   useEffect(() => {
+    if (mode === 'panel') {
+      setSession(currentSession);
+      setLoading(sessionLoading);
+      setError(!currentSession && sessionError ? errorKey(sessionError) : null);
+      return;
+    }
     const controller = new AbortController();
     setLoading(true);
     setError(null);
     void (async () => {
       try {
-        if (mode === 'panel') {
-          const current = await readAccountSession(controller.signal);
-          if (!controller.signal.aborted) setSession(current);
-        } else {
           const current = await readSetupStatus(controller.signal);
           if (!controller.signal.aborted) setSetup(current);
-        }
       } catch (cause) {
         if (!controller.signal.aborted) { setSession(null); setError(errorKey(cause)); }
       } finally { if (!controller.signal.aborted) setLoading(false); }
     })();
     return () => controller.abort();
-  }, [attempt, mode]);
-
-  useEffect(() => {
-    if (mode !== 'panel') return;
-    const refresh = () => { if (document.visibilityState === 'visible') setAttempt((value) => value + 1); };
-    window.addEventListener('focus', refresh);
-    document.addEventListener('visibilitychange', refresh);
-    const expires = session ? window.setTimeout(() => setSession(null), Math.max(0, Date.parse(session.expiresAt) - Date.now())) : undefined;
-    return () => {
-      window.removeEventListener('focus', refresh);
-      document.removeEventListener('visibilitychange', refresh);
-      if (expires !== undefined) window.clearTimeout(expires);
-    };
-  }, [mode, session]);
+  }, [attempt, mode, currentSession, sessionLoading, sessionError]);
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -82,7 +77,7 @@ export function AccountAccess({ mode, returnTo }: { mode: Mode; returnTo?: strin
       } else {
         await signIn(email, password);
         form.reset();
-        const current = await readAccountSession();
+        const current = await refreshSession();
         if (!current) throw new Error('No session');
         router.replace(destinationForRole(returnTo,current.role));
       }
@@ -103,9 +98,9 @@ export function AccountAccess({ mode, returnTo }: { mode: Mode; returnTo?: strin
 
   const canCreate = setup?.institutionConfigured && !setup.administratorConfigured && setup.setupEnabled;
   if (mode === 'login' && !loading && setup?.administratorConfigured) return <LoginCard busy={busy} onSubmit={submit}>
-    {error && <><p className="status-message" data-state="unavailable" role="alert">{t(error)}</p><button className="institution-refresh" type="button" disabled={busy} onClick={() => setAttempt((value) => value + 1)}>{t('account.refresh')}</button></>}
+    {error && <><p className="status-message" data-state="unavailable" role="alert">{t(error)}</p><button className="institution-refresh" type="button" disabled={busy} onClick={retry}>{t('account.refresh')}</button></>}
   </LoginCard>;
-  if (mode === 'panel' && !loading && !error && session) return <AdministratorHome session={session} busy={busy} onRefresh={() => setAttempt((value) => value + 1)} onLogout={() => { void leave(); }} />;
+  if (mode === 'panel' && !loading && !error && session) return <AdministratorHome session={session} busy={busy} onRefresh={retry} onLogout={() => { void leave(); }} />;
   return (
     <section className={`auth-panel${mode === 'setup' ? ' institution-panel' : ''}`} aria-labelledby={`account-${mode}`} aria-busy={loading || busy}>
       <div className="panel-heading">
@@ -113,7 +108,7 @@ export function AccountAccess({ mode, returnTo }: { mode: Mode; returnTo?: strin
           <Heading id={`account-${mode}`} className={mode === 'login' ? 'access-custom-heading' : undefined} data-title-size={mode === 'login' ? loginCopy.size : undefined} style={mode === 'login' ? loginCopy.style : undefined}>{mode === 'login' ? loginCopy.title : t(mode === 'setup' ? 'account.setupTitle' : 'account.panelTitle')}</Heading>
           {mode !== 'panel' && (mode !== 'login' || loginCopy.page.composition!.loginDescription) && <p className="access-custom-copy">{mode === 'login' ? loginCopy.description : t('account.setupIntro')}</p>}
         </div>
-        {mode !== 'login' && <button className="institution-refresh" type="button" disabled={loading || busy} onClick={() => setAttempt((value) => value + 1)}>{t('account.refresh')}</button>}
+        {mode !== 'login' && <button className="institution-refresh" type="button" disabled={loading || busy} onClick={retry}>{t('account.refresh')}</button>}
       </div>
       {loading && <p role="status">{t('account.loading')}</p>}
       {!loading && !error && mode === 'setup' && setup && !setup.institutionConfigured && <p>{t('account.setupFirst')}</p>}
@@ -139,7 +134,7 @@ export function AccountAccess({ mode, returnTo }: { mode: Mode; returnTo?: strin
       {!loading && !error && mode === 'panel' && !session && <p>{t('account.sessionEnded')} <Link href="/acceso">{t('account.loginLink')}</Link>.</p>}
       {message && <p className="institution-feedback" role="status">{t(message)}</p>}
       {error && <p className="status-message" data-state="unavailable" role="alert">{t(error)}</p>}
-      {mode === 'login' && error && <button className="institution-refresh" type="button" disabled={loading || busy} onClick={() => setAttempt((value) => value + 1)}>{t('account.refresh')}</button>}
+      {mode === 'login' && error && <button className="institution-refresh" type="button" disabled={loading || busy} onClick={retry}>{t('account.refresh')}</button>}
     </section>
   );
 }

@@ -3264,3 +3264,30 @@ La página habitual devolvió HTTP 200. VS Code mostró la carpeta Auluniva. Se 
 ventana nativa de Chrome y el control se detuvo al no poder verificar su URL. La comprobación
 visual del formulario quedó pendiente, y se cerró la base aislada preparada para esa revisión.
 No se comenzó otra etapa. Guía, alcance e inventario por archivo en entrega36.
+
+
+## 26 de noviembre de 2026: ronda 0 en preparación
+
+Rama ronda0/base. Configuraciones ignoradas copiadas desde la instalación original,
+API 3101, web 3100 y URLs de PostgreSQL apuntando a auluniva_gpt. La aplicación
+original en 3000/3001 no se detuvo. Proveedor compartido de sesión, consumidores
+propios migrados, catálogo por zonas, contratos de notas/agenda y corrección de
+patrón HTML preparados. Se diagnosticó desbordamiento decorativo a 800 px en la
+portada original; ajuste de altura pendiente de verificar en el clon.
+
+32 pruebas web aprobadas y comprobación directa de tipos de web/API correcta.
+35 pruebas compartidas de appearance/scheduling también aprobaron; una primera
+ejecución conjunta desde la raíz falló por el cwd de una prueba web, corregido
+al ejecutar la suite web desde apps/web. Integración PostgreSQL cancelada en
+preparación por EACCES a 127.0.0.1:5433, sin ejecutar sus 35 casos.
+
+Persisten bloqueos de Git index.lock, Docker y red. La autorización del responsable
+está registrada; el perfil técnico sigue rechazando esos accesos. pnpm install
+no completó; se recuperaron copias físicas locales de dependencias para comprobar
+tipos y pruebas. Nueva configuración de ESLint/Prettier pendiente de instalación
+y lock. No se ejecutó lint ni el reformateo global; no hay commits nuevos. Web3100
+arrancó, pero Chrome y el navegador integrado no pudieron acceder.
+
+Detalle, guía e inventario en deliveries/37-base-tecnica.md. Solicitud escrita de
+integración del shell reservada para Claude/Gemini. Ronda0 no cerrada; no se
+inició ronda1 ni se hizo merge o push.
