@@ -97,7 +97,7 @@ export function CalendarView({ role }: { role: 'student' | 'staff' }) {
             <span>{ev.courseName}</span>
           </div>
           <span className="ap3-calendar-row-date">
-            {ev.at && ev.timeZone ? formatDeadline(ev.at, ev.timeZone, locale) : ev.dueDate}
+            {ev.at && ev.timeZone ? formatDeadline(locale, ev.at, ev.timeZone) : ev.dueDate}
           </span>
           <ArrowLink href={eventHref(ev)} tone="brand">
             {t('calendar.openEvent')}

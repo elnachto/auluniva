@@ -112,7 +112,7 @@ export function StudentHome({ session }: { session: AccountSession }) {
               title: ev.title,
               course: ev.courseName,
               dueLabel:
-                ev.at && ev.timeZone ? formatDeadline(ev.at, ev.timeZone, locale) : ev.dueDate,
+                ev.at && ev.timeZone ? formatDeadline(locale, ev.at, ev.timeZone) : ev.dueDate,
               countdown: countdownLabel(ev.dueDate),
               actionLabel: t('studentHome.openActivity'),
               href:

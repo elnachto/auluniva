@@ -117,7 +117,7 @@ export function StudentCourseJourney({ id }: { id: string }) {
                         <strong>{q.title}</strong>
                         <span className="ap3-journey-meta">
                           {q.closeAt && q.timeZone
-                            ? formatDeadline(q.closeAt, q.timeZone, locale)
+                            ? formatDeadline(locale, q.closeAt, q.timeZone)
                             : `${q.questionCount}`}
                         </span>
                       </div>
@@ -157,7 +157,7 @@ export function StudentCourseJourney({ id }: { id: string }) {
                     <strong>{q.title}</strong>
                     {q.closeAt && q.timeZone ? (
                       <span className="ap3-journey-meta">
-                        {formatDeadline(q.closeAt, q.timeZone, locale)}
+                        {formatDeadline(locale, q.closeAt, q.timeZone)}
                       </span>
                     ) : null}
                   </div>
@@ -188,7 +188,7 @@ export function StudentCourseJourney({ id }: { id: string }) {
               <strong>{q.title}</strong>
               <span className="ap3-journey-meta">
                 {q.closeAt && q.timeZone
-                  ? formatDeadline(q.closeAt, q.timeZone, locale)
+                  ? formatDeadline(locale, q.closeAt, q.timeZone)
                   : `${q.maxAttempts}`}
               </span>
             </div>

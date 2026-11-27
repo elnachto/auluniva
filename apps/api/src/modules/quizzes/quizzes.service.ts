@@ -764,8 +764,8 @@ export class QuizzesService {
 
       await client.query(
         `UPDATE auluniva.quiz_attempts
-         SET state='submitted', submitted_at=$2, auto_score_units=$3, total_score_units=$3,
-             max_score_units=$4, needs_manual_grading=$5, graded_at=CASE WHEN $5 THEN NULL ELSE $2 END
+         SET state='submitted', submitted_at=$2::timestamptz, auto_score_units=$3, total_score_units=$3,
+             max_score_units=$4, needs_manual_grading=$5::boolean, graded_at=CASE WHEN $5::boolean THEN NULL ELSE $2::timestamptz END
          WHERE id=$1`,
         [aId, now.toISOString(), autoScore, maxScore, needsManual],
       );

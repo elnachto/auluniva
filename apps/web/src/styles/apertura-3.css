@@ -164,6 +164,7 @@
   filter: drop-shadow(var(--ap3-shadow-object));
 }
 
+.institutional-shell a.ap3-pill-button,
 .ap3-pill-button {
   display: inline-flex;
   align-items: center;
@@ -205,6 +206,7 @@
   cursor: default;
 }
 
+.institutional-shell a.ap3-pill-button[data-tone='quiet'],
 .ap3-pill-button[data-tone='quiet'] {
   background: var(--color-soft);
   color: var(--color-text);
@@ -250,6 +252,7 @@
   cursor: pointer;
 }
 
+.institutional-shell a.ap3-arrow-link[data-tone='brand'],
 .ap3-arrow-link[data-tone='brand'] {
   color: var(--color-brand);
 }
@@ -1429,4 +1432,38 @@
 .ap3-activation-done-action {
   display: flex;
   align-items: center;
+}
+
+.ap3-access-title {
+  margin: 0;
+  font-family: var(--font-heading);
+  font-size: clamp(2.6rem, 5.4vw, 4.75rem);
+  font-weight: 650;
+  line-height: 1.02;
+  letter-spacing: -0.045em;
+  font-variation-settings: "opsz" 72, "wdth" 100;
+}
+
+.ap3-access-lead {
+  max-width: 30rem;
+  color: var(--color-muted);
+  font-size: 1.0625rem;
+}
+
+.ap3-access-object {
+  margin-block: 1.75rem 1.25rem;
+}
+
+.ap3-activation-title {
+  margin: 0;
+  font-family: var(--font-heading);
+  font-size: clamp(2rem, 3.8vw, 3rem);
+  font-weight: 650;
+  line-height: 1.04;
+  letter-spacing: -0.045em;
+}
+
+.ap3-essay-item .institutional-shell a.ap3-pill-button,
+.ap3-pill-button {
+  justify-self: start;
 }
