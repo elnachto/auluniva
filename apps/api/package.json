@@ -26,6 +26,7 @@
     "test:course-structure": "node --test test/course-structure.test.mjs",
     "test:submissions": "node --test test/submissions.test.mjs",
     "test:quizzes": "node --test test/quizzes.test.mjs",
+    "test:admin": "node --test test/admin-batch.test.mjs",
     "test:files": "node --test test/files.test.mjs",
     "test:gradebook": "node --test test/gradebook.test.mjs"
   },
