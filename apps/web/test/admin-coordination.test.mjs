@@ -17,3 +17,12 @@ test('el menú ofrece Docentes después de Estudiantes y solo con teaching:manag
   assert.equal(es['admin.teachers.metaTitle'], 'Docentes');
   assert.equal(en['admin.teachers.metaTitle'], 'Teachers');
 });
+
+test('el estudiante lee unidades, tareas y anuncios con el lector sanitizado, sin etiquetas', () => {
+  const journey = source('student-course-journey');
+  assert.match(journey, /<RichContent value=\{unit\.content\} format=\{unit\.format\} \/>/);
+  assert.doesNotMatch(journey, />\{unit\.content\}</);
+  assert.match(source('course-assignments'), /<RichContent value=\{a\.instructions\}/);
+  assert.match(source('course-announcements'), /<RichContent value=\{a\.body\}/);
+  assert.doesNotMatch(journey, /dangerouslySetInnerHTML/);
+});

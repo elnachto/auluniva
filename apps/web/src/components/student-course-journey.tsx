@@ -26,6 +26,7 @@ import {
 import { CourseAssignments } from './course-assignments';
 import { CourseAnnouncements } from './course-announcements';
 import { CourseForums } from './course-forums';
+import { RichContent } from './rich-content';
 import { StudentGradesView } from './student-grades-view';
 
 export function StudentCourseJourney({ id }: { id: string }) {
@@ -108,7 +109,11 @@ export function StudentCourseJourney({ id }: { id: string }) {
               <div className="ap3-journey-unit-head">
                 <h2 id={`unit-${unit.id}`}>{unit.title}</h2>
               </div>
-              {unit.content ? <p className="ap3-journey-unit-summary">{unit.content}</p> : null}
+              {unit.content ? (
+                <div className="ap3-journey-unit-summary">
+                  <RichContent value={unit.content} format={unit.format} />
+                </div>
+              ) : null}
               <ul className="ap3-journey-rows">
                 {unitMaterials.map((m) => (
                   <li key={m.id} className="ap3-journey-row">
