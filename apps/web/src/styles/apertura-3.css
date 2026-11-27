@@ -1642,3 +1642,85 @@
   align-items: center;
   gap: 0.75rem;
 }
+
+.ap3-weights-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 1rem 1.5rem;
+  padding-block: 1.25rem;
+  margin-bottom: 1.5rem;
+  border-top: 1px solid var(--ap3-line);
+  border-bottom: 1px solid var(--ap3-line);
+}
+
+.ap3-weights-bar label {
+  display: grid;
+  gap: 0.35rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.ap3-weights-bar input {
+  width: 7rem;
+}
+
+.ap3-gradebook-scroll {
+  overflow-x: auto;
+}
+
+.ap3-gradebook-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.9375rem;
+}
+
+.ap3-gradebook-table th,
+.ap3-gradebook-table td {
+  padding: 0.85rem 1rem;
+  border-bottom: 1px solid var(--ap3-line);
+  text-align: left;
+  white-space: nowrap;
+}
+
+.ap3-gradebook-table th {
+  font-weight: 650;
+  color: var(--color-muted);
+}
+
+.ap3-gradebook-student {
+  font-weight: 650;
+}
+
+.ap3-gradebook-num {
+  font-variant-numeric: tabular-nums;
+  color: var(--color-text);
+}
+
+.ap3-gradebook-final {
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+  color: var(--activity-grade);
+}
+
+.ap3-student-grades {
+  display: grid;
+  gap: 1.5rem;
+}
+
+.ap3-student-grades-summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 1.5rem;
+  padding-block: 0.75rem 1.5rem;
+  border-bottom: 1px solid var(--ap3-line);
+}
+
+.ap3-student-grades-heading {
+  margin: 0;
+  font-family: var(--font-heading);
+  font-size: 1.35rem;
+  font-weight: 650;
+}

@@ -43,7 +43,8 @@
     "test:scheduling": "pnpm --filter @auluniva/scheduling test",
     "test:apertura": "pnpm --filter @auluniva/web test:apertura",
     "test:quizzes": "pnpm --filter @auluniva/api build && pnpm --filter @auluniva/api test:quizzes",
-    "test:files": "pnpm --filter @auluniva/api build && pnpm --filter @auluniva/api test:files"
+    "test:files": "pnpm --filter @auluniva/api build && pnpm --filter @auluniva/api test:files",
+    "test:gradebook": "pnpm --filter @auluniva/api build && pnpm --filter @auluniva/api test:gradebook"
   },
   "devDependencies": {
     "@typescript-eslint/parser": "8.48.0",

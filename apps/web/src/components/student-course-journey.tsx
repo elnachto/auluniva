@@ -25,6 +25,7 @@ import {
 } from './apertura';
 import { CourseAssignments } from './course-assignments';
 import { CourseAnnouncements } from './course-announcements';
+import { StudentGradesView } from './student-grades-view';
 
 export function StudentCourseJourney({ id }: { id: string }) {
   const { t, locale } = useLocale();
@@ -33,7 +34,9 @@ export function StudentCourseJourney({ id }: { id: string }) {
   const [assignments, setAssignments] = useState<CourseAssignment[]>([]);
   const [quizzes, setQuizzes] = useState<CourseQuiz[]>([]);
   const [materials, setMaterials] = useState<CourseMaterial[]>([]);
-  const [tab, setTab] = useState<'units' | 'assignments' | 'quizzes' | 'announcements'>('units');
+  const [tab, setTab] = useState<'units' | 'assignments' | 'quizzes' | 'grades' | 'announcements'>(
+    'units',
+  );
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
@@ -290,6 +293,11 @@ export function StudentCourseJourney({ id }: { id: string }) {
             ),
           },
           { value: 'quizzes', label: t('studentCourse.quizzesTab'), count: quizzes.length, content: quizzesPanel },
+          {
+            value: 'grades',
+            label: t('studentCourse.gradesTab'),
+            content: <StudentGradesView courseId={course.id} />,
+          },
           {
             value: 'announcements',
             label: t('studentCourse.announcementsTab'),
