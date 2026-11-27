@@ -25,6 +25,7 @@ import {
 } from './apertura';
 import { CourseAssignments } from './course-assignments';
 import { CourseAnnouncements } from './course-announcements';
+import { CourseForums } from './course-forums';
 import { StudentGradesView } from './student-grades-view';
 
 export function StudentCourseJourney({ id }: { id: string }) {
@@ -34,9 +35,9 @@ export function StudentCourseJourney({ id }: { id: string }) {
   const [assignments, setAssignments] = useState<CourseAssignment[]>([]);
   const [quizzes, setQuizzes] = useState<CourseQuiz[]>([]);
   const [materials, setMaterials] = useState<CourseMaterial[]>([]);
-  const [tab, setTab] = useState<'units' | 'assignments' | 'quizzes' | 'grades' | 'announcements'>(
-    'units',
-  );
+  const [tab, setTab] = useState<
+    'units' | 'assignments' | 'quizzes' | 'forums' | 'grades' | 'announcements'
+  >('units');
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
@@ -190,7 +191,9 @@ export function StudentCourseJourney({ id }: { id: string }) {
                   <ActivityMark kind="assignment" label={t('calendar.sourceAssignment')} />
                   <div>
                     <strong>{a.title}</strong>
-                    {a.dueDate ? <span className="ap3-journey-meta">{a.dueDate}</span> : null}
+                    {a.dueDate ? (
+                      <span className="ap3-journey-meta">{formatDate(a.dueDate, locale)}</span>
+                    ) : null}
                   </div>
                   <ArrowLink onClick={() => setTab('assignments')} tone="brand">
                     {t('studentCourse.openAssignment')}
@@ -293,6 +296,11 @@ export function StudentCourseJourney({ id }: { id: string }) {
             ),
           },
           { value: 'quizzes', label: t('studentCourse.quizzesTab'), count: quizzes.length, content: quizzesPanel },
+          {
+            value: 'forums',
+            label: t('forums.tabLabel'),
+            content: <CourseForums courseId={course.id} />,
+          },
           {
             value: 'grades',
             label: t('studentCourse.gradesTab'),
