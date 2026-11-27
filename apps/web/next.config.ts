@@ -13,6 +13,7 @@ if (
 }
 
 const config: NextConfig = {
+  output: 'standalone',
   poweredByHeader: false,
   async headers() {
     return [
