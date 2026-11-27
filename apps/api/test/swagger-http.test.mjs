@@ -14,6 +14,21 @@ async function unusedPort() {
   return port;
 }
 
+async function listening(child, base) {
+  const deadline = Date.now() + 15000;
+  for (;;) {
+    if (child.exitCode !== null)
+      throw new Error(`API terminó antes del arranque: ${child.exitCode}`);
+    try {
+      await fetch(base + '/api/v1/health/live', { signal: AbortSignal.timeout(3000) });
+      return;
+    } catch (error) {
+      if (error.cause?.code === 'EACCES' || Date.now() > deadline) throw error;
+    }
+    await new Promise((resolve) => setTimeout(resolve, 100));
+  }
+}
+
 test(
   'bootstrap real monta documentación solo si está habilitada y no omite CSRF',
   { timeout: 30000 },
@@ -35,25 +50,11 @@ test(
         stdio: ['ignore', 'pipe', 'pipe'],
         windowsHide: true,
       });
+      child.stdout.resume();
+      child.stderr.resume();
       try {
-        await new Promise((resolve, reject) => {
-          const timer = setTimeout(() => reject(new Error('API no inició en 8 segundos')), 8000);
-          child.stdout.on('data', (chunk) => {
-            if (chunk.toString().includes('Nest application successfully started')) {
-              clearTimeout(timer);
-              resolve();
-            }
-          });
-          child.once('error', (error) => {
-            clearTimeout(timer);
-            reject(error);
-          });
-          child.once('exit', (code) => {
-            clearTimeout(timer);
-            reject(new Error(`API terminó antes del arranque: ${code}`));
-          });
-        });
         const base = `http://127.0.0.1:${port}`;
+        await listening(child, base);
         const response = await fetch(base + '/api/docs', { signal: AbortSignal.timeout(3000) });
         assert.equal(response.status, enabled === 'true' ? 200 : 404);
         const schema = await fetch(base + '/api/docs/openapi.json', {
