@@ -33,9 +33,11 @@ test('Caddy envía www al dominio principal conservando la ruta y anuncia HSTS',
   assert.match(source, /^www\.auluniva\.org \{$/m);
   assert.match(source, /^  redir https:\/\/auluniva\.org\{uri\} permanent$/m);
   assert.match(source, /^auluniva\.org \{$/m);
-  const hsts = source.match(/^  header Strict-Transport-Security "max-age=31536000"$/gm);
+  const hsts = source.match(
+    /^  header Strict-Transport-Security "max-age=15552000; includeSubDomains"$/gm,
+  );
   assert.equal(hsts.length, 2);
-  assert.doesNotMatch(source, /includeSubDomains|preload/);
+  assert.doesNotMatch(source, /preload/);
 });
 
 test('Git ignora datos privados y conserva las plantillas de entorno', () => {
