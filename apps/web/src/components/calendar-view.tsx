@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useMemo, useState } from 'react';
-import { formatDeadline } from '@auluniva/scheduling';
+import { formatDate, formatDateTime } from '../lib/format-date';
 import { useLocale } from '../i18n/locale-provider';
 import {
   buildMonthDays,
@@ -97,7 +97,9 @@ export function CalendarView({ role }: { role: 'student' | 'staff' }) {
             <span>{ev.courseName}</span>
           </div>
           <span className="ap3-calendar-row-date">
-            {ev.at && ev.timeZone ? formatDeadline(locale, ev.at, ev.timeZone) : ev.dueDate}
+            {ev.at
+              ? formatDateTime(ev.at, locale, ev.timeZone ?? undefined)
+              : formatDate(ev.dueDate, locale)}
           </span>
           <ArrowLink href={eventHref(ev)} tone="brand">
             {t('calendar.openEvent')}

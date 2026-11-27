@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { formatDeadline } from '@auluniva/scheduling';
+import { formatDate, formatDateTime } from '../lib/format-date';
 import { useLocale } from '../i18n/locale-provider';
 import { readCourse, type Course } from '../lib/course-client';
 import { readAssignments, type CourseAssignment } from '../lib/assignment-client';
@@ -101,7 +101,9 @@ export function StudentCourseJourney({ id }: { id: string }) {
                     <ActivityMark kind="assignment" label={t('calendar.sourceAssignment')} />
                     <div>
                       <strong>{a.title}</strong>
-                      {a.dueDate ? <span className="ap3-journey-meta">{a.dueDate}</span> : null}
+                      {a.dueDate ? (
+                        <span className="ap3-journey-meta">{formatDate(a.dueDate, locale)}</span>
+                      ) : null}
                     </div>
                     <ArrowLink onClick={() => setTab('assignments')} tone="brand">
                       {t('studentCourse.openAssignment')}
@@ -116,8 +118,8 @@ export function StudentCourseJourney({ id }: { id: string }) {
                       <div>
                         <strong>{q.title}</strong>
                         <span className="ap3-journey-meta">
-                          {q.closeAt && q.timeZone
-                            ? formatDeadline(locale, q.closeAt, q.timeZone)
+                          {q.closeAt
+                            ? formatDateTime(q.closeAt, locale, q.timeZone ?? undefined)
                             : `${q.questionCount}`}
                         </span>
                       </div>
@@ -155,9 +157,9 @@ export function StudentCourseJourney({ id }: { id: string }) {
                   <ActivityMark kind="quiz" label={t('calendar.sourceQuiz')} />
                   <div>
                     <strong>{q.title}</strong>
-                    {q.closeAt && q.timeZone ? (
+                    {q.closeAt ? (
                       <span className="ap3-journey-meta">
-                        {formatDeadline(locale, q.closeAt, q.timeZone)}
+                        {formatDateTime(q.closeAt, locale, q.timeZone ?? undefined)}
                       </span>
                     ) : null}
                   </div>
@@ -187,8 +189,8 @@ export function StudentCourseJourney({ id }: { id: string }) {
             <div>
               <strong>{q.title}</strong>
               <span className="ap3-journey-meta">
-                {q.closeAt && q.timeZone
-                  ? formatDeadline(locale, q.closeAt, q.timeZone)
+                {q.closeAt
+                  ? formatDateTime(q.closeAt, locale, q.timeZone ?? undefined)
                   : `${q.maxAttempts}`}
               </span>
             </div>
@@ -208,8 +210,8 @@ export function StudentCourseJourney({ id }: { id: string }) {
 
       <PageHeading
         primary={`${course.name}.`}
-        secondary={`${course.code} · ${t('studentCourse.journeySubtitle')}`}
-        lead={course.description || undefined}
+        secondary={t('studentCourse.journeyShort')}
+        lead={`${course.code.toUpperCase()}${course.description ? ` · ${course.description}` : ''}`}
         actions={
           totalActivities > 0 ? (
             <ProgressRing

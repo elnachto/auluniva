@@ -1467,3 +1467,116 @@
 .ap3-pill-button {
   justify-self: start;
 }
+
+.ap3-quiz-intro-meta {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+  gap: 1.25rem 2rem;
+  margin: 0;
+  padding-block: 1.5rem;
+  border-top: 1px solid var(--ap3-line);
+  border-bottom: 1px solid var(--ap3-line);
+}
+
+.ap3-quiz-intro-meta dt {
+  font-size: 0.875rem;
+  color: var(--color-muted);
+}
+
+.ap3-quiz-intro-meta dd {
+  margin: 0.2rem 0 0;
+  font-weight: 650;
+}
+
+.ap3-quiz-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1.5rem;
+  padding-top: 1.5rem;
+}
+
+.ap3-quiz-aside {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem 1.25rem;
+  padding-bottom: 1.25rem;
+  border-bottom: 1px solid var(--ap3-line);
+}
+
+.ap3-quiz-aside-head {
+  display: flex;
+  align-items: baseline;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+
+.ap3-quiz-map {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  margin-top: 0;
+}
+
+.ap3-quiz-map button {
+  min-width: 2.5rem;
+  min-height: 2.5rem;
+  padding-inline: 0.5rem;
+}
+
+.ap3-quiz-aside-actions {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  flex-wrap: wrap;
+  margin-top: 0;
+  padding-top: 0;
+  border-top: 0;
+}
+
+.ap3-quiz-prompt {
+  font-size: clamp(1.2rem, 2.1vw, 1.65rem);
+  line-height: 1.25;
+}
+
+.ap3-quiz-option {
+  width: 100%;
+}
+
+@media (min-width: 1100px) {
+  .ap3-quiz-grid {
+    grid-template-columns: minmax(0, 1.55fr) minmax(16rem, 0.75fr);
+    gap: 3rem;
+    align-items: start;
+  }
+
+  .ap3-quiz-question {
+    order: 1;
+  }
+
+  .ap3-quiz-aside {
+    order: 2;
+    display: block;
+    padding-bottom: 0;
+    border-bottom: 0;
+  }
+
+  .ap3-quiz-map {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 0.55rem;
+    margin-top: 1rem;
+  }
+
+  .ap3-quiz-aside-actions {
+    display: grid;
+    margin-top: 1.5rem;
+    padding-top: 1.25rem;
+    border-top: 1px solid var(--ap3-line);
+  }
+}
+
+.ap3-journey-row {
+  grid-template-columns: auto minmax(0, 1fr) auto;
+}
