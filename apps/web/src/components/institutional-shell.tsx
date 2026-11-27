@@ -90,7 +90,9 @@ export function InstitutionalShell({
                         ? 'home.title'
                         : pathname === '/administracion/apariencia'
                           ? 'appearance.title'
-                          : 'organization.title',
+                          : pathname === '/cuenta'
+                            ? 'admin.password.pageTitle'
+                            : 'organization.title',
     )} | Auluniva`;
   }, [locale, pathname, access, studentPreview, t]);
 

@@ -101,3 +101,12 @@ test('los textos de cuenta y restablecimiento existen en es y en', () => {
   assert.ok(keys.length >= 25);
   for (const key of keys) assert.ok(en[key] && en[key] !== es[key], key);
 });
+
+test('la pestaña se titula Mi cuenta al navegar a /cuenta', () => {
+  assert.match(
+    source('institutional-shell'),
+    /pathname === '\/cuenta'\s*\?\s*'admin\.password\.pageTitle'/,
+  );
+  assert.equal(es['admin.password.pageTitle'], 'Mi cuenta');
+  assert.equal(en['admin.password.pageTitle'], 'My account');
+});
