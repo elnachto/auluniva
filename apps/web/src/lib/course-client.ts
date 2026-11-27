@@ -106,6 +106,8 @@ function isCourse(value: unknown): value is Course {
         'submission:review',
         'submission:feedback',
         'submission:grade',
+        'quiz:manage',
+        'quiz:grade',
       ].includes(p),
     )
   );

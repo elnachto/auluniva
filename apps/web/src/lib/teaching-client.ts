@@ -63,6 +63,8 @@ function grant(v: unknown): v is TeachingGrant {
         'submission:review',
         'submission:feedback',
         'submission:grade',
+        'quiz:manage',
+        'quiz:grade',
       ].includes(x),
     )
   );
