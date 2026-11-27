@@ -1,9 +1,9 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
-import { readAssignmentUnits, type AssignmentUnit } from '../lib/assignment-client';
-import { useLocale } from '../i18n/locale-provider';
-import { errorKey } from '../lib/ui-error';
 import type { MessageKey } from '../i18n/catalog';
+import { useLocale } from '../i18n/locale-provider';
+import { readAssignmentUnits, type AssignmentUnit } from '../lib/assignment-client';
+import { errorKey } from '../lib/ui-error';
 import { ChoiceField } from './ui/choice-field';
 const states: Record<AssignmentUnit['state'], MessageKey> = {
   draft: 'assignment.draft',
@@ -142,7 +142,9 @@ export function AssignmentUnitPicker({
           )}
         </div>
       )}
-      <p className="field-help">{t('assignment.unitHelp')}</p>
+      <p className="field-help">
+        {t(value ? 'aula.assignment.selectedUnitHelp' : 'assignment.unitHelp')}
+      </p>
     </div>
   );
 }

@@ -37,7 +37,8 @@ export function CourseWorkspace({
     [saved, setSaved] = useState(false);
   const editor = useRef<HTMLDivElement>(null),
     restore = useRef(false);
-  const managing = course.permissions.includes('course:structure') && !reading && mode !== 'content';
+  const managing =
+    course.permissions.includes('course:structure') && !reading && mode !== 'content';
   useEffect(() => {
     const abort = new AbortController();
     setLoading(true);
@@ -178,14 +179,16 @@ export function CourseWorkspace({
             setAttempt={setAttempt}
           />
         )}
-        {mode !== 'settings' && <CourseContent
-          course={course}
-          layout={draft ?? layout}
-          studentPreview={reading || !!draft}
-          readingLayout={reading}
-          canWrite={canWrite && !draft}
-          onAccessLost={onAccessLost}
-        />}
+        {mode !== 'settings' && (
+          <CourseContent
+            course={course}
+            layout={draft ?? layout}
+            studentPreview={reading || !!draft}
+            readingLayout={reading}
+            canWrite={canWrite && !draft}
+            onAccessLost={onAccessLost}
+          />
+        )}
       </div>
     </div>
   );

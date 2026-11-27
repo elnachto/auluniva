@@ -45,4 +45,50 @@ export const aula: Record<keyof typeof spanish, string> = {
   'aula.review.missingHelp': '{name} has not submitted a response yet. Drafts are private.',
   'aula.review.discardHelp':
     'You have an unfinished correction. Continue editing or discard it before changing submissions.',
+  'aula.course.management': 'Course sections',
+  'aula.course.content': 'Content',
+  'aula.course.people': 'People',
+  'aula.course.grades': 'Grades',
+  'aula.course.settings': 'Settings',
+  'aula.course.peopleUnavailable':
+    'Your access to this course does not allow you to manage people.',
+  'aula.course.gradebookHelp': 'View course activities and grades.',
+  'aula.course.openGradebook': 'Open gradebook',
+  'aula.course.gradesUnavailable': 'You do not have permission to view grades for this course.',
+  'aula.course.settingsUnavailable':
+    'Your access to this course does not allow you to change its settings.',
+  'aula.course.discardTitle': 'Leave settings without saving?',
+  'aula.course.discardHelp':
+    'You have unsaved changes to the classroom layout. Keep editing or discard them when changing tabs.',
+  'aula.course.discardContinue': 'Discard and continue',
+  'aula.deadline.title': 'Submission deadline',
+  'aula.deadline.date': 'Due date (optional)',
+  'aula.deadline.useTime': 'Set a due time and automatic closing',
+  'aula.deadline.time': 'Due time',
+  'aula.deadline.dayOnly':
+    'This date is advisory. Without a closing time, reception is controlled manually.',
+  'aula.deadline.occurrence': 'Occurrence {number}: {date} (UTC)',
+  'aula.assignment.selectedUnitHelp':
+    'The assignment appears inside the selected unit and its publication also depends on that unit.',
+  'aula.assignment.kind': 'Assignment',
+  'aula.assignment.open': 'Open assignment',
+  'aula.assignment.openLabel': 'Open assignment: {title}',
+  'aula.assignment.details': 'Assignment details',
+  'aula.editor.tools': 'Content formatting',
+  'aula.editor.bold': 'Bold',
+  'aula.editor.bullets': 'Bullet list',
+  'aula.editor.numbered': 'Numbered list',
+  'aula.editor.code': 'Code block',
+  'aula.editor.language': 'Code language',
+  'aula.editor.link': 'Link',
+  'aula.editor.image': 'Image',
+  'aula.editor.unlink': 'Remove link',
+  'aula.editor.url': 'Link or image address',
+  'aula.editor.alt': 'Image description',
+  'aula.editor.insert': 'Insert',
+  'aula.editor.invalidUrl': 'Check the address. Images require HTTPS and a description.',
+  'aula.editor.help':
+    'Use bold, lists, links, code and HTTPS images. The 8000 character limit includes formatting.',
+  'aula.editor.tooLong':
+    'Content exceeds 8000 characters including formatting. Shorten it before saving.',
 };

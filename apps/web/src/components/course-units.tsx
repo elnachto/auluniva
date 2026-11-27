@@ -1,19 +1,11 @@
 'use client';
-import { useEffect, useRef, useState, type FormEvent } from 'react';
-import {
-  readUnits,
-  saveUnit,
-  moveUnit,
-  type CourseUnit,
-  type UnitPage,
-} from '../lib/course-structure-client';
-type UnitState = CourseUnit['state'];
-import { useLocale } from '../i18n/locale-provider';
-import { errorKey } from '../lib/ui-error';
 import type { MessageKey } from '../i18n/catalog';
-import { ChoiceField } from './ui/choice-field';
+import { type CourseUnit } from '../lib/course-structure-client';
 import { CourseAssignments } from './course-assignments';
-const emptyDraft = { title: '', content: '', state: 'draft' as UnitState };
+import { CourseUnitsDialog } from './course-units-dialog';
+import { RichContent } from './rich-content';
+import { useCourseUnits } from './use-course-units';
+type UnitState = CourseUnit['state'];
 const stateKeys: Record<UnitState, MessageKey> = {
   draft: 'assignment.draft',
   published: 'assignment.published',
@@ -44,131 +36,39 @@ export function CourseUnits({
   mayFeedback?: boolean;
   mayGrade?: boolean;
 }) {
-  const { t } = useLocale();
-  const [selectedUnit, setSelectedUnit] = useState<string | null>(null);
-  const [page, setPage] = useState<UnitPage | null>(null),
-    [after, setAfter] = useState<string | null>(null),
-    [attempt, setAttempt] = useState(0);
-  const [loading, setLoading] = useState(true),
-    [busy, setBusy] = useState(false),
-    [blocked, setBlocked] = useState(false),
-    [saved, setSaved] = useState(false),
-    [error, setError] = useState<MessageKey | null>(null);
-  const [editor, setEditor] = useState<{ row: CourseUnit | null } | null>(null),
-    [draft, setDraft] = useState(emptyDraft);
-  const dialog = useRef<HTMLDialogElement>(null),
-    first = useRef<HTMLInputElement>(null),
-    opener = useRef('learning-unit-add'),
-    restore = useRef(false);
-  const managing = mayManage && !publishedOnly;
-  useEffect(() => {
-    const abort = new AbortController();
-    setLoading(true);
-    setPage(null);
-    setError(null);
-    void readUnits(courseId, after, publishedOnly, abort.signal)
-      .then((r) => {
-        if (!abort.signal.aborted) setPage(r);
-      })
-      .catch((e) => {
-        if (!abort.signal.aborted) setError(errorKey(e));
-      })
-      .finally(() => {
-        if (!abort.signal.aborted) setLoading(false);
-      });
-    return () => abort.abort();
-  }, [courseId, after, publishedOnly, attempt]);
-  useEffect(() => {
-    if (editor) {
-      dialog.current?.showModal();
-      first.current?.focus();
-    } else dialog.current?.close();
-  }, [editor]);
-  useEffect(() => {
-    if (!editor && !loading && page && restore.current) {
-      (
-        document.getElementById(opener.current) ?? document.getElementById('learning-unit-add')
-      )?.focus();
-      restore.current = false;
-    }
-  }, [editor, loading, page]);
-  function open(button: HTMLElement, row: CourseUnit | null) {
-    opener.current = button.id;
-    restore.current = false;
-    setEditor({ row });
-    setDraft(row ? { title: row.title, content: row.content, state: row.state } : emptyDraft);
-    setError(null);
-    setBlocked(false);
-    setSaved(false);
-  }
-  function close() {
-    if (busy) return;
-    if (blocked) {
-      refresh();
-      return;
-    }
-    setEditor(null);
-    setDraft(emptyDraft);
-    setError(null);
-    setBlocked(false);
-    restore.current = true;
-  }
-  function refresh() {
-    setSelectedUnit(null);
-    setBlocked(false);
-    setError(null);
-    setPage(null);
-    setLoading(true);
-    setEditor(null);
-    setDraft(emptyDraft);
-    setAfter(null);
-    setAttempt((v) => v + 1);
-    restore.current = true;
-  }
-  async function submit(e: FormEvent) {
-    e.preventDefault();
-    if (!editor || busy || blocked) return;
-    setBusy(true);
-    setError(null);
-    try {
-      await saveUnit(courseId, editor.row, draft);
-      setSaved(true);
-      refresh();
-    } catch (e) {
-      const key = errorKey(e);
-      setError(key);
-      if (['structure.conflict', 'error.unconfirmed'].includes(key)) setBlocked(true);
-      if (['error.access', 'structure.unavailable'].includes(key)) {
-        setEditor(null);
-        setPage(null);
-        onAccessLost();
-      }
-    } finally {
-      setBusy(false);
-    }
-  }
-  async function move(row: CourseUnit, direction: 'up' | 'down') {
-    if (busy || blocked) return;
-    setBusy(true);
-    setError(null);
-    setSaved(false);
-    opener.current = 'learning-unit-edit-' + row.id;
-    try {
-      await moveUnit(courseId, row, direction);
-      setSaved(true);
-      refresh();
-    } catch (e) {
-      const k = errorKey(e);
-      setError(k);
-      if (['structure.conflict', 'error.unconfirmed'].includes(k)) setBlocked(true);
-      if (['error.access', 'structure.unavailable'].includes(k)) {
-        setPage(null);
-        onAccessLost();
-      }
-    } finally {
-      setBusy(false);
-    }
-  }
+  const model = useCourseUnits({
+    courseId,
+    mayManage,
+    publishedOnly,
+    onAccessLost,
+    view,
+    title,
+    mayManageAssignments,
+    canWrite,
+    mayReview,
+    mayFeedback,
+    mayGrade,
+  });
+  const {
+    t,
+    selectedUnit,
+    setSelectedUnit,
+    page,
+    after,
+    setAfter,
+    setAttempt,
+    loading,
+    busy,
+    blocked,
+    setBlocked,
+    saved,
+    setSaved,
+    error,
+    editor,
+    managing,
+    open,
+    move,
+  } = model;
   return (
     <section
       id="course-learning-units"
@@ -214,7 +114,7 @@ export function CourseUnits({
                   </div>
                 )}
                 <h3 id={'learning-unit-' + a.id}>{a.title}</h3>
-                <p className="course-message-body">{a.content}</p>
+                <RichContent value={a.content} format={a.format} />
               </article>
               <button
                 className="institution-refresh"
@@ -332,115 +232,7 @@ export function CourseUnits({
         {t('account.refresh')}
       </button>
       {page && !!page.units.length && <p className="teacher-note">{t('learningUnit.scope')}</p>}
-      <dialog
-        ref={dialog}
-        className="workspace-dialog responsibility-dialog"
-        aria-labelledby="learning-unit-editor"
-        aria-describedby="learning-unit-editor-help"
-        onCancel={(e) => {
-          e.preventDefault();
-          close();
-        }}
-      >
-        {editor && (
-          <>
-            <div className="workspace-dialog-heading">
-              <h2 id="learning-unit-editor">
-                {t(editor.row ? 'learningUnit.edit' : 'learningUnit.new')}
-              </h2>
-              <button
-                className="workspace-dialog-close"
-                type="button"
-                disabled={busy || blocked}
-                aria-label={t('organization.close')}
-                onClick={close}
-              >
-                <span aria-hidden="true">×</span>
-              </button>
-            </div>
-            <p id="learning-unit-editor-help" className="responsibility-context">
-              {t('learningUnit.shared')}
-            </p>
-            <form className="institution-form" onSubmit={submit}>
-              <div className="institution-field">
-                <label htmlFor="learning-unit-name">{t('learningUnit.name')}</label>
-                <input
-                  ref={first}
-                  id="learning-unit-name"
-                  required
-                  minLength={2}
-                  maxLength={160}
-                  value={draft.title}
-                  disabled={busy}
-                  onChange={(e) => setDraft((v) => ({ ...v, title: e.target.value }))}
-                />
-              </div>
-              <div className="institution-field">
-                <label htmlFor="learning-unit-content">{t('learningUnit.content')}</label>
-                <textarea
-                  id="learning-unit-content"
-                  rows={6}
-                  required
-                  maxLength={8000}
-                  value={draft.content}
-                  disabled={busy}
-                  onChange={(e) => setDraft((v) => ({ ...v, content: e.target.value }))}
-                />
-              </div>
-              <ChoiceField<UnitState>
-                label={t('assignment.state')}
-                value={draft.state}
-                options={[
-                  { value: 'draft', label: t('assignment.draft') },
-                  { value: 'published', label: t('assignment.published') },
-                  ...(editor.row
-                    ? [{ value: 'archived' as const, label: t('assignment.archived') }]
-                    : []),
-                ]}
-                disabled={busy}
-                onChange={(state) => setDraft((v) => ({ ...v, state }))}
-              />
-              <p className="teacher-note">{t('learningUnit.stateHelp')}</p>
-              {error && (
-                <p className="status-message" data-state="unavailable" role="alert">
-                  {t(error)}
-                </p>
-              )}
-              <div className="unit-form-actions">
-                <button className="check-button" type="submit" disabled={busy || blocked}>
-                  {t(
-                    busy
-                      ? 'account.wait'
-                      : draft.state === 'published'
-                        ? 'assignment.publish'
-                        : draft.state === 'archived'
-                          ? 'assignment.archive'
-                          : 'assignment.saveDraft',
-                  )}
-                </button>
-                <button
-                  className="institution-refresh"
-                  type="button"
-                  disabled={busy}
-                  onClick={close}
-                >
-                  {t('organization.cancel')}
-                </button>
-                {blocked && (
-                  <button
-                    className="institution-refresh"
-                    type="button"
-                    disabled={busy}
-                    onClick={refresh}
-                  >
-                    {t('account.refresh')}
-                  </button>
-                )}
-              </div>
-            </form>
-          </>
-        )}
-      </dialog>
+      <CourseUnitsDialog model={model} />
     </section>
   );
 }

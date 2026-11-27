@@ -11,12 +11,14 @@ import {
   type AssignmentUnit,
   type CourseAssignment,
 } from '../lib/assignment-client';
+import type { ContentFormat } from '../lib/rich-text';
 import { errorKey } from '../lib/ui-error';
 import { createScheduleDraft, resolveScheduleDraft } from './assignment-schedule';
 const emptyDraft = {
   timing: createScheduleDraft(null),
   title: '',
   instructions: '',
+  format: 'plain' as ContentFormat,
   dueDate: '',
   acceptingResponses: true,
   state: 'draft' as AssignmentState,
@@ -49,20 +51,20 @@ export function useCourseAssignments({
   const { t, locale } = useLocale();
   const prefix = useId();
   const id = (key: string) => prefix + '-' + key;
-  const [page, setPage] = useState<AssignmentPage | null>(null),
-    [after, setAfter] = useState<string | null>(null),
-    [attempt, setAttempt] = useState(0);
-  const [loading, setLoading] = useState(true),
-    [busy, setBusy] = useState(false),
-    [blocked, setBlocked] = useState(false),
-    [saved, setSaved] = useState(false),
-    [error, setError] = useState<MessageKey | null>(null);
-  const [editor, setEditor] = useState<{ row: CourseAssignment | null } | null>(null),
-    [draft, setDraft] = useState(emptyDraft);
-  const dialog = useRef<HTMLDialogElement>(null),
-    first = useRef<HTMLInputElement>(null),
-    opener = useRef(id('assignment-add')),
-    restore = useRef(false);
+  const [page, setPage] = useState<AssignmentPage | null>(null);
+  const [after, setAfter] = useState<string | null>(null);
+  const [attempt, setAttempt] = useState(0);
+  const [loading, setLoading] = useState(true);
+  const [busy, setBusy] = useState(false);
+  const [blocked, setBlocked] = useState(false);
+  const [saved, setSaved] = useState(false);
+  const [error, setError] = useState<MessageKey | null>(null);
+  const [editor, setEditor] = useState<{ row: CourseAssignment | null } | null>(null);
+  const [draft, setDraft] = useState(emptyDraft);
+  const dialog = useRef<HTMLDialogElement>(null);
+  const first = useRef<HTMLInputElement>(null);
+  const opener = useRef(id('assignment-add'));
+  const restore = useRef(false);
   const managing = mayManage && !publishedOnly;
   const Heading = unit ? ('h4' as const) : ('h2' as const);
   const ItemHeading = unit ? ('h5' as const) : ('h3' as const);
@@ -107,6 +109,7 @@ export function useCourseAssignments({
             timing: createScheduleDraft(row.schedule),
             title: row.title,
             instructions: row.instructions,
+            format: row.format ?? 'plain',
             dueDate: row.dueDate ?? '',
             acceptingResponses: row.acceptingResponses,
             state: row.state,

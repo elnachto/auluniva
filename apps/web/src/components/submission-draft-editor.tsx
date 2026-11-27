@@ -1,4 +1,5 @@
 'use client';
+import { RichContent } from './rich-content';
 
 import { useId, type RefObject } from 'react';
 import { useLocale } from '../i18n/locale-provider';
@@ -42,7 +43,12 @@ export function SubmissionDraftEditor({
       )}
       <details className="submission-instructions" open={model.changed || undefined}>
         <summary>{t('submission.instructions')}</summary>
-        <p className="submission-body">{model.mine?.assignment.instructions}</p>
+        {model.mine && (
+          <RichContent
+            value={model.mine.assignment.instructions}
+            format={model.mine.assignment.format}
+          />
+        )}
       </details>
       {model.changed && (
         <div>

@@ -14,6 +14,19 @@ export interface ScheduleDraft {
   dueChoice: string;
   cutoffChoice: string;
 }
+
+export function changeDeadlineDate(draft: ScheduleDraft, date: string): ScheduleDraft {
+  const time = draft.due.split('T')[1] ?? '';
+  return { ...draft, due: time ? `${date}T${time}` : '', dueChoice: '' };
+}
+
+export function changeDeadlineTime(
+  draft: ScheduleDraft,
+  date: string,
+  time: string,
+): ScheduleDraft {
+  return { ...draft, due: time ? `${date}T${time}` : '', dueChoice: '' };
+}
 export function createScheduleDraft(value: AssignmentSchedule | null, zone = 'UTC'): ScheduleDraft {
   return {
     enabled: !!value,

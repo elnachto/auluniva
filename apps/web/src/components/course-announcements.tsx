@@ -1,4 +1,5 @@
 'use client';
+import { RichContent } from './rich-content';
 
 import { CourseAnnouncementsDialog } from './course-announcements-dialog';
 import { useCourseAnnouncements } from './use-course-announcements';
@@ -77,7 +78,7 @@ export function CourseAnnouncements({
                   )}
                 </div>
                 <h3 id={'announcement-' + a.id}>{a.title}</h3>
-                <p className="course-message-body">{a.body}</p>
+                <RichContent value={a.body} format={a.format} />
                 {a.version > 1 && (
                   <p className="course-helper">
                     {t('announcement.updated', {

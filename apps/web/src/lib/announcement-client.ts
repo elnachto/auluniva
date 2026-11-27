@@ -1,9 +1,11 @@
+import { isContentFormat, type ContentFormat } from './rich-text';
 import { reportSessionResponse } from './session-navigation';
 import { UiError } from './ui-error';
 export interface CourseAnnouncement {
   id: string;
   title: string;
   body: string;
+  format?: ContentFormat;
   active: boolean;
   version: number;
   createdAt: string;
@@ -23,6 +25,7 @@ function announcement(v: unknown): v is CourseAnnouncement {
     typeof a.title === 'string' &&
     a.title.length >= 2 &&
     a.title.length <= 160 &&
+    isContentFormat(a.format) &&
     typeof a.body === 'string' &&
     a.body.length > 0 &&
     a.body.length <= 8000 &&
@@ -101,13 +104,15 @@ export async function readAnnouncements(
 export async function saveAnnouncement(
   courseId: string,
   row: CourseAnnouncement | null,
-  draft: { title: string; body: string; active: boolean },
+  draft: { title: string; body: string; active: boolean; format?: ContentFormat },
 ) {
   const r = (await request(
     courseId,
     row ? '/' + encodeURIComponent(row.id) : '',
     row ? 'PATCH' : 'POST',
-    row ? { ...draft, version: row.version } : { title: draft.title, body: draft.body },
+    row
+      ? { ...draft, version: row.version }
+      : { title: draft.title, body: draft.body, format: draft.format },
   )) as { announcement: unknown } | null;
   if (!r || !announcement(r.announcement)) throw new UiError('error.unconfirmed');
   return r.announcement;

@@ -1,11 +1,13 @@
 import { isSchedule, type AssignmentSchedule, type ReceptionState } from '@auluniva/scheduling';
-import { UiError } from './ui-error';
-import { reportSessionResponse } from './session-navigation';
 import { isAssignmentDate } from './assignment-date';
+import { isContentFormat, type ContentFormat } from './rich-text';
+import { reportSessionResponse } from './session-navigation';
+import { UiError } from './ui-error';
 export interface ResponseAssignment {
   version: number;
   title: string;
   instructions: string;
+  format?: ContentFormat;
   dueDate: string | null;
   schedule: AssignmentSchedule | null;
 }
@@ -54,6 +56,7 @@ function assignment(v: unknown): v is ResponseAssignment {
     typeof a.title === 'string' &&
     a.title.length >= 2 &&
     a.title.length <= 160 &&
+    isContentFormat(a.format) &&
     typeof a.instructions === 'string' &&
     a.instructions.length > 0 &&
     a.instructions.length <= 8000 &&
@@ -293,4 +296,4 @@ export async function readReceivedResponse(
   return result.submission as WrittenSubmission & { studentName: string };
 }
 
-export { request as requestSubmission, grade as isSubmissionGrade };
+export { grade as isSubmissionGrade, request as requestSubmission };

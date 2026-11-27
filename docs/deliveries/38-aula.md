@@ -256,3 +256,89 @@ Archivos añadidos por este punto:
 - apps/web/src/components/assignment-schedule.tsx: React/TypeScript, resumen/recepción y reexportación compatible de campos.
 - apps/web/src/components/course-workspace.tsx: React/TypeScript, delega el editor conservando acciones y foco.
 - docs/deliveries/38-aula.md: Markdown, resultado, alcance revisado y comandos por punto.
+
+## Punto 2: A6/C7, navegación del curso
+
+B2 quedó commiteado por Nachus como 7ea2c06. Las secciones académicas usan ahora
+Tabs de Apertura 3.0, con selección móvil y envoltura en escritorio, en lugar de
+la barra horizontal anterior. La lectura de contenido y sus permisos se conservan.
+La gestión añade Contenido, Personas, Calificaciones y Ajustes; docentes/matrícula
+ya no se renderizan bajo el contenido. Presentación y personalización del aula
+están en Ajustes. Cambiar de pestaña con cambios de organización sin guardar
+pide confirmar descarte. El estudiante conserva su recorrido de lectura.
+
+Personas y Ajustes solo montan acciones permitidas por las capacidades existentes.
+Calificaciones es únicamente un enlace; no se creó libro ni vista de notas.
+Contrato de navegación para Claude/Gemini: /administracion/cursos/:id/calificaciones.
+La opción usa el permiso de revisión del curso ya existente. La ruta debe quedar
+implementada por Gemini antes de la validación final de ese enlace.
+
+pnpm lint y pnpm typecheck pasan; siete pruebas de política de navegación e i18n
+aprobadas, incluidas denegación para estudiantes y cuentas sin acceso al curso.
+La ausencia de scroll horizontal a 375 px/escritorio queda pendiente de navegador.
+
+```text
+git add apps/web/src/components/course-content.tsx apps/web/src/components/course-detail.tsx apps/web/src/components/course-workspace.tsx apps/web/src/components/course-management.tsx apps/web/src/lib/course-management.ts apps/web/src/i18n/features/aula.es.ts apps/web/src/i18n/features/aula.en.ts apps/web/test/course-management.test.mjs docs/deliveries/38-aula.md
+git commit -m "feat(aula): separar contenido personas calificaciones y ajustes"
+```
+
+- apps/web/src/components/course-content.tsx: React, Tabs aprobado sin barra horizontal anterior.
+- apps/web/src/components/course-detail.tsx: React, separa lectura de la composición de gestión.
+- apps/web/src/components/course-workspace.tsx: React, distingue contenido y edición de ajustes.
+- apps/web/src/components/course-management.tsx: React, cuatro pestañas y confirmación de descarte.
+- apps/web/src/lib/course-management.ts: TypeScript, capacidades de presentación y ruta del libro.
+- apps/web/test/course-management.test.mjs: node:test, acceso y ruta segura de navegación.
+- apps/web/src/i18n/features/aula.es.ts: TypeScript, mensajes de navegación en español.
+- apps/web/src/i18n/features/aula.en.ts: TypeScript, mensajes equivalentes en inglés.
+
+## Punto 3: C9/C10, fecha única
+
+Una sola fecha admite hora y cierre opcionales. Las fechas anteriores sin hora
+siguen siendo orientativas; no se inventa medianoche. Se conserva la precisión
+de los horarios ya guardados. Cambiar fecha/hora invalida una elección DST previa.
+La ayuda de unidad refleja la selección actual; las fechas visibles omiten segundos
+y sufijos GMT. La zona permanece explícita como nombre institucional.
+
+Ejecutados: pnpm lint, pnpm typecheck y ocho pruebas de fecha/navegación, todas aprobadas.
+En edición: elegir fecha sin hora, activar hora, comprobar zona y guardar; volver
+a abrir y verificar que aparece una sola fecha. Para DST, elegir America/New_York
+y 2026-11-01 01:30: exige escoger ocurrencia. Revisión visual pendiente.
+
+```text
+git add apps/web/src/components/assignment-schedule-fields.tsx apps/web/src/components/assignment-schedule.tsx apps/web/src/components/assignment-time-zone-picker.tsx apps/web/src/components/schedule-occurrence.tsx apps/web/src/components/assignment-unit-picker.tsx apps/web/src/components/course-assignments-dialog.tsx apps/web/src/components/course-assignments.tsx apps/web/src/components/submission-feedback.tsx apps/web/src/lib/assignment-schedule-draft.ts apps/web/src/lib/course-timestamp.ts apps/web/test/assignment-deadline.test.mjs apps/web/src/i18n/features/aula.es.ts apps/web/src/i18n/features/aula.en.ts docs/deliveries/38-aula.md
+git commit -m "fix(aula): unificar fecha de entrega y actualizar ayudas"
+```
+
+- apps/web/src/components/assignment-schedule-fields.tsx: React, fecha única y hora opcional.
+- apps/web/src/components/assignment-time-zone-picker.tsx: React, selector de zona separado.
+- apps/web/src/components/schedule-occurrence.tsx: React, selección accesible de ocurrencias DST.
+- apps/web/src/components/assignment-unit-picker.tsx: React, ayuda dependiente de selección.
+- apps/web/src/components/course-assignments-dialog.tsx: React, elimina fecha duplicada.
+- apps/web/src/components/course-assignments.tsx: React, evita prefijo de unidad redundante.
+- apps/web/src/components/submission-feedback.tsx: React, fechas sin segundos ni GMT.
+- apps/web/src/lib/course-timestamp.ts: TypeScript, formato según idioma y zona.
+- apps/web/test/assignment-deadline.test.mjs: node:test, cinco casos de fecha, DST y compatibilidad.
+
+## Punto 4: detalle y edición Apertura 3.0
+
+La tarea ofrece un detalle modal nativo con foco restaurado, PageHeading de dos tonos,
+fecha real, ActivityMark y un solo VolumeObject de tarea. Lectura/metadatos usan dos
+columnas en escritorio y una en móvil; edición comparte cabecera, sin estilos de
+marca paralelos ni cambios en componentes compartidos. El contenido institucional
+se conserva y React escapa el texto plano. No se muestran identificadores.
+
+Ejecutados: pnpm lint, pnpm typecheck y seis pruebas de cabecera/i18n aprobadas.
+Para probar: abrir tarea desde el curso, cerrar con Escape y verificar foco; editar,
+cambiar fecha/título y comprobar cabecera. Repetir en español/inglés y a 375 px.
+Revisión visual pendiente del servidor y los datos demo.
+
+```text
+git add apps/web/src/components/assignment-detail.tsx apps/web/src/components/assignment-heading.tsx apps/web/src/components/course-assignments.tsx apps/web/src/components/course-assignments-dialog.tsx apps/web/src/styles/assignment-detail.css apps/web/src/app/globals.css apps/web/src/i18n/features/aula.es.ts apps/web/src/i18n/features/aula.en.ts apps/web/test/assignment-heading.test.mjs docs/deliveries/38-aula.md
+git commit -m "feat(aula): detalle y edición de tarea con Apertura 3"
+```
+
+- apps/web/src/components/assignment-detail.tsx: React, diálogo accesible de instrucciones y metadatos.
+- apps/web/src/components/assignment-heading.tsx: React, cabecera compartida de tarea.
+- apps/web/src/styles/assignment-detail.css: CSS, composición adaptable con tokens existentes.
+- apps/web/src/app/globals.css: CSS, importa el estilo de composición.
+- apps/web/test/assignment-heading.test.mjs: node:test/React SSR, cabecera real, escape y fecha opcional.

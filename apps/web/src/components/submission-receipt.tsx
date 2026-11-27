@@ -1,12 +1,13 @@
 'use client';
+import { RichContent } from './rich-content';
 
 import type { RefObject } from 'react';
-import type { WrittenSubmission } from '../lib/submission-client';
-import { formatCourseTimestamp } from '../lib/course-timestamp';
 import { useLocale } from '../i18n/locale-provider';
+import { formatCourseTimestamp } from '../lib/course-timestamp';
+import type { WrittenSubmission } from '../lib/submission-client';
 import { ScheduleSummary } from './assignment-schedule';
-import { SubmissionGrade } from './submission-grade';
 import { SubmissionFeedback } from './submission-feedback';
+import { SubmissionGrade } from './submission-grade';
 
 export function SubmissionReceipt({
   submission,
@@ -37,7 +38,10 @@ export function SubmissionReceipt({
       <details>
         <summary>{t('submission.acceptedInstructions')}</summary>
         <h3>{submission.assignment.title}</h3>
-        <p className="submission-body">{submission.assignment.instructions}</p>
+        <RichContent
+          value={submission.assignment.instructions}
+          format={submission.assignment.format}
+        />
       </details>
       {submission.assignment.schedule && (
         <details>

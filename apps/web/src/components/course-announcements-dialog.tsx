@@ -1,4 +1,5 @@
 'use client';
+import { RichEditor } from './rich-editor';
 import { WorkspaceCheckbox } from './ui/workspace-checkbox';
 
 import { useCourseAnnouncements } from './use-course-announcements';
@@ -67,18 +68,14 @@ export function CourseAnnouncementsDialog({
                 onChange={(e) => setDraft((v) => ({ ...v, title: e.target.value }))}
               />
             </div>
-            <div className="institution-field">
-              <label htmlFor="announcement-body">{t('announcement.message')}</label>
-              <textarea
-                id="announcement-body"
-                rows={7}
-                required
-                maxLength={8000}
-                value={draft.body}
-                disabled={busy}
-                onChange={(e) => setDraft((v) => ({ ...v, body: e.target.value }))}
-              />
-            </div>
+            <RichEditor
+              id={'announcement-body'}
+              label={t('announcement.message')}
+              value={draft.body}
+              format={draft.format}
+              disabled={busy || blocked}
+              onChange={(body, format) => setDraft((v) => ({ ...v, body, format }))}
+            />
             {editor.row ? (
               <label className="workspace-check">
                 <WorkspaceCheckbox
@@ -99,7 +96,11 @@ export function CourseAnnouncementsDialog({
               </p>
             )}
             <div className="unit-form-actions">
-              <button className="check-button" type="submit" disabled={busy || blocked}>
+              <button
+                className="check-button"
+                type="submit"
+                disabled={busy || blocked || draft.body.length > 8000}
+              >
                 {t(busy ? 'account.wait' : editor.row ? 'academic.save' : 'announcement.publish')}
               </button>
               <button className="institution-refresh" type="button" disabled={busy} onClick={close}>

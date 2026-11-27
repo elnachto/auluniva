@@ -8,6 +8,7 @@ import {
   type AnnouncementPage,
   type CourseAnnouncement,
 } from '../lib/announcement-client';
+import type { ContentFormat } from '../lib/rich-text';
 import { errorKey } from '../lib/ui-error';
 
 export function useCourseAnnouncements({
@@ -26,20 +27,25 @@ export function useCourseAnnouncements({
   const { t, locale } = useLocale();
   const date = (value: string, options: Intl.DateTimeFormatOptions) =>
     new Intl.DateTimeFormat(locale, options).format(new Date(value));
-  const [page, setPage] = useState<AnnouncementPage | null>(null),
-    [after, setAfter] = useState<string | null>(null),
-    [attempt, setAttempt] = useState(0);
-  const [loading, setLoading] = useState(true),
-    [busy, setBusy] = useState(false),
-    [blocked, setBlocked] = useState(false),
-    [saved, setSaved] = useState(false),
-    [error, setError] = useState<MessageKey | null>(null);
-  const [editor, setEditor] = useState<{ row: CourseAnnouncement | null } | null>(null),
-    [draft, setDraft] = useState({ title: '', body: '', active: true });
-  const dialog = useRef<HTMLDialogElement>(null),
-    first = useRef<HTMLInputElement>(null),
-    opener = useRef('announcement-add'),
-    restore = useRef(false);
+  const [page, setPage] = useState<AnnouncementPage | null>(null);
+  const [after, setAfter] = useState<string | null>(null);
+  const [attempt, setAttempt] = useState(0);
+  const [loading, setLoading] = useState(true);
+  const [busy, setBusy] = useState(false);
+  const [blocked, setBlocked] = useState(false);
+  const [saved, setSaved] = useState(false);
+  const [error, setError] = useState<MessageKey | null>(null);
+  const [editor, setEditor] = useState<{ row: CourseAnnouncement | null } | null>(null);
+  const [draft, setDraft] = useState({
+    title: '',
+    body: '',
+    active: true,
+    format: 'plain' as ContentFormat,
+  });
+  const dialog = useRef<HTMLDialogElement>(null);
+  const first = useRef<HTMLInputElement>(null);
+  const opener = useRef('announcement-add');
+  const restore = useRef(false);
   const managing = mayManage && !publishedOnly;
   useEffect(() => {
     const abort = new AbortController();
@@ -76,7 +82,12 @@ export function useCourseAnnouncements({
     opener.current = button.id;
     restore.current = false;
     setEditor({ row });
-    setDraft({ title: row?.title ?? '', body: row?.body ?? '', active: row?.active ?? true });
+    setDraft({
+      title: row?.title ?? '',
+      body: row?.body ?? '',
+      active: row?.active ?? true,
+      format: row?.format ?? 'plain',
+    });
     setError(null);
     setBlocked(false);
     setSaved(false);
@@ -84,7 +95,7 @@ export function useCourseAnnouncements({
   function close() {
     if (busy) return;
     setEditor(null);
-    setDraft({ title: '', body: '', active: true });
+    setDraft({ title: '', body: '', active: true, format: 'plain' as ContentFormat });
     setError(null);
     setBlocked(false);
     restore.current = true;
@@ -93,7 +104,7 @@ export function useCourseAnnouncements({
     setPage(null);
     setLoading(true);
     setEditor(null);
-    setDraft({ title: '', body: '', active: true });
+    setDraft({ title: '', body: '', active: true, format: 'plain' as ContentFormat });
     setAfter(null);
     setAttempt((v) => v + 1);
     restore.current = true;

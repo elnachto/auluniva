@@ -6,16 +6,18 @@ interface Row {
   id: string;
   title: string;
   body: string;
+  content_format: 'plain' | 'html';
   active: boolean;
   version: number;
   created_at: Date;
   updated_at: Date;
 }
-const columns = 'id,title,body,active,version,created_at,updated_at';
+const columns = 'id,title,body,content_format,active,version,created_at,updated_at';
 const projection = (r: Row) => ({
   id: r.id,
   title: r.title,
   body: r.body,
+  format: r.content_format,
   active: r.active,
   version: r.version,
   createdAt: r.created_at.toISOString(),
@@ -63,8 +65,8 @@ export class AnnouncementsService {
       async (c, i, u) => {
         const row = (
           await c.query<Row>(
-            `INSERT INTO auluniva.course_announcements(institution_id,course_id,title,body) VALUES($1,$2,$3,$4) RETURNING ${columns}`,
-            [i, courseId, input.title, input.body],
+            `INSERT INTO auluniva.course_announcements(institution_id,course_id,title,body,content_format) VALUES($1,$2,$3,$4,$5) RETURNING ${columns}`,
+            [i, courseId, input.title, input.body, input.format ?? 'plain'],
           )
         ).rows[0];
         await this.event(c, i, courseId, u, row.id, 'announcement.created', {
@@ -96,17 +98,21 @@ export class AnnouncementsService {
           });
         const row = (
           await c.query<Row>(
-            `UPDATE auluniva.course_announcements SET title=$4,body=$5,active=$6,version=version+1,updated_at=now() WHERE institution_id=$1 AND course_id=$2 AND id=$3 RETURNING ${columns}`,
-            [i, courseId, id, input.title, input.body, input.active],
+            `UPDATE auluniva.course_announcements SET title=$4,body=$5,active=$6,content_format=$7,version=version+1,updated_at=now() WHERE institution_id=$1 AND course_id=$2 AND id=$3 RETURNING ${columns}`,
+            [i, courseId, id, input.title, input.body, input.active, input.format ?? 'plain'],
           )
         ).rows[0];
         await this.event(c, i, courseId, u, id, 'announcement.updated', {
           before: { version: before.version, active: before.active },
           after: { version: row.version, active: row.active },
-          fields: ['title', 'body', 'active'].filter(
-            (k) =>
-              before[k as 'title' | 'body' | 'active'] !== input[k as 'title' | 'body' | 'active'],
-          ),
+          fields: [
+            ...(before.content_format !== (input.format ?? 'plain') ? ['format'] : []),
+            ...['title', 'body', 'active'].filter(
+              (k) =>
+                before[k as 'title' | 'body' | 'active'] !==
+                input[k as 'title' | 'body' | 'active'],
+            ),
+          ],
         });
         return { announcement: projection(row) };
       },

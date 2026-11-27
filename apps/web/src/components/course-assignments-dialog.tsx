@@ -1,7 +1,9 @@
 'use client';
 import { type AssignmentState } from '../lib/assignment-client';
+import { AssignmentHeading } from './assignment-heading';
 import { AssignmentScheduleFields } from './assignment-schedule';
 import { AssignmentUnitPicker } from './assignment-unit-picker';
+import { RichEditor } from './rich-editor';
 import { ChoiceField } from './ui/choice-field';
 import { WorkspaceCheckbox } from './ui/workspace-checkbox';
 
@@ -44,9 +46,6 @@ export function CourseAssignmentsDialog({
       {editor && (
         <>
           <div className="workspace-dialog-heading">
-            <h2 id={id('assignment-editor')}>
-              {t(editor.row ? 'assignment.edit' : 'assignment.new')}
-            </h2>
             <button
               className="workspace-dialog-close"
               type="button"
@@ -57,6 +56,11 @@ export function CourseAssignmentsDialog({
               <span aria-hidden="true">×</span>
             </button>
           </div>
+          <AssignmentHeading
+            id={id('assignment-editor')}
+            title={draft.title.trim() || t(editor.row ? 'assignment.edit' : 'assignment.new')}
+            dueDate={draft.dueDate || null}
+          />
           <p id={id('assignment-editor-help')} className="responsibility-context">
             {t('assignment.shared')}
           </p>
@@ -74,43 +78,21 @@ export function CourseAssignmentsDialog({
                 onChange={(e) => setDraft((v) => ({ ...v, title: e.target.value }))}
               />
             </div>
-            <div className="institution-field">
-              <label htmlFor={id('assignment-instructions')}>{t('assignment.instructions')}</label>
-              <textarea
-                id={id('assignment-instructions')}
-                rows={6}
-                required
-                maxLength={8000}
-                value={draft.instructions}
-                disabled={busy}
-                onChange={(e) => setDraft((v) => ({ ...v, instructions: e.target.value }))}
-              />
-            </div>
-            {!draft.timing.enabled && (
-              <>
-                <div className="institution-field">
-                  <label htmlFor={id('assignment-due')}>{t('assignment.due')}</label>
-                  <input
-                    id={id('assignment-due')}
-                    type="date"
-                    min="0001-01-01"
-                    max="9999-12-31"
-                    value={draft.dueDate}
-                    disabled={busy}
-                    aria-describedby={id('assignment-due-help')}
-                    onChange={(e) => setDraft((v) => ({ ...v, dueDate: e.target.value }))}
-                  />
-                  <p className="field-help" id={id('assignment-due-help')}>
-                    {t('assignment.dateHelp')}
-                  </p>
-                </div>
-              </>
-            )}
+            <RichEditor
+              id={id('assignment-instructions')}
+              label={t('assignment.instructions')}
+              value={draft.instructions}
+              format={draft.format}
+              disabled={busy || blocked}
+              onChange={(instructions, format) => setDraft((v) => ({ ...v, instructions, format }))}
+            />
+
             <AssignmentScheduleFields
               value={draft.timing}
+              dueDate={draft.dueDate}
               disabled={busy || blocked}
               id={id('schedule')}
-              onChange={(timing) => setDraft((v) => ({ ...v, timing }))}
+              onChange={(timing, dueDate) => setDraft((v) => ({ ...v, timing, dueDate }))}
             />
             <fieldset className="workspace-checks" disabled={busy || blocked}>
               <legend>{t('assignment.reception')}</legend>
@@ -152,7 +134,11 @@ export function CourseAssignmentsDialog({
               </p>
             )}
             <div className="unit-form-actions">
-              <button className="check-button" type="submit" disabled={busy || blocked}>
+              <button
+                className="check-button"
+                type="submit"
+                disabled={busy || blocked || draft.instructions.length > 8000}
+              >
                 {t(
                   busy
                     ? 'account.wait'

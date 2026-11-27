@@ -1,8 +1,10 @@
+import { contentFormat, richText, type ContentFormat } from '../../contracts/rich-text.js';
 import { BadRequestException } from '@nestjs/common';
 import { parseSchedule, type AssignmentSchedule } from '@auluniva/scheduling';
 import { parseCourseId } from '../courses/course.input.js';
 export type AssignmentState = 'draft' | 'published' | 'archived';
 export interface AssignmentInput {
+  format?: ContentFormat;
   title: string;
   instructions: string;
   dueDate: string | null;
@@ -32,7 +34,7 @@ function input(v: Record<string, unknown>, creating: boolean): AssignmentInput {
   )
     throw new BadRequestException();
   const title = v.title.trim(),
-    instructions = v.instructions.trim(),
+    instructions = richText(v.instructions, contentFormat(v.format)),
     dueDate = v.dueDate;
   const controls = /[\u0000-\u001f\u007f-\u009f\u202a-\u202e\u2066-\u2069]/u;
   if (
@@ -72,6 +74,7 @@ function input(v: Record<string, unknown>, creating: boolean): AssignmentInput {
   return {
     title,
     instructions,
+    format: contentFormat(v.format),
     dueDate: dueDate as string | null,
     state: v.state as AssignmentState,
     unitId,
@@ -89,6 +92,7 @@ export function assignmentInput(value: unknown) {
       'unitId',
       'acceptingResponses',
       'schedule',
+      'format',
     ]),
     true,
   );
@@ -102,6 +106,7 @@ export function assignmentUpdate(value: unknown): AssignmentUpdate {
     'unitId',
     'acceptingResponses',
     'schedule',
+    'format',
     'version',
   ]);
   if (

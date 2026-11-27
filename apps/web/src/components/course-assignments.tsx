@@ -2,9 +2,12 @@
 import type { MessageKey } from '../i18n/catalog';
 import { type AssignmentState, type AssignmentUnit } from '../lib/assignment-client';
 import { formatAssignmentDate } from '../lib/assignment-date';
+import { ActivityMark } from './apertura/activity-mark';
+import { AssignmentDetail } from './assignment-detail';
 import { AssignmentResponses } from './assignment-responses';
 import { ReceptionLabel, ScheduleSummary } from './assignment-schedule';
 import { CourseAssignmentsDialog } from './course-assignments-dialog';
+import { RichContent } from './rich-content';
 import { useCourseAssignments } from './use-course-assignments';
 
 const stateKeys: Record<AssignmentState, MessageKey> = {
@@ -104,10 +107,11 @@ export function CourseAssignments({
             <li key={a.id}>
               <article className="course-message" aria-labelledby={id('assignment-' + a.id)}>
                 <div className="course-message-meta">
+                  <ActivityMark kind="assignment" label={t('aula.assignment.kind')} />
                   {managing && (
                     <span className="responsibility-state">{t(stateKeys[a.state])}</span>
                   )}
-                  {a.unit && <span>{t('assignment.inUnit', { unit: a.unit.title })}</span>}
+                  {a.unit && <span>{a.unit.title}</span>}
                   <ReceptionLabel assignment={a} />
                   {!a.schedule && (
                     <span>
@@ -123,8 +127,9 @@ export function CourseAssignments({
                   <p className="teacher-note">{t('assignment.unitHidden')}</p>
                 )}
                 <ItemHeading id={id('assignment-' + a.id)}>{a.title}</ItemHeading>
-                <p className="course-message-body">{a.instructions}</p>
+                <RichContent value={a.instructions} format={a.format} />
                 <ScheduleSummary value={a.schedule} />
+                <AssignmentDetail assignment={a} />
               </article>
               {(canWrite || (mayReview && !publishedOnly)) && (
                 <AssignmentResponses

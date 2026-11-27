@@ -3,6 +3,7 @@
 import { useEffect, useId, useRef, type RefObject } from 'react';
 import { useLocale } from '../i18n/locale-provider';
 import { formatCourseTimestamp } from '../lib/course-timestamp';
+import { RichContent } from './rich-content';
 import type { SubmissionGrade as Grade } from '../lib/submission-client';
 import { useSubmissionCorrection } from './use-submission-correction';
 import { GradeEditor, SubmissionGrade } from './submission-grade';
@@ -96,7 +97,7 @@ export function SubmissionCorrectionPanel({
           <details>
             <summary>{t('submission.acceptedInstructions')}</summary>
             <h4>{row.assignment.title}</h4>
-            <p className="submission-body">{row.assignment.instructions}</p>
+            <RichContent value={row.assignment.instructions} format={row.assignment.format} />
           </details>
           <SubmissionGrade value={row.grade} nested />
           {canGrade &&

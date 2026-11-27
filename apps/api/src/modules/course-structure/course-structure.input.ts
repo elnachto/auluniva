@@ -1,3 +1,4 @@
+import { contentFormat, richText, type ContentFormat } from '../../contracts/rich-text.js';
 import { BadRequestException } from '@nestjs/common';
 import { validCourseLayout, type CourseLayoutDocument } from '@auluniva/appearance/course-layout';
 import { fields } from '../teaching/teaching.input.js';
@@ -15,6 +16,7 @@ export function layoutInput(value: unknown): CourseLayoutDocument & { version: n
   return { ...doc, version: version as number };
 }
 export interface UnitInput {
+  format?: ContentFormat;
   title: string;
   content: string;
   state: 'draft' | 'published' | 'archived';
@@ -22,7 +24,9 @@ export interface UnitInput {
 export function unitInput(value: unknown, update = false): UnitInput & { version?: number } {
   const v = fields(
     value,
-    update ? ['title', 'content', 'state', 'version'] : ['title', 'content', 'state'],
+    update
+      ? ['format', 'title', 'content', 'state', 'version']
+      : ['format', 'title', 'content', 'state'],
   );
   if (
     typeof v.title !== 'string' ||
@@ -31,7 +35,7 @@ export function unitInput(value: unknown, update = false): UnitInput & { version
   )
     throw new BadRequestException();
   const title = v.title.trim(),
-    content = v.content.trim();
+    content = richText(v.content, contentFormat(v.format));
   const bad = /[\u0000-\u001f\u007f-\u009f\u202a-\u202e\u2066-\u2069]/u;
   if (
     title.length < 2 ||
@@ -45,6 +49,7 @@ export function unitInput(value: unknown, update = false): UnitInput & { version
   return {
     title,
     content,
+    format: contentFormat(v.format),
     state: v.state as UnitInput['state'],
     ...(update ? { version: parseVersion({ version: v.version }) } : {}),
   };

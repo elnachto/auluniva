@@ -1,16 +1,12 @@
 'use client';
+import { receptionAt, type AssignmentSchedule, type ReceptionState } from '@auluniva/scheduling';
 import { useEffect, useState } from 'react';
-import {
-  formatDeadline,
-  receptionAt,
-  type AssignmentSchedule,
-  type ReceptionState,
-} from '@auluniva/scheduling';
-import { useLocale } from '../i18n/locale-provider';
 import type { MessageKey } from '../i18n/catalog';
-export { AssignmentScheduleFields } from './assignment-schedule-fields';
+import { useLocale } from '../i18n/locale-provider';
+import { formatCourseTimestamp } from '../lib/course-timestamp';
 export { createScheduleDraft, resolveScheduleDraft } from '../lib/assignment-schedule-draft';
 export type { ScheduleDraft } from '../lib/assignment-schedule-draft';
+export { AssignmentScheduleFields } from './assignment-schedule-fields';
 export function ScheduleSummary({ value }: { value: AssignmentSchedule | null }) {
   const { t, locale } = useLocale();
   if (!value) return null;
@@ -20,14 +16,16 @@ export function ScheduleSummary({ value }: { value: AssignmentSchedule | null })
       <dl>
         <dt>{t('schedule.due')}</dt>
         <dd>
-          <time dateTime={value.dueAt}>{formatDeadline(locale, value.dueAt, value.timeZone)}</time>
+          <time dateTime={value.dueAt}>
+            {formatCourseTimestamp(locale, value.dueAt, value.timeZone)}
+          </time>
         </dd>
         {value.cutoffAt !== value.dueAt && (
           <>
             <dt>{t('schedule.cutoff')}</dt>
             <dd>
               <time dateTime={value.cutoffAt}>
-                {formatDeadline(locale, value.cutoffAt, value.timeZone)}
+                {formatCourseTimestamp(locale, value.cutoffAt, value.timeZone)}
               </time>
             </dd>
           </>

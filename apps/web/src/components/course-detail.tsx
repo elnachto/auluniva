@@ -1,15 +1,14 @@
 'use client';
-import { useSession } from './session-provider';
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
-import { type AccountSession } from '../lib/identity-client';
-import { readCourse, type Course } from '../lib/course-client';
-import { errorKey } from '../lib/ui-error';
 import type { MessageKey } from '../i18n/catalog';
 import { useLocale } from '../i18n/locale-provider';
-import { CourseWorkspace } from './course-workspace';
+import { readCourse, type Course } from '../lib/course-client';
+import { type AccountSession } from '../lib/identity-client';
+import { errorKey } from '../lib/ui-error';
 import { CourseManagement } from './course-management';
-
+import { CourseWorkspace } from './course-workspace';
+import { useSession } from './session-provider';
 
 export function CourseDetail({
   id,
@@ -110,23 +109,36 @@ export function CourseDetail({
           <p>{t('course.codeValue', { code: course.code })}</p>
         </div>
       </header>
-      
-      {reading ? (<CourseWorkspace
-        course={course}
-        reading={reading}
-        canWrite={
-          studentAccess &&
-          session.role === 'student' &&
-          session.permissions.includes('submission:write')
-        }
-        onAccessLost={() => {
-          setCourse(null);
-          setAttempt((v) => v + 1);
-        }}
-      />) : <CourseManagement course={course} session={session} onSaved={setCourse} onRefresh={() => { setCourse(null); setAttempt(v => v + 1); }} onAccessLost={() => { setCourse(null); setAttempt(v => v + 1); }} />}
-      
-      
-      
+
+      {reading ? (
+        <CourseWorkspace
+          course={course}
+          reading={reading}
+          canWrite={
+            studentAccess &&
+            session.role === 'student' &&
+            session.permissions.includes('submission:write')
+          }
+          onAccessLost={() => {
+            setCourse(null);
+            setAttempt((v) => v + 1);
+          }}
+        />
+      ) : (
+        <CourseManagement
+          course={course}
+          session={session}
+          onSaved={setCourse}
+          onRefresh={() => {
+            setCourse(null);
+            setAttempt((v) => v + 1);
+          }}
+          onAccessLost={() => {
+            setCourse(null);
+            setAttempt((v) => v + 1);
+          }}
+        />
+      )}
     </div>
   );
 }

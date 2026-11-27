@@ -2225,6 +2225,66 @@ describe('Respuestas escritas privadas y recepción por curso', { concurrency: f
       )
     ).enrollment;
   });
+  test('el recibo congela HTML sanitizado y formato incluso si la tarea cambia', async () => {
+    const rich = (
+      await json(
+        await req('courses/' + course.id + '/assignments', 'POST', {
+          title: 'Rich instructions snapshot',
+          instructions: '<p>Safe <strong>instructions</strong><script>x()</script></p>',
+          format: 'html',
+          state: 'published',
+          dueDate: null,
+        }),
+        201,
+      )
+    ).assignment;
+    const path = 'courses/' + course.id + '/assignments/' + rich.id;
+    assert.equal((await req(path + '/my-response', 'GET', undefined, teacher)).status, 403);
+    const draft = (
+      await json(
+        await req(
+          path + '/my-response/draft',
+          'POST',
+          { body: 'Student answer', version: 0, assignmentVersion: rich.version },
+          alice.cookie,
+        ),
+        201,
+      )
+    ).submission;
+    assert.equal(draft.assignment.format, 'html');
+    assert.equal(draft.assignment.instructions, '<p>Safe <strong>instructions</strong></p>');
+    const receipt = (
+      await json(
+        await req(
+          path + '/my-response/send',
+          'POST',
+          { version: draft.version, assignmentVersion: rich.version },
+          alice.cookie,
+        ),
+        201,
+      )
+    ).submission;
+    const edited = await req(path, 'PATCH', {
+      title: rich.title,
+      instructions: 'Plain new instructions',
+      format: 'plain',
+      dueDate: null,
+      state: 'published',
+      version: rich.version,
+    });
+    await json(edited);
+    const mine = (await json(await req(path + '/my-response', 'GET', undefined, alice.cookie)))
+      .submission;
+    assert.equal(mine.assignment.format, 'html');
+    assert.equal(mine.assignment.instructions, receipt.assignment.instructions);
+    await assert.rejects(
+      runtime.query(
+        'UPDATE auluniva.assignment_submissions SET snapshot_content_format=$1 WHERE id=$2',
+        ['plain', receipt.id],
+      ),
+      (error) => error.code === '23514',
+    );
+  });
   test('recibo conserva datos tras reinicio; no se reviven sesiones terminadas', async () => {
     await app.close();
     await start();
