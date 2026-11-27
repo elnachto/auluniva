@@ -1387,3 +1387,46 @@
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+.institutional-shell--access {
+  background: var(--ap3-canvas);
+}
+
+.institutional-shell--access .auth-panel {
+  border: 1px solid var(--ap3-line);
+  background: var(--color-surface);
+  box-shadow: var(--ap3-shadow-layer);
+}
+
+.institutional-shell--access .check-button {
+  border-radius: var(--ap3-radius-pill);
+  padding: 0.75rem 1.625rem;
+}
+
+.ap3-activation-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1rem;
+}
+
+.ap3-activation-head h1 {
+  margin: 0;
+  font-family: var(--font-heading);
+  font-size: clamp(1.75rem, 3.2vw, 2.5rem);
+  font-weight: 650;
+  line-height: 1.08;
+  letter-spacing: -0.04em;
+}
+
+.ap3-activation-done {
+  display: grid;
+  gap: 1.5rem;
+  margin-top: 1.25rem;
+}
+
+.ap3-activation-done-action {
+  display: flex;
+  align-items: center;
+}

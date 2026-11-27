@@ -1,5 +1,5 @@
 'use client';
-import Link from 'next/link';
+
 import { useEffect, useState, type FormEvent } from 'react';
 import { useLocale } from '../i18n/locale-provider';
 import type { MessageKey } from '../i18n/catalog';
@@ -7,6 +7,7 @@ import { activateAccount } from '../lib/responsibilities-client';
 import { activateStudent } from '../lib/student-client';
 import { activateTeacher } from '../lib/teaching-client';
 import { errorKey } from '../lib/ui-error';
+import { PillButton, VolumeObject } from './apertura';
 
 export function ActivateAccount({
   teaching = false,
@@ -23,7 +24,6 @@ export function ActivateAccount({
   useEffect(() => {
     const value = window.location.hash.slice(1);
     if (/^[A-Za-z0-9_-]{43}$/.test(value)) setToken(value);
-    // El secreto no permanece en la URL ni se envía como ruta/consulta al servidor.
     if (window.location.hash)
       window.history.replaceState(null, '', window.location.pathname + window.location.search);
   }, []);
@@ -55,17 +55,26 @@ export function ActivateAccount({
     }
   }
   return (
-    <section className="auth-panel" aria-labelledby="activation-title" aria-busy={busy}>
-      <h1 id="activation-title">{t('activation.title')}</h1>
+    <section
+      className="auth-panel ap3-activation-panel"
+      aria-labelledby="activation-title"
+      aria-busy={busy}
+    >
+      <div className="ap3-activation-head">
+        <h1 id="activation-title">{t('activation.title')}</h1>
+        <VolumeObject kind={done ? 'grade' : 'assignment'} size="sm" />
+      </div>
       {done ? (
-        <>
+        <div className="ap3-activation-done">
           <p className="institution-feedback" role="status">
             {t('activation.done')}
           </p>
-          <Link className="workspace-primary-link" href="/acceso">
-            {t('account.enter')}
-          </Link>
-        </>
+          <div className="ap3-activation-done-action">
+            <PillButton href="/acceso" arrow="up-right">
+              {t('account.enter')}
+            </PillButton>
+          </div>
+        </div>
       ) : token ? (
         <>
           <p>{t('activation.intro')}</p>
