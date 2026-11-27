@@ -1,1 +1,19 @@
-export const calendario = {} as const;
+export const calendario = {
+  'calendar.title': 'Calendario',
+  'calendar.headingPrimary': 'Calendario.',
+  'calendar.headingSecondary': 'Fechas del curso.',
+  'calendar.lead': 'Entregas de tareas y cierres de cuestionarios en un mismo recorrido.',
+  'calendar.viewLabel': 'Vista del calendario',
+  'calendar.monthView': 'Mes',
+  'calendar.agendaView': 'Agenda',
+  'calendar.courseFilter': 'Filtrar por curso',
+  'calendar.allCourses': 'Todos los cursos',
+  'calendar.previousMonth': 'Mes anterior',
+  'calendar.nextMonth': 'Mes siguiente',
+  'calendar.today': 'Hoy',
+  'calendar.emptyTitle': 'Sin eventos en este periodo.',
+  'calendar.emptyBody': 'No hay tareas ni cuestionarios programados para el filtro seleccionado.',
+  'calendar.openEvent': 'Abrir',
+  'calendar.sourceAssignment': 'Tarea',
+  'calendar.sourceQuiz': 'Cuestionario',
+} as const;

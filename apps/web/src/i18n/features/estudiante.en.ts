@@ -1,3 +1,49 @@
 import type { estudiante as spanish } from './estudiante.es.ts';
 
-export const estudiante: Record<keyof typeof spanish, string> = {};
+export const estudiante: Record<keyof typeof spanish, string> = {
+  'shell.menu': 'Menu',
+  'shell.logout': 'Sign out',
+  'shell.loggingOut': 'Signing out…',
+  'shell.account': 'Signed-in account',
+  'studentHome.greeting': 'Hello, {name}. Good to have you back.',
+  'studentHome.headingPrimary': 'Your courses.',
+  'studentHome.headingSecondary': 'What is next.',
+  'studentHome.lead': 'Your upcoming assignments, quizzes, and active courses in one place.',
+  'studentHome.continueCourse': 'Open course',
+  'studentHome.seeCourses': 'See your courses',
+  'studentHome.upcomingTitle': 'Coming up',
+  'studentHome.upcomingNote': 'Ordered by real due or close date.',
+  'studentHome.upcomingEmptyTitle': 'No upcoming deadlines.',
+  'studentHome.upcomingEmptyBody':
+    'When your teachers publish assignments or quizzes with dates, they will appear here.',
+  'studentHome.coursesTitle': 'Your active courses',
+  'studentHome.coursesEmptyTitle': 'You are not enrolled in any courses yet.',
+  'studentHome.coursesEmptyBody':
+    'When your institution enrolls you in a course, it will appear here with its journey.',
+  'studentHome.openClassroom': 'Enter course',
+  'studentHome.openActivity': 'Open',
+  'studentHome.daysLeft': 'In {count} days',
+  'studentHome.tomorrow': 'Tomorrow',
+  'studentHome.today': 'Today',
+  'studentHome.progressLabel': 'Course progress',
+  'studentHome.progressDetail': '{done} of {total} activities',
+  'studentCourse.journeySubtitle': 'Course journey.',
+  'studentCourse.unitsTab': 'Units',
+  'studentCourse.assignmentsTab': 'Assignments',
+  'studentCourse.quizzesTab': 'Quizzes',
+  'studentCourse.announcementsTab': 'Announcements',
+  'studentCourse.sectionLabel': 'Course section',
+  'studentCourse.done': 'Done',
+  'studentCourse.pending': 'Pending',
+  'studentCourse.submitted': 'Submitted',
+  'studentCourse.available': 'Available',
+  'studentCourse.noUnit': 'General activities',
+  'studentCourse.emptyUnitsTitle': 'This course has no published units yet.',
+  'studentCourse.emptyUnitsBody':
+    'When your teacher publishes units, readings, or activities, they will appear here in order.',
+  'studentCourse.emptyQuizzesTitle': 'No published quizzes yet.',
+  'studentCourse.emptyQuizzesBody':
+    'When the teaching team opens a quiz in this course, it will appear here.',
+  'studentCourse.takeQuiz': 'Take quiz',
+  'studentCourse.openAssignment': 'Open assignment',
+};
