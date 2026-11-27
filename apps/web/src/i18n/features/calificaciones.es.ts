@@ -1,1 +1,19 @@
-export const calificaciones = {} as const;
+export const calificaciones = {
+  'gradebook.title': 'Libro de calificaciones',
+  'gradebook.headingPrimary': 'Calificaciones.',
+  'gradebook.headingSecondary': 'Ponderaciones y actas.',
+  'gradebook.exportCsv': 'Exportar CSV (Excel)',
+  'gradebook.studentColumn': 'Estudiante',
+  'gradebook.finalColumn': 'Nota final',
+  'gradebook.categoriesTitle': 'Categorías y ponderación',
+  'gradebook.assignmentsWeight': 'Peso de tareas (%)',
+  'gradebook.quizzesWeight': 'Peso de cuestionarios (%)',
+  'gradebook.saveWeights': 'Guardar ponderaciones',
+  'gradebook.savedWeights': 'Ponderaciones guardadas.',
+  'gradebook.emptyTitle': 'Aún no hay calificaciones en este curso.',
+  'gradebook.emptyBody': 'Cuando existan tareas o cuestionarios evaluados, aparecerán aquí.',
+  'gradebook.myAverage': 'Tu promedio actual',
+  'gradebook.myGradesTitle': 'Detalle por actividad',
+  'gradebook.pendingGrade': 'Sin calificar',
+  'gradebook.myGradesEmpty': 'Todavía no tienes notas publicadas en este curso.',
+} as const;

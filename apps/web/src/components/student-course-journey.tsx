@@ -1,12 +1,18 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { formatDeadline } from '@auluniva/scheduling';
+import { formatDate, formatDateTime } from '../lib/format-date';
 import { useLocale } from '../i18n/locale-provider';
 import { readCourse, type Course } from '../lib/course-client';
 import { readAssignments, type CourseAssignment } from '../lib/assignment-client';
 import { readUnits, type CourseUnit } from '../lib/course-structure-client';
 import { listCourseQuizzes, type CourseQuiz } from '../lib/quiz-client';
+import {
+  fileDownloadUrl,
+  formatFileSize,
+  listCourseMaterials,
+  type CourseMaterial,
+} from '../lib/files-client';
 import {
   ActivityMark,
   ArrowLink,
@@ -19,6 +25,7 @@ import {
 } from './apertura';
 import { CourseAssignments } from './course-assignments';
 import { CourseAnnouncements } from './course-announcements';
+import { StudentGradesView } from './student-grades-view';
 
 export function StudentCourseJourney({ id }: { id: string }) {
   const { t, locale } = useLocale();
@@ -26,7 +33,10 @@ export function StudentCourseJourney({ id }: { id: string }) {
   const [units, setUnits] = useState<CourseUnit[]>([]);
   const [assignments, setAssignments] = useState<CourseAssignment[]>([]);
   const [quizzes, setQuizzes] = useState<CourseQuiz[]>([]);
-  const [tab, setTab] = useState<'units' | 'assignments' | 'quizzes' | 'announcements'>('units');
+  const [materials, setMaterials] = useState<CourseMaterial[]>([]);
+  const [tab, setTab] = useState<'units' | 'assignments' | 'quizzes' | 'grades' | 'announcements'>(
+    'units',
+  );
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
@@ -40,13 +50,15 @@ export function StudentCourseJourney({ id }: { id: string }) {
         nextCursor: null,
       })),
       listCourseQuizzes(id, true, controller.signal).catch(() => ({ quizzes: [] })),
+      listCourseMaterials(id, true, controller.signal).catch(() => ({ materials: [] })),
     ])
-      .then(([courseRes, unitsRes, assignRes, quizzesRes]) => {
+      .then(([courseRes, unitsRes, assignRes, quizzesRes, materialsRes]) => {
         if (controller.signal.aborted) return;
         setCourse(courseRes);
         setUnits(unitsRes.units);
         setAssignments(assignRes.assignments);
         setQuizzes(quizzesRes.quizzes);
+        setMaterials(materialsRes.materials);
       })
       .finally(() => {
         if (!controller.signal.aborted) setLoading(false);
@@ -87,6 +99,7 @@ export function StudentCourseJourney({ id }: { id: string }) {
     ) : (
       <div className="ap3-journey-units">
         {units.map((unit) => {
+          const unitMaterials = materials.filter((m) => m.unit?.id === unit.id);
           const unitAssignments = assignments.filter((a) => a.unit?.id === unit.id);
           const unitQuizzes = quizzes.filter((q) => q.unit?.id === unit.id);
           return (
@@ -96,12 +109,46 @@ export function StudentCourseJourney({ id }: { id: string }) {
               </div>
               {unit.content ? <p className="ap3-journey-unit-summary">{unit.content}</p> : null}
               <ul className="ap3-journey-rows">
+                {unitMaterials.map((m) => (
+                  <li key={m.id} className="ap3-journey-row">
+                    <ActivityMark kind="material" label={t('files.materialLabel')} />
+                    <div>
+                      <strong>{m.title}</strong>
+                      <span className="ap3-journey-meta">
+                        {m.file
+                          ? `${m.file.name} · ${formatFileSize(m.file.byteSize)}`
+                          : m.description || m.externalUrl}
+                      </span>
+                    </div>
+                    {m.file ? (
+                      <a
+                        className="ap3-arrow-link ap3-arrow-link--brand"
+                        href={fileDownloadUrl(course.id, m.file.id)}
+                      >
+                        <span>{t('files.download')}</span>
+                        <span aria-hidden="true">↓</span>
+                      </a>
+                    ) : m.externalUrl ? (
+                      <a
+                        className="ap3-arrow-link ap3-arrow-link--brand"
+                        href={m.externalUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                      >
+                        <span>{t('files.openLink')}</span>
+                        <span aria-hidden="true">↗</span>
+                      </a>
+                    ) : null}
+                  </li>
+                ))}
                 {unitAssignments.map((a) => (
                   <li key={a.id} className="ap3-journey-row">
                     <ActivityMark kind="assignment" label={t('calendar.sourceAssignment')} />
                     <div>
                       <strong>{a.title}</strong>
-                      {a.dueDate ? <span className="ap3-journey-meta">{a.dueDate}</span> : null}
+                      {a.dueDate ? (
+                        <span className="ap3-journey-meta">{formatDate(a.dueDate, locale)}</span>
+                      ) : null}
                     </div>
                     <ArrowLink onClick={() => setTab('assignments')} tone="brand">
                       {t('studentCourse.openAssignment')}
@@ -116,8 +163,8 @@ export function StudentCourseJourney({ id }: { id: string }) {
                       <div>
                         <strong>{q.title}</strong>
                         <span className="ap3-journey-meta">
-                          {q.closeAt && q.timeZone
-                            ? formatDeadline(locale, q.closeAt, q.timeZone)
+                          {q.closeAt
+                            ? formatDateTime(q.closeAt, locale, q.timeZone ?? undefined)
                             : `${q.questionCount}`}
                         </span>
                       </div>
@@ -155,9 +202,9 @@ export function StudentCourseJourney({ id }: { id: string }) {
                   <ActivityMark kind="quiz" label={t('calendar.sourceQuiz')} />
                   <div>
                     <strong>{q.title}</strong>
-                    {q.closeAt && q.timeZone ? (
+                    {q.closeAt ? (
                       <span className="ap3-journey-meta">
-                        {formatDeadline(locale, q.closeAt, q.timeZone)}
+                        {formatDateTime(q.closeAt, locale, q.timeZone ?? undefined)}
                       </span>
                     ) : null}
                   </div>
@@ -187,8 +234,8 @@ export function StudentCourseJourney({ id }: { id: string }) {
             <div>
               <strong>{q.title}</strong>
               <span className="ap3-journey-meta">
-                {q.closeAt && q.timeZone
-                  ? formatDeadline(locale, q.closeAt, q.timeZone)
+                {q.closeAt
+                  ? formatDateTime(q.closeAt, locale, q.timeZone ?? undefined)
                   : `${q.maxAttempts}`}
               </span>
             </div>
@@ -208,8 +255,8 @@ export function StudentCourseJourney({ id }: { id: string }) {
 
       <PageHeading
         primary={`${course.name}.`}
-        secondary={`${course.code} · ${t('studentCourse.journeySubtitle')}`}
-        lead={course.description || undefined}
+        secondary={t('studentCourse.journeyShort')}
+        lead={`${course.code.toUpperCase()}${course.description ? ` · ${course.description}` : ''}`}
         actions={
           totalActivities > 0 ? (
             <ProgressRing
@@ -246,6 +293,11 @@ export function StudentCourseJourney({ id }: { id: string }) {
             ),
           },
           { value: 'quizzes', label: t('studentCourse.quizzesTab'), count: quizzes.length, content: quizzesPanel },
+          {
+            value: 'grades',
+            label: t('studentCourse.gradesTab'),
+            content: <StudentGradesView courseId={course.id} />,
+          },
           {
             value: 'announcements',
             label: t('studentCourse.announcementsTab'),

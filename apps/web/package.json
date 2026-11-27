@@ -15,7 +15,8 @@
     "test:assignment-dates": "node --test test/assignment-date.test.mjs",
     "test:apertura": "node --test test/apertura-components.test.mjs",
     "test:shell-session": "node --test test/shell-session.test.mjs",
-    "test:calendar": "node --test test/calendar.test.mjs"
+    "test:calendar": "node --test test/calendar.test.mjs",
+    "test:format-date": "node --test test/format-date.test.mjs"
   },
   "dependencies": {
     "@auluniva/appearance": "workspace:*",

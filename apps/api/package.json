@@ -25,7 +25,9 @@
     "test:students": "node --test test/students.test.mjs",
     "test:course-structure": "node --test test/course-structure.test.mjs",
     "test:submissions": "node --test test/submissions.test.mjs",
-    "test:quizzes": "node --test test/quizzes.test.mjs"
+    "test:quizzes": "node --test test/quizzes.test.mjs",
+    "test:files": "node --test test/files.test.mjs",
+    "test:gradebook": "node --test test/gradebook.test.mjs"
   },
   "dependencies": {
     "@auluniva/appearance": "workspace:*",
