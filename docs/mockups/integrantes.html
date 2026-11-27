@@ -1,0 +1,74 @@
+<!doctype html>
+<!-- Auluniva · GPL-3.0-or-later. Serve with tools/preview-members.mjs. -->
+<html lang="{{locale}}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>{{designPreview.title}}</title>
+  <link rel="stylesheet" href="/integrantes.css">
+  <script type="module" src="/integrantes.mjs"></script>
+</head>
+<body data-direction="apertura">
+  <a class="skip" href="#content" data-message="designPreview.skip">{{designPreview.skip}}</a>
+  <header class="review-bar">
+    <p data-message="designPreview.notice">{{designPreview.notice}}</p>
+    <fieldset class="directions">
+      <legend data-message="designPreview.direction">{{designPreview.direction}}</legend>
+      <label><input type="radio" name="direction" value="apertura" checked><span data-message="designPreview.optionA">{{designPreview.optionA}}</span></label>
+      <label><input type="radio" name="direction" value="editorial"><span data-message="designPreview.optionB">{{designPreview.optionB}}</span></label>
+    </fieldset>
+    <fieldset class="languages">
+      <legend data-message="designPreview.language">{{designPreview.language}}</legend>
+      <label><input type="radio" name="language" value="es" {{checkedEs}}>Español</label>
+      <label><input type="radio" name="language" value="en" {{checkedEn}}>English</label>
+    </fieldset>
+  </header>
+
+  <div class="workspace">
+    <aside class="sidebar">
+      <img class="brand brand-dark" src="/marca/auluniva.svg" alt="Auluniva" width="160" height="40">
+      <img class="brand brand-light" src="/marca/auluniva-blanco.svg" alt="Auluniva" width="160" height="40">
+      <p class="institution">Open Campus</p>
+      <nav data-label="designPreview.navigation" aria-label="{{designPreview.navigation}}">
+        <a href="#content" aria-current="page" data-message="designPreview.members">{{designPreview.members}}</a>
+        <a href="#course" data-message="designPreview.courseLink">{{designPreview.courseLink}}</a>
+      </nav>
+      <p class="side-note" data-message="designPreview.sideNote">{{designPreview.sideNote}}</p>
+    </aside>
+
+    <main id="content" tabindex="-1">
+      <div class="location"><span data-message="designPreview.location">{{designPreview.location}}</span><span>GR-01</span></div>
+      <header class="page-heading">
+        <div><h1 data-message="designPreview.members">{{designPreview.members}}</h1><p data-message="designPreview.intro">{{designPreview.intro}}</p></div>
+        <p class="group-name">Learning together <span data-message="designPreview.group">{{designPreview.group}}</span></p>
+      </header>
+      <section class="course" id="course" aria-labelledby="course-title">
+        <div><h2 id="course-title">Ideas that connect</h2><p data-message="designPreview.courseHelp">{{designPreview.courseHelp}}</p></div>
+        <span class="course-code">IDEAS-01</span>
+      </section>
+      <section class="people" aria-labelledby="people-title">
+        <div class="roster-tools">
+          <h2 id="people-title" data-message="designPreview.listTitle">{{designPreview.listTitle}}</h2>
+          <div class="search"><label for="search" data-message="designPreview.search">{{designPreview.search}}</label><input type="search" id="search" autocomplete="off" maxlength="120"></div>
+        </div>
+        <p class="results" role="status" id="results" data-message="designPreview.initialCount">{{designPreview.initialCount}}</p>
+        <div class="column-headings" aria-hidden="true"><span data-message="designPreview.person">{{designPreview.person}}</span><span data-message="designPreview.membership">{{designPreview.membership}}</span><span data-message="designPreview.access">{{designPreview.access}}</span><span></span></div>
+        <ul class="roster">
+          <li data-person="Avery Chen"><div class="person"><h3>Avery Chen</h3><p>avery@example.test</p></div><dl><dt data-message="designPreview.membership">{{designPreview.membership}}</dt><dd data-message="designPreview.active">{{designPreview.active}}</dd></dl><dl><dt data-message="designPreview.access">{{designPreview.access}}</dt><dd data-message="designPreview.available">{{designPreview.available}}</dd></dl><button class="review-person" data-message="designPreview.review" data-label-person="Avery Chen">{{designPreview.review}}</button></li>
+          <li data-person="Morgan Reed"><div class="person"><h3>Morgan Reed</h3><p>morgan@example.test</p></div><dl><dt data-message="designPreview.membership">{{designPreview.membership}}</dt><dd data-message="designPreview.active">{{designPreview.active}}</dd></dl><dl><dt data-message="designPreview.access">{{designPreview.access}}</dt><dd data-message="designPreview.available">{{designPreview.available}}</dd></dl><button class="review-person" data-message="designPreview.review" data-label-person="Morgan Reed">{{designPreview.review}}</button></li>
+          <li data-person="Samira Haddad"><div class="person"><h3>Samira Haddad</h3><p>samira@example.test</p></div><dl><dt data-message="designPreview.membership">{{designPreview.membership}}</dt><dd data-message="designPreview.active">{{designPreview.active}}</dd></dl><dl><dt data-message="designPreview.access">{{designPreview.access}}</dt><dd data-message="designPreview.pending">{{designPreview.pending}}</dd></dl><button class="review-person" data-message="designPreview.review" data-label-person="Samira Haddad">{{designPreview.review}}</button></li>
+          <li data-person="Lucas Martin"><div class="person"><h3>Lucas Martin</h3><p>lucas@example.test</p></div><dl><dt data-message="designPreview.membership">{{designPreview.membership}}</dt><dd data-message="designPreview.active">{{designPreview.active}}</dd></dl><dl><dt data-message="designPreview.access">{{designPreview.access}}</dt><dd data-message="designPreview.notEnrolled">{{designPreview.notEnrolled}}</dd></dl><button class="review-person" data-message="designPreview.review" data-label-person="Lucas Martin">{{designPreview.review}}</button></li>
+        </ul>
+        <p id="empty" hidden data-message="designPreview.empty">{{designPreview.empty}}</p>
+      </section>
+      <footer class="design-note"><h2 id="direction-title" data-message="designPreview.aTitle">{{designPreview.aTitle}}</h2><p id="direction-description" data-message="designPreview.aDescription">{{designPreview.aDescription}}</p></footer>
+      <noscript><p data-message="designPreview.noScript">{{designPreview.noScript}}</p></noscript>
+    </main>
+  </div>
+  <dialog aria-labelledby="review-title" aria-describedby="review-help">
+    <form method="dialog"><h2 id="review-title" data-message="designPreview.dialogTitle">{{designPreview.dialogTitle}}</h2><p id="review-name"></p><p id="review-help" data-message="designPreview.dialogHelp">{{designPreview.dialogHelp}}</p><button class="primary" autofocus data-message="designPreview.close">{{designPreview.close}}</button></form>
+  </dialog>
+  <script type="application/json" id="messages">{{messages}}</script>
+</body>
+</html>

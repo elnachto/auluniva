@@ -1,0 +1,71 @@
+/* Apertura viva: movimiento del LMS, separado de la coreografía pública. */
+.institutional-shell {
+  --workspace-motion-enter: 440ms;
+  --workspace-motion-response: 180ms;
+  --workspace-motion-ease: cubic-bezier(0.22, 1, 0.36, 1);
+}
+.workspace-motion-control { display: inline-flex; align-items: center; gap: 0.5rem; min-height: 2.75rem; padding: 0.5rem 0.75rem; border: 0; border-radius: var(--radius-control); background: var(--color-surface); color: var(--color-muted); font: inherit; font-size: 0.875rem; cursor: pointer; }
+.workspace-motion-control[aria-pressed="true"] { color: var(--color-brand-hover); background: var(--color-tint); }
+.workspace-motion-control:disabled { cursor: default; }
+.workspace-motion-control svg { width: 1rem; height: 1rem; flex-shrink: 0; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .institutional-shell[data-motion="on"] .workspace-main { animation: workspace-arrive var(--workspace-motion-enter) var(--workspace-motion-ease); }
+  .institutional-shell[data-motion="on"] :is(.admin-welcome, .admin-shortcuts, .admin-account, .course-create, .course-list, .course-heading, .course-overview, .course-view-card, .course-content-empty, .appearance-form, .appearance-sample, .organization-browser, .responsibility-panel, .workspace-access-layout .auth-panel) { animation: workspace-arrive var(--workspace-motion-enter) var(--workspace-motion-ease) backwards; }
+  .institutional-shell[data-motion="on"] :is(.admin-account, .course-list, .course-view-card, .appearance-sample) { animation-delay: 70ms; }
+  .institutional-shell[data-motion="on"] .workspace-dialog[open] { animation: workspace-dialog-arrive 260ms var(--workspace-motion-ease); }
+  .institutional-shell[data-motion="on"] .workspace-dialog[open]::backdrop { animation: workspace-backdrop-arrive 200ms ease-out; }
+  .institutional-shell[data-motion="on"] :is(.institution-feedback, .course-feedback) { animation: workspace-arrive 220ms var(--workspace-motion-ease); }
+  .institutional-shell[data-motion="on"] :is(.organization-rows > li, .course-cards > li, .responsibility-list > li) { animation: workspace-row-arrive 320ms var(--workspace-motion-ease) backwards; }
+  .institutional-shell[data-motion="on"] :is(.organization-rows > li, .course-cards > li, .responsibility-list > li):nth-child(2) { animation-delay: 40ms; }
+  .institutional-shell[data-motion="on"] :is(.organization-rows > li, .course-cards > li, .responsibility-list > li):nth-child(3) { animation-delay: 80ms; }
+  .institutional-shell[data-motion="on"] :is(.organization-rows > li, .course-cards > li, .responsibility-list > li):nth-child(n+4) { animation-delay: 100ms; }
+  .institutional-shell[data-motion="on"] .access-art-sheet--front { animation: workspace-access-float 12s ease-in-out infinite; }
+  .institutional-shell[data-motion="on"] .access-art-orbit { animation: workspace-paper-float 9s ease-in-out infinite; }
+  .institutional-shell[data-motion="on"] :is(button, .workspace-choice-content, .workspace-nav a, .admin-action-list a, .workspace-primary-link, .course-preview-link, .organization-rows > li, .course-cards > li, .responsibility-list > li) { transition: transform var(--workspace-motion-response) var(--workspace-motion-ease), box-shadow var(--workspace-motion-response) ease, background-color var(--workspace-motion-response) ease, color var(--workspace-motion-response) ease; }
+  .institutional-shell[data-motion="on"] :is(input, textarea, select) { transition: border-color var(--workspace-motion-response) ease, box-shadow var(--workspace-motion-response) ease, background-color var(--workspace-motion-response) ease; }
+  .institutional-shell[data-motion="on"] :is(.workspace-nav svg, .admin-action-icon, .organization-area-icon, .course-card-mark) { transition: transform 260ms var(--workspace-motion-ease); }
+  .institutional-shell[data-motion="on"] :is(button:not(:disabled), .workspace-primary-link, .course-preview-link):active { transform: scale(0.98); }
+  @media (hover: hover) and (pointer: fine) {
+    .institutional-shell[data-motion="on"] :is(.check-button, .workspace-primary-link, .course-preview-link):hover:not(:disabled) { transform: translateY(-2px); box-shadow: 0 7px 20px rgb(37 37 37 / 14%); }
+    .institutional-shell[data-motion="on"] :is(.admin-action-list a, .organization-rows > li, .course-cards > li, .responsibility-list > li:not(.workspace-record-row)):hover { transform: translateY(-3px); box-shadow: var(--workspace-shadow); }
+    .institutional-shell[data-motion="on"] .workspace-nav a:hover svg { transform: translateY(-2px) rotate(-5deg); }
+    .institutional-shell[data-motion="on"] .admin-action-list a:hover .admin-action-icon { transform: rotate(-5deg); }
+    .institutional-shell[data-motion="on"] .organization-rows > li:hover .organization-area-icon { transform: rotate(-4deg); }
+  }
+}
+
+/* Home choreography shares the existing preference, visibility and system gates. */
+@media (prefers-reduced-motion: no-preference) {
+ .institutional-shell[data-motion="on"] :is(.personal-greeting,.personal-invitation,.personal-profile,.personal-agenda,.personal-shortcuts,.personal-course-grid>li,.personal-empty) { animation:personal-arrive 750ms var(--workspace-motion-ease) backwards; }
+ .institutional-shell[data-motion="on"] .personal-invitation { animation-delay:70ms; }
+ .institutional-shell[data-motion="on"] .personal-profile { animation-delay:110ms; }
+ .institutional-shell[data-motion="on"] .personal-agenda { animation-delay:170ms; }
+ .institutional-shell[data-motion="on"] .personal-course-grid>li:nth-child(2n) { animation-delay:70ms; }
+ .institutional-shell[data-motion="on"] .personal-invitation-art { animation:personal-paper-drift 9s ease-in-out infinite; }
+ .institutional-shell[data-motion="on"] :is(.personal-course-grid>li,.personal-shortcuts a,.personal-course-cover>span,.personal-avatar) { transition:transform 380ms var(--workspace-motion-ease),box-shadow 380ms ease,background-color 250ms ease; }
+ .institutional-shell[data-motion="on"] .personal-display-settings { transition:grid-template-rows 380ms var(--workspace-motion-ease),opacity 250ms ease,visibility 380ms; }
+ .institutional-shell[data-motion="on"] .personal-display-chevron { transition:transform 300ms var(--workspace-motion-ease); }
+ .institutional-shell[data-motion="on"] .personal-favorite[aria-pressed="true"] svg { animation:personal-star-settle 350ms var(--workspace-motion-ease); }
+ @media (hover:hover) and (pointer:fine) {
+  .institutional-shell[data-motion="on"] :is(.personal-course-grid>li,.personal-shortcuts a):hover { transform:translateY(-4px); box-shadow:0 14px 32px color-mix(in srgb,var(--color-text) 9%,transparent); }
+  .institutional-shell[data-motion="on"] .personal-course-grid>li:hover .personal-course-cover>span:first-child { transform:translateY(-3px) rotate(-15deg); }
+  .institutional-shell[data-motion="on"] .personal-profile:hover .personal-avatar { transform:rotate(0deg) translateY(-2px); }
+ }
+}
+@keyframes personal-arrive { from { opacity:.72; transform:translateY(18px); } to { opacity:1; transform:translateY(0); } }
+@keyframes personal-paper-drift { 0%,100% { transform:translateY(0) rotate(-2deg); } 50% { transform:translateY(-7px) rotate(2deg); } }
+@keyframes personal-star-settle { 0% { transform:scale(.8); } 65% { transform:scale(1.14); } 100% { transform:scale(1); } }
+
+/* Nada depende de animar para aparecer; desactivar vuelve al estado estático. */
+.institutional-shell[data-motion="off"] *, .institutional-shell[data-motion="off"] *::before, .institutional-shell[data-motion="off"] *::after, .institutional-shell[data-motion="off"] dialog::backdrop { animation: none !important; transition: none !important; }
+.institutional-shell[data-visible="false"] * { animation-play-state: paused !important; }
+@media (prefers-reduced-motion: reduce) {
+  .institutional-shell *, .institutional-shell *::before, .institutional-shell *::after, .institutional-shell dialog::backdrop { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+}
+@keyframes workspace-arrive { from { transform: translateY(10px); } to { transform: translateY(0); } }
+@keyframes workspace-row-arrive { from { transform: translateY(6px); } to { transform: translateY(0); } }
+@keyframes workspace-dialog-arrive { from { transform: translateY(8px) scale(0.985); } to { transform: translateY(0) scale(1); } }
+@keyframes workspace-backdrop-arrive { from { background-color: rgb(25 29 28 / 25%); } to { background-color: rgb(25 29 28 / 40%); } }
+@keyframes workspace-paper-float { 0%, 100% { transform: translateY(0) rotate(-1deg); } 50% { transform: translateY(-6px) rotate(1deg); } }
+@keyframes workspace-access-float { 0%,100% { transform: translateY(0) rotate(9deg); } 50% { transform: translateY(-7px) rotate(7deg); } }

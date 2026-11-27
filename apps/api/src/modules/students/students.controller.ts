@@ -1,0 +1,21 @@
+import {Body,Controller,Get,HttpCode,Param,Patch,Post,Query,Req} from '@nestjs/common';
+import {ConfigService} from '@nestjs/config';
+import type {IncomingMessage} from 'node:http';
+import {PublicRoute,RequirePermission,type AuthorizedRequest} from '../identity/access.policy.js';
+import {requireBrowserOrigin} from '../identity/identity.security.js';
+import {parseCourseId,requireEmptyCourseQuery} from '../courses/course.input.js';
+import {parseActivation,parseVersion} from '../responsibilities/responsibilities.input.js';
+import {studentInvite,studentQuery,accountUpdate,enrollmentInput,enrollmentQuery} from './students.input.js';
+import {StudentsService} from './students.service.js';
+@Controller('students')
+export class StudentsController {
+ constructor(private readonly service:StudentsService,private readonly config:ConfigService){}
+ @Get('accounts') @RequirePermission('student:read') list(@Req() r:AuthorizedRequest,@Query() q:Record<string,unknown>){return this.service.listAccounts(r.sessionToken,studentQuery(q));}
+ @Post('accounts') @RequirePermission('student:manage') invite(@Req() r:AuthorizedRequest,@Body() b:unknown,@Query() q:Record<string,unknown>){requireEmptyCourseQuery(q);return this.service.invite(r.sessionToken,studentInvite(b));}
+ @Patch('accounts/:id') @RequirePermission('student:manage') update(@Req() r:AuthorizedRequest,@Param('id') id:string,@Body() b:unknown,@Query() q:Record<string,unknown>){requireEmptyCourseQuery(q);return this.service.updateAccount(r.sessionToken,parseCourseId(id),accountUpdate(b));}
+ @Post('accounts/:id/invitation') @HttpCode(200) @RequirePermission('student:manage') reissue(@Req() r:AuthorizedRequest,@Param('id') id:string,@Body() b:unknown,@Query() q:Record<string,unknown>){requireEmptyCourseQuery(q);return this.service.reissue(r.sessionToken,parseCourseId(id),parseVersion(b));}
+ @Get('enrollments') @RequirePermission('student:read') listEnrollments(@Req() r:AuthorizedRequest,@Query() q:Record<string,unknown>){const v=enrollmentQuery(q);return this.service.listEnrollments(r.sessionToken,v.courseId,v.after);}
+ @Post('enrollments') @RequirePermission('student:manage') enroll(@Req() r:AuthorizedRequest,@Body() b:unknown,@Query() q:Record<string,unknown>){requireEmptyCourseQuery(q);return this.service.enroll(r.sessionToken,enrollmentInput(b));}
+ @Patch('enrollments/:id') @RequirePermission('student:manage') change(@Req() r:AuthorizedRequest,@Param('id') id:string,@Body() b:unknown,@Query() q:Record<string,unknown>){requireEmptyCourseQuery(q);return this.service.updateEnrollment(r.sessionToken,parseCourseId(id),accountUpdate(b));}
+ @Post('activate') @HttpCode(200) @PublicRoute() activate(@Req() r:IncomingMessage&{ip?:string},@Body() b:unknown,@Query() q:Record<string,unknown>){requireEmptyCourseQuery(q);requireBrowserOrigin(this.config,r);const v=parseActivation(b);return this.service.activate(v.token,v.password,r.ip??r.socket.remoteAddress??'unknown');}
+}

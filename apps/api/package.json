@@ -1,0 +1,48 @@
+{
+  "name": "@auluniva/api",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "nest start --watch",
+    "build": "tsc -p tsconfig.json",
+    "start": "node dist/main.js",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "db:migrate": "node scripts/migrate.mjs",
+    "test:institution": "node --test test/installation.test.mjs",
+    "test:identity": "node --test test/identity.test.mjs",
+    "test:organization": "node --test test/organization.test.mjs test/organization-structure.test.mjs",
+    "test:courses": "node --test test/courses.test.mjs",
+    "test:appearance": "node --test test/appearance.test.mjs",
+    "test:responsibilities": "node --test test/responsibilities.test.mjs",
+    "test:teachers": "node --test test/teachers.test.mjs",
+    "test:subjects": "node --test test/subjects.test.mjs",
+    "test:group-members": "node --test test/group-members.test.mjs",
+    "test:academics": "node --test test/academics.test.mjs",
+    "test:teaching": "node --test test/teaching.test.mjs",
+    "test:announcements": "node --test test/announcements.test.mjs",
+    "test:assignments": "node --test test/assignments.test.mjs test/assignment-units.test.mjs",
+    "test:students": "node --test test/students.test.mjs",
+    "test:course-structure": "node --test test/course-structure.test.mjs",
+    "test:submissions": "node --test test/submissions.test.mjs"
+  },
+  "dependencies": {
+    "@nestjs/common": "12.1.2",
+    "@nestjs/config": "12.0.1",
+    "@nestjs/core": "12.1.2",
+    "@nestjs/platform-express": "12.1.2",
+    "pg": "8.23.1",
+    "reflect-metadata": "0.2.2",
+    "rxjs": "7.8.2",
+    "@auluniva/appearance": "workspace:*",
+    "@auluniva/scheduling": "workspace:*"
+  },
+  "devDependencies": {
+    "@nestjs/cli": "12.0.8",
+    "@types/node": "24.19.1",
+    "@types/pg": "8.23.1",
+    "node-pg-migrate": "9.0.0",
+    "typescript": "5.9.3"
+  },
+  "license": "GPL-3.0-or-later"
+}

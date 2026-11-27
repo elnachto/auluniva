@@ -1,0 +1,28 @@
+{
+  "name": "@auluniva/appearance",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./index.d.ts",
+      "default": "./index.js"
+    },
+    "./studio-document": {
+      "types": "./studio-document.d.ts",
+      "default": "./studio-document.js"
+    },
+    "./studio-transfer": {
+      "types": "./studio-transfer.d.ts",
+      "default": "./studio-transfer.js"
+    },
+    "./course-layout": {
+      "types": "./course-layout.d.ts",
+      "default": "./course-layout.js"
+    }
+  },
+  "scripts": {
+    "test": "node --test test/*.test.mjs"
+  },
+  "license": "GPL-3.0-or-later"
+}

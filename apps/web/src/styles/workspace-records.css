@@ -1,0 +1,53 @@
+/* Listas editoriales compartidas. Identidad y controles se resuelven por tokens. */
+.workspace-records { box-shadow: none; }
+.workspace-record-list { display: grid; gap: 0; margin: 0; padding: 0; list-style: none; }
+.workspace-record-list > .workspace-record-row { min-width: 0; padding: var(--workspace-row-padding) 0; background: transparent; border-radius: 0; box-shadow: none; }
+.workspace-record-actions { display: flex; flex-wrap: wrap; gap: .5rem; min-width: 0; max-width: 100%; }
+.institutional-shell .workspace-record-actions :is(button,a) { background: transparent; border: 1px solid var(--workspace-control-border); box-shadow: none; overflow-wrap: anywhere; text-align: center; }
+.institutional-shell .workspace-record-actions :is(button,a):hover:not(:disabled) { background: var(--color-soft); color: var(--color-text); }
+.institutional-shell .workspace-records .check-button { box-shadow: none; }
+/* Catálogos: cabecera abierta; una superficie de trabajo por catálogo. */
+.workspace-main:has(.academic-planner) .workspace-page-intro[data-section="academic"],
+.workspace-main:has(.subject-records) .workspace-page-intro[data-section="subject"] { display: block; min-height: 0; padding: .5rem 0; background: transparent; box-shadow: none; }
+.workspace-page-intro:is([data-section="academic"],[data-section="subject"]) .workspace-intro-art { display: none; }
+.academic-records { container: academic-records / inline-size; }
+.workspace-records .responsibility-heading { margin-bottom: var(--workspace-layout-gap); }
+.academic-record-list > .academic-record-row { display: grid; grid-template-columns: minmax(0,.9fr) minmax(16rem,1.2fr) auto; align-items: center; gap: 1.5rem; }
+.workspace-record-name { min-width: 0; overflow-wrap: anywhere; }
+.workspace-record-name h3 { font: 600 1.1875rem/1.35 var(--font-body); }
+.workspace-record-name p { margin-top: .4rem; color: var(--color-muted); font-size: .9375rem; }
+.workspace-record-name .workspace-record-state { color: var(--color-text); font-size: .875rem; }
+.workspace-record-meta { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr); gap: .875rem 1.25rem; margin: 0; font-size: .9375rem; }
+.workspace-record-meta > div { min-width: 0; }
+.workspace-record-meta dt { margin-bottom: .3rem; color: var(--color-muted); font-size: .875rem; }
+.workspace-record-meta dd { margin: 0; overflow-wrap: anywhere; }
+.academic-record-course, .academic-record-dates { grid-column: 1 / -1; }
+.academic-record-actions { flex-direction: column; align-items: stretch; justify-self: end; }
+.institutional-shell .academic-record-actions .academic-members-action { color: var(--color-brand-hover); border-color: currentColor; }
+.workspace-record-footer { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem; margin-top: var(--workspace-field-gap); }
+.workspace-record-footer > button { margin-inline-start: auto; }
+.workspace-record-footer .unit-pagination { margin: 0; }
+.workspace-records .responsibility-empty { padding: .5rem 0; background: transparent; border-radius: 0; }
+.subject-records { container: subject-records / inline-size; }
+.subject-record-list > .subject-record-row { display: grid; grid-template-columns: minmax(0,1.4fr) minmax(13rem,.85fr) auto; align-items: start; gap: 1.5rem; }
+.subject-record-list > .subject-record-row[data-editable="false"] { grid-template-columns: minmax(0,1.4fr) minmax(13rem,.85fr); }
+.subject-record-actions { justify-self: end; }
+.subject-record-description { margin-top: .5rem; }
+.subject-record-description summary { min-height: var(--workspace-control-height); padding-block: .5rem; cursor: pointer; font-size: .9375rem; font-weight: 550; }
+.subject-record-description .subject-description { margin-top: .5rem; }
+@container subject-records (max-width: 40rem) {
+  .subject-record-list > .subject-record-row,
+  .subject-record-list > .subject-record-row[data-editable="false"] { grid-template-columns: minmax(0,1fr); gap: 1rem; }
+  .subject-record-actions { justify-self: start; }
+}
+@container academic-records (max-width: 48rem) {
+  .academic-record-list > .academic-record-row { grid-template-columns: minmax(0,1fr) auto; gap: 1rem 1.5rem; }
+  .workspace-record-name { grid-column: 1; grid-row: 1; }
+  .workspace-record-meta { grid-column: 1; grid-row: 2; }
+  .academic-record-actions { grid-column: 2; grid-row: 1 / 3; }
+}
+@container academic-records (max-width: 30rem) {
+  .academic-record-list > .academic-record-row { grid-template-columns: minmax(0,1fr); }
+  .academic-record-actions { grid-column: 1; grid-row: 3; flex-direction: row; justify-self: stretch; }
+}
+@media (forced-colors: active) { .institutional-shell .workspace-record-actions :is(button,a) { border-color: ButtonText; } }

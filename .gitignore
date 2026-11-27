@@ -1,0 +1,13 @@
+node_modules/
+.next/
+dist/
+coverage/
+.env
+.env.*
+!.env.example
+!.env.migration.example
+*.tsbuildinfo
+*.log
+.DS_Store
+Thumbs.db
+.ucb26-transfer/

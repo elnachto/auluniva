@@ -1,0 +1,69 @@
+/* Apertura editorial: personas sin ornamentación, usando el tema institucional. */
+.group-members {
+  container: members / inline-size;
+  display: grid;
+  gap: var(--workspace-layout-gap);
+  min-width: 0;
+}
+.member-topline { display: flex; align-items: center; justify-content: space-between; gap: .75rem 1.25rem; flex-wrap: wrap; }
+.member-group-name { min-width: 0; color: var(--color-muted); font-size: .9375rem; overflow-wrap: anywhere; }
+.member-heading { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 1rem 1.75rem; padding-block: .5rem; }
+.member-heading > div { flex: 1 1 22rem; min-width: 0; }
+.member-heading h1 { font: 650 clamp(2.25rem,4vw,3.5rem)/1.08 var(--font-heading); letter-spacing: -.035em; overflow-wrap: anywhere; }
+.member-heading p { max-width: 58ch; margin-top: 1rem; color: var(--color-muted); }
+.institutional-shell .member-add { display: inline-flex; align-items: center; justify-content: center; gap: .625rem; flex-shrink: 0; box-shadow: none; }
+.member-add svg { width: 1.25rem; height: 1.25rem; fill: none; stroke: currentColor; stroke-width: 1.65; stroke-linecap: round; }
+.member-course-context { display: flex; align-items: center; flex-wrap: wrap; gap: 1rem 1.75rem; padding: var(--workspace-row-padding); border-radius: var(--radius-control); background: var(--color-text); color: var(--color-surface); }
+.member-course-context > div { flex: 1 1 18rem; min-width: 0; }
+.member-course-context h2 { font: 600 clamp(1.25rem,2vw,1.5rem)/1.3 var(--font-heading); overflow-wrap: anywhere; }
+.member-course-context p { font-size: .9375rem; overflow-wrap: anywhere; }
+.member-course-context h2 + p { margin-top: .5rem; }
+.institutional-shell .member-course-context > a { background: transparent; color: var(--color-surface); border: 1px solid currentColor; text-align: center; }
+.institutional-shell .member-course-context > a:hover { background: var(--color-surface); color: var(--color-text); }
+.member-course-context[data-linked="false"] { padding-inline: 0; background: transparent; color: var(--color-muted); border-radius: 0; }
+.member-group-notice { font-size: .9375rem; color: var(--color-text); }
+.member-list-tools { display: flex; justify-content: space-between; align-items: center; gap: .75rem; flex-wrap: wrap; padding-top: .5rem; }
+.member-list-tools h2 { font: 600 1.375rem/1.3 var(--font-heading); }
+.member-list-tools p { font-size: .875rem; color: var(--color-muted); margin-top: .5rem; }
+.institutional-shell .member-list-tools button { background: transparent; font-size: .875rem; }
+.member-roster > .member-row { display: grid; grid-template-columns: minmax(0,1fr) minmax(17rem,1fr) auto; align-items: center; gap: 1.5rem; }
+.member-person, .member-editor-person { min-width: 0; }
+.member-person > div, .member-editor-person > div { min-width: 0; }
+.member-person h3, .member-editor-person h3 { font: 600 1.125rem/1.3 var(--font-body); overflow-wrap: anywhere; }
+.member-person p, .member-editor-person p { margin-top: .4rem; font-size: .9375rem; color: var(--color-muted); overflow-wrap: anywhere; }
+.member-statuses { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1.3fr); gap: 1.25rem; margin: 0; font-size: .9375rem; }
+.member-statuses > div { min-width: 0; }
+.member-statuses dt { color: var(--color-muted); font-weight: 400; margin-bottom: .4rem; font-size: .875rem; }
+.member-statuses dd { margin: 0; line-height: 1.45; overflow-wrap: anywhere; }
+.member-membership { color: var(--color-text); font-weight: 550; }
+.member-membership[data-active="false"] { color: var(--color-muted); font-weight: 400; }
+.member-access { color: var(--color-text); }
+.member-access[data-available="true"] { font-weight: 550; }
+.member-actions { flex-direction: column; align-items: stretch; justify-self: end; }
+.institutional-shell .member-actions .member-enrollment-action { color: var(--color-brand-hover); border-color: currentColor; }
+.member-enrollment-course { min-width: 0; padding-block: .5rem; color: var(--color-text); font: 600 1.125rem/1.4 var(--font-heading); }
+.member-enrollment-course p { overflow-wrap: anywhere; }
+.member-empty { display: grid; justify-items: start; gap: .75rem; padding-block: 1rem; }
+.member-empty h3 { font: 600 1.25rem/1.3 var(--font-heading); }
+.member-empty p { max-width: 48ch; color: var(--color-muted); }
+.member-editor-person { padding-block: .5rem; }
+/* El catálogo conserva su introducción al salir del detalle. */
+.workspace-main:has(.group-members) .workspace-page-intro[data-section="academic"] { display: none; }
+@container members (max-width: 48rem) {
+  .member-roster > .member-row { grid-template-columns: minmax(0,1fr) auto; gap: 1rem 1.5rem; }
+  .member-person { grid-column: 1; grid-row: 1; }
+  .member-actions { grid-column: 2; grid-row: 1 / 3; }
+  .member-statuses { grid-column: 1; grid-row: 2; }
+}
+@container members (max-width: 30rem) {
+  .member-topline { align-items: start; flex-direction: column; }
+  .member-heading > div { flex-basis: 100%; }
+  .member-course-context > a { width: 100%; }
+  .member-roster > .member-row { grid-template-columns: minmax(0,1fr); gap: 1rem; }
+  .member-person { grid-column: 1; }
+  .member-statuses { gap: .75rem; }
+  .member-actions { grid-column: 1; grid-row: 3; flex-direction: row; flex-wrap: wrap; justify-self: stretch; }
+}
+@media (forced-colors: active) {
+  .member-course-context[data-linked="true"] { outline: 1px solid CanvasText; }
+}

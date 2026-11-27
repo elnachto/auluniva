@@ -1,0 +1,86 @@
+Auluniva — Guía local de desarrollo
+Actualizada: 10 de octubre de 2026
+
+Necesitas una copia del proyecto. Aún no hay una distribución pública del LMS.
+El material original adopta GNU GPL versión 3 o posterior (GPL-3.0-or-later).
+Consulta LICENSE y THIRD_PARTY_NOTICES.md; el repositorio público aún se prepara.
+
+Requisitos
+Node.js 24 LTS, pnpm 10.34.6 y Docker Desktop con contenedores Linux.
+pnpm selecciona Node.js 24.21.0 para este proyecto sin cambiar el Node global.
+
+En una copia nueva
+Prepara los archivos de entorno según README.md:
+.env.example -> .env
+apps/api/.env.example -> apps/api/.env
+apps/web/.env.example -> apps/web/.env.local
+apps/api/.env.migration.example -> apps/api/.env.migration
+Los roles propietario de migración y limitado de API son distintos.
+AULUNIVA_APP_PASSWORD debe coincidir con la contraseña de DATABASE_URL.
+Prepara SETUP_TOKEN aleatorio del servidor: 32 a 128 caracteres base64url.
+WEB_ORIGIN en la API debe coincidir exactamente con http://127.0.0.1:3000.
+No intercambies localhost y 127.0.0.1. En producción se requiere HTTPS.
+No compartas los archivos con secretos. Los ejemplos no son claves de producción.
+
+Desde la carpeta del proyecto en PowerShell
+pnpm.cmd install
+docker compose up -d --wait
+pnpm.cmd db:migrate
+pnpm.cmd dev
+
+Web: http://127.0.0.1:3000/
+Mi instalación: http://127.0.0.1:3000/instalacion
+API: puerto 3001. PostgreSQL: puerto 5433 por defecto.
+Mantén abierta la terminal del servidor.
+
+Primer registro
+1. Abre Mi instalación y comprueba ambos servicios disponibles.
+2. Escribe el nombre de tu institución y un código de 2 a 50 caracteres:
+   letras sin acentos, números o guiones; empieza con una letra.
+3. Usa SETUP_TOKEN preparado en apps/api/.env como clave del instalador.
+4. Revisa y guarda: el registro se hace una sola vez, sin edición todavía.
+5. Recarga para comprobar la persistencia.
+6. En Tu primera cuenta, pulsa Volver a consultar e introduce tu nombre, correo,
+   contraseña de 15 a 128 caracteres y su confirmación. Usa la misma clave.
+7. Crea la cuenta una sola vez. Abre http://127.0.0.1:3000/acceso e inicia sesión.
+8. Revisa tu institución en Administración, recarga y luego cierra la sesión.
+9. Solo después de crear institución y cuenta, retira SETUP_TOKEN y reinicia API.
+   El acceso seguirá funcionando. Guarda tu contraseña: no hay recuperación aún.
+
+Pruebas desde otra terminal
+pnpm.cmd test
+pnpm.cmd test:institution
+pnpm.cmd test:identity
+Las dos últimas usan bases temporales aisladas; no crean datos en tu instalación.
+Para tipos: pnpm.cmd typecheck
+Para compilar: detén dev primero y ejecuta pnpm.cmd build.
+
+Movimiento y accesibilidad
+La portada permite desactivar el movimiento completo. El acento de texto también
+permite pausar su ciclo. La preferencia de movimiento reducido desactiva efectos.
+Sin soporte de animación ligada al scroll, el contenido sigue visible y legible.
+
+Detener
+Ctrl+C en la terminal del servidor.
+docker compose stop postgres
+Esto conserva el volumen. No borres volúmenes para resolver fallos de arranque.
+
+Estado real
+Disponibilidad, institución, primera cuenta administradora y sesiones implementadas.
+La sesión caduca en ocho horas; Cerrar sesión la revoca en el servidor.
+Campus y unidades de tipo libre: /administracion/organizacion. Crear y consultar.
+Relaciones, edición, cursos, otras cuentas, recuperación y editor visual pendientes.
+Pruebas de permisos y organización: pnpm.cmd test:organization.
+Controles actuales y pendientes: docs/security.md.
+Una institución por instalación; evolución a varias documentada.
+
+Información del proyecto
+Términos: http://127.0.0.1:3000/terminos
+Privacidad: http://127.0.0.1:3000/privacidad
+Licencia y créditos: http://127.0.0.1:3000/licencia
+Términos y privacidad describen la versión local: operador, contacto y jurisdicción
+requieren revisión antes de abrir una instalación a otras personas.
+
+Continuidad del proyecto
+Consulta AGENTS.md, docs/architecture.md, docs/decisions,
+docs/development-journal.md, docs/testing.md y STYLE_NAME.md.

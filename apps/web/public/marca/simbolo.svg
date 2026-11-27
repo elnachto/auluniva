@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="176" height="176" viewBox="0 0 176 176" style="max-width:100%;height:auto;display:block" role="img" aria-labelledby="brand-title brand-desc">
+<title id="brand-title">Auluniva · Símbolo Apertura</title>
+<desc id="brand-desc">Apertura cinabrio redondeada, inclinada diez grados, con un punto independiente. Sin iniciales.</desc>
+<!-- Letras convertidas en trazados. Bricolage Grotesque / Hanken Grotesk, SIL OFL 1.1. -->
+<g fill="#ce3225" transform="rotate(-10 88 88)"><path d="M54 24H93C99.6 24 105 29.4 105 36S99.6 48 93 48H54C43 48 36 55 36 66V112C36 123 43 130 54 130H100C111 130 118 123 118 112V86C118 79.4 123.4 74 130 74S142 79.4 142 86V112C142 139 127 154 100 154H54C27 154 12 139 12 112V66C12 39 27 24 54 24Z"/><circle cx="132" cy="40" r="13"/></g>
+</svg>

@@ -1,0 +1,47 @@
+{
+  "name": "auluniva",
+  "version": "0.1.0",
+  "private": true,
+  "packageManager": "pnpm@10.34.6",
+  "engines": {
+    "node": ">=24.15.0 <25"
+  },
+  "scripts": {
+    "dev": "pnpm --parallel --filter @auluniva/api --filter @auluniva/web run dev",
+    "build": "pnpm -r run build",
+    "typecheck": "pnpm -r run typecheck",
+    "test": "node --test tests/e2e/readiness.test.mjs",
+    "test:studio-preview": "node --test tests/e2e/studio-preview.test.mjs",
+    "db:migrate": "pnpm --filter @auluniva/api db:migrate",
+    "test:institution": "pnpm --filter @auluniva/api build && pnpm --filter @auluniva/api test:institution",
+    "test:identity": "pnpm --filter @auluniva/api build && pnpm --filter @auluniva/api test:identity",
+    "test:organization": "pnpm --filter @auluniva/api build && pnpm --filter @auluniva/api test:organization",
+    "test:i18n": "pnpm --filter @auluniva/web test:i18n",
+    "test:home": "pnpm --filter @auluniva/web test:home",
+    "test:courses": "pnpm --filter @auluniva/api build && pnpm --filter @auluniva/api test:courses",
+    "test:appearance": "pnpm --filter @auluniva/appearance test && pnpm --filter @auluniva/api build && pnpm --filter @auluniva/api test:appearance",
+    "test:responsibilities": "pnpm --filter @auluniva/api build && pnpm --filter @auluniva/api test:responsibilities",
+    "test:teachers": "pnpm --filter @auluniva/api build && pnpm --filter @auluniva/api test:teachers",
+    "test:subjects": "pnpm --filter @auluniva/api build && pnpm --filter @auluniva/api test:subjects",
+    "test:session-navigation": "pnpm --filter @auluniva/web test:session-navigation",
+    "test:studio-history": "pnpm --filter @auluniva/web test:studio-history",
+    "test:group-members": "pnpm --filter @auluniva/api build && pnpm --filter @auluniva/api test:group-members",
+    "test:academics": "pnpm --filter @auluniva/api build && pnpm --filter @auluniva/api test:academics",
+    "test:teaching": "pnpm --filter @auluniva/api build && pnpm --filter @auluniva/api test:teaching",
+    "test:announcements": "pnpm --filter @auluniva/api build && pnpm --filter @auluniva/api test:announcements",
+    "test:assignments": "pnpm --filter @auluniva/api build && pnpm --filter @auluniva/api test:assignments",
+    "test:assignment-dates": "pnpm --filter @auluniva/web test:assignment-dates",
+    "test:students": "pnpm --filter @auluniva/api build && pnpm --filter @auluniva/api test:students",
+    "test:course-structure": "pnpm --filter @auluniva/appearance test && pnpm --filter @auluniva/api build && pnpm --filter @auluniva/api test:course-structure",
+    "test:submissions": "pnpm --filter @auluniva/api build && pnpm --filter @auluniva/api test:submissions",
+    "test:scheduling": "pnpm --filter @auluniva/scheduling test"
+  },
+  "license": "GPL-3.0-or-later",
+  "pnpm": {
+    "overrides": {
+      "body-parser@>=2.0.0 <2.4.0": "2.4.0",
+      "multer@>=2.0.0 <2.5.0": "2.5.0",
+      "qs@>=6.7.0 <=6.16.0": "6.16.1"
+    }
+  }
+}
