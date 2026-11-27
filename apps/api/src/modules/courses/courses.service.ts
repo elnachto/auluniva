@@ -266,7 +266,14 @@ export class CoursesService {
       const r = (
         await c.query<CourseRow>(
           `INSERT INTO auluniva.courses AS c(institution_id,name,code,description,subject_id,period_id) VALUES($1,$2,$3,$4,$5,$6) RETURNING ${columns},${names},true AS can_edit,true AS can_announce,true AS can_assign,true AS can_structure,true AS can_review,true AS can_feedback,true AS can_grade,true AS can_manage_quizzes,true AS can_grade_quizzes`,
-          [i, input.name, input.code, input.description, input.subjectId ?? null, input.periodId ?? null],
+          [
+            i,
+            input.name,
+            input.code,
+            input.description,
+            input.subjectId ?? null,
+            input.periodId ?? null,
+          ],
         )
       ).rows[0];
       await c.query(

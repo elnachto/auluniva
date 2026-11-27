@@ -21,9 +21,10 @@ export function TeacherDirectory() {
   const [q, setQ] = useState('');
   const [after, setAfter] = useState<string | null>(null);
   const [revision, setRevision] = useState(0);
-  const [page, setPage] = useState<{ accounts: TeachingAccount[]; nextCursor: string | null } | null>(
-    null,
-  );
+  const [page, setPage] = useState<{
+    accounts: TeachingAccount[];
+    nextCursor: string | null;
+  } | null>(null);
   const [error, setError] = useState<MessageKey | null>(null);
   const allowed = !!session && can(session, 'teaching:manage') && can(session, 'teacher:manage');
   useEffect(() => {
@@ -113,7 +114,9 @@ export function TeacherDirectory() {
                 account={a}
                 onChange={(next) =>
                   setPage((p) =>
-                    p ? { ...p, accounts: p.accounts.map((x) => (x.id === next.id ? next : x)) } : p,
+                    p
+                      ? { ...p, accounts: p.accounts.map((x) => (x.id === next.id ? next : x)) }
+                      : p,
                   )
                 }
               />

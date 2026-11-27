@@ -5,10 +5,19 @@ export interface RosterRow {
   email: string;
 }
 export type RosterParseError = 'empty' | 'columns' | 'tooMany';
-export type RosterParse = { rows: RosterRow[]; error: null } | { rows: []; error: RosterParseError };
+export type RosterParse =
+  | { rows: RosterRow[]; error: null }
+  | { rows: []; error: RosterParseError };
 
 const nameHeaders = ['nombre', 'name', 'nombre completo', 'full name', 'estudiante', 'docente'];
-const emailHeaders = ['correo', 'email', 'e-mail', 'correo electrónico', 'correo electronico', 'mail'];
+const emailHeaders = [
+  'correo',
+  'email',
+  'e-mail',
+  'correo electrónico',
+  'correo electronico',
+  'mail',
+];
 
 export function splitCsvLine(line: string, separator: string): string[] {
   const cells: string[] = [];
@@ -41,7 +50,7 @@ const looksLikeEmail = (value: string) => /@/.test(value);
 
 export function parseRosterCsv(text: string): RosterParse {
   const lines = text
-    .replace(/^﻿/, '')
+    .replace(/^\ufeff/, '')
     .split(/\r\n|\n|\r/)
     .map((line, index) => ({ line: index + 1, text: line }))
     .filter((l) => l.text.trim() !== '');

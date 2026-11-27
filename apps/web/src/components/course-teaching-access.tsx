@@ -6,19 +6,7 @@ import { templateOf } from '../lib/teaching-templates';
 
 export function CourseTeachingAccess({ courseId }: { courseId: string }) {
   const model = useCourseTeachingAccess({ courseId });
-  const {
-    t,
-    page,
-    after,
-    setAfter,
-    loading,
-    busy,
-    error,
-    editor,
-    active,
-    saved,
-    open,
-  } = model;
+  const { t, page, after, setAfter, loading, busy, error, editor, active, saved, open } = model;
   return (
     <section
       className="responsibility-panel teaching-course-panel"

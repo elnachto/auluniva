@@ -60,9 +60,10 @@ export class CoursesSummaryService {
     return this.db
       .transaction(async (c) => {
         const first = await this.identity.readSession(token, c);
-        await c.query('SELECT pg_advisory_xact_lock_shared(hashtextextended($1::text,1791673200))', [
-          first.institution.id,
-        ]);
+        await c.query(
+          'SELECT pg_advisory_xact_lock_shared(hashtextextended($1::text,1791673200))',
+          [first.institution.id],
+        );
         const live = await this.identity.readSession(token, c);
         if (
           live.role !== 'administrator' ||

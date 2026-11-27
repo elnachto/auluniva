@@ -10,7 +10,7 @@ export interface PlanCareer {
 }
 export type PlanError = 'json' | 'shape' | 'empty';
 const codePattern = /^[a-z0-9][a-z0-9_-]{1,39}$/;
-const unsafe = /[\u0000-\u001f\u007f-\u009f‪-‮⁦-⁩]/u;
+const unsafe = /[\u0000-\u001f\u007f-\u009f\u202a-\u202e\u2066-\u2069]/u;
 
 function subject(raw: unknown): PlanSubject | null {
   if (!raw || typeof raw !== 'object') return null;

@@ -5,5 +5,7 @@ export function up(pgm) {
   `);
 }
 export function down() {
-  throw new Error('Los docentes sin área requieren una reversión planificada que conserve sus cuentas.');
+  throw new Error(
+    'Los docentes sin área requieren una reversión planificada que conserve sus cuentas.',
+  );
 }

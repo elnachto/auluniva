@@ -19,7 +19,8 @@ export const admin = {
   'admin.copyLink': 'Copiar',
   'admin.copied': 'Copiado',
   'admin.copyLinkLabel': 'Copiar {label}',
-  'admin.copyManual': 'No se pudo copiar automáticamente. El enlace quedó seleccionado: cópialo con Ctrl+C.',
+  'admin.copyManual':
+    'No se pudo copiar automáticamente. El enlace quedó seleccionado: cópialo con Ctrl+C.',
   'admin.linkExpires': 'Válido hasta el {date}. Se usa una sola vez.',
   'admin.roster.titleTeachers': 'Importar docentes desde CSV',
   'admin.roster.titleStudents': 'Importar estudiantes desde CSV',
@@ -58,7 +59,8 @@ export const admin = {
   'admin.teachers.name': 'Nombre completo',
   'admin.teachers.email': 'Correo institucional',
   'admin.teachers.invite': 'Invitar',
-  'admin.teachers.invited': 'Invitación creada para {name}. Copia el enlace y, si quieres, asígnale un curso ahora.',
+  'admin.teachers.invited':
+    'Invitación creada para {name}. Copia el enlace y, si quieres, asígnale un curso ahora.',
   'admin.teachers.listTitle': 'Equipo docente',
   'admin.teachers.searchHelp': 'Nombre, correo o área',
   'admin.teachers.empty': 'Aún no hay docentes invitados.',
@@ -68,7 +70,8 @@ export const admin = {
   'admin.assign.title': 'Asignar a {name} a un curso',
   'admin.assign.submit': 'Dar acceso',
   'admin.assign.saved': 'Acceso guardado. Lo verás en Personas dentro del curso.',
-  'admin.assign.duplicate': 'Este docente ya tiene acceso a ese curso. Cambia sus permisos desde el curso.',
+  'admin.assign.duplicate':
+    'Este docente ya tiene acceso a ese curso. Cambia sus permisos desde el curso.',
   'admin.coursePicker.search': 'Buscar curso',
   'admin.coursePicker.course': 'Curso',
   'admin.coursePicker.choose': 'Elige un curso',
@@ -98,10 +101,12 @@ export const admin = {
   'admin.courses.title': 'Cursos.',
   'admin.courses.titleAccent': 'Por asignatura y periodo.',
   'admin.courses.titleAccentTeacher': 'Los que tienes asignados.',
-  'admin.courses.lead': 'Cada curso es un paralelo de una asignatura en un periodo. Filtra por periodo para ver solo lo que está en marcha.',
+  'admin.courses.lead':
+    'Cada curso es un paralelo de una asignatura en un periodo. Filtra por periodo para ver solo lo que está en marcha.',
   'admin.courses.leadTeacher': 'Abre un curso para preparar su contenido y revisar entregas.',
   'admin.courses.createTitle': 'Nuevo curso',
-  'admin.courses.createHelp': 'Elige la asignatura y el periodo; el nombre se completa con la asignatura y puedes añadir el paralelo.',
+  'admin.courses.createHelp':
+    'Elige la asignatura y el periodo; el nombre se completa con la asignatura y puedes añadir el paralelo.',
   'admin.courses.name': 'Nombre del curso',
   'admin.courses.code': 'Código del curso',
   'admin.courses.codeHelp': 'Letras, números, guion o guion bajo. Ejemplo: sis-112-a.',
@@ -118,14 +123,17 @@ export const admin = {
   'admin.courses.emptyHelp': 'Crea uno eligiendo su asignatura y periodo.',
   'admin.courses.unlinked': 'Sin asignatura ni periodo',
   'admin.courses.pages': 'Páginas de cursos',
-  'admin.courses.linkUnavailable': 'La asignatura o el periodo ya no están disponibles. Elige otro.',
+  'admin.courses.linkUnavailable':
+    'La asignatura o el periodo ya no están disponibles. Elige otro.',
   'admin.plan.title': 'Importar plan de estudios',
-  'admin.plan.help': 'Elige un archivo JSON con carreras y materias (como ucb-planes-2026.json). Escoge una carrera, revisa la lista y confirma: las asignaturas que ya existen no se duplican.',
+  'admin.plan.help':
+    'Elige un archivo JSON con carreras y materias (como ucb-planes-2026.json). Escoge una carrera, revisa la lista y confirma: las asignaturas que ya existen no se duplican.',
   'admin.plan.file': 'Archivo del plan (JSON)',
   'admin.plan.career': 'Carrera',
   'admin.plan.chooseCareer': 'Elige una carrera',
   'admin.plan.careerOption': '{name} · {count} materias',
-  'admin.plan.selected': '{count} materias con código listas para revisar · {skipped} sin código (por ejemplo, libres) se omiten.',
+  'admin.plan.selected':
+    '{count} materias con código listas para revisar · {skipped} sin código (por ejemplo, libres) se omiten.',
   'admin.plan.preview': 'Revisar materias',
   'admin.plan.import': 'Importar {count}',
   'admin.plan.summary': '{ready} nuevas · {existing} ya existen o se repiten.',
@@ -142,7 +150,8 @@ export const admin = {
   'admin.plan.errorSize': 'El archivo supera 2 MB.',
   'admin.subjects.title': 'Asignaturas.',
   'admin.subjects.titleAccent': 'El catálogo de tu institución.',
-  'admin.subjects.lead': 'Las asignaturas describen qué se enseña; los cursos son sus paralelos en cada periodo. Carga un plan completo de una vez.',
+  'admin.subjects.lead':
+    'Las asignaturas describen qué se enseña; los cursos son sus paralelos en cada periodo. Carga un plan completo de una vez.',
   'admin.home.hello': 'Hola, {name}.',
   'admin.home.title': 'Tu institución hoy.',
   'admin.home.pending': '{count} entregas esperan nota.',

@@ -10,9 +10,8 @@ export interface RosterEntry {
   email: string;
   issue: RosterIssue | null;
 }
-const emailPattern =
-  /^[a-z0-9.!#$%&'*+/=?^_`{|}~-]+@[a-z0-9](?:[a-z0-9.-]*[a-z0-9])?\.[a-z]{2,}$/i;
-const unsafeName = /[\p{Cc}‪-‮⁦-⁩]/u;
+const emailPattern = /^[a-z0-9.!#$%&'*+/=?^_`{|}~-]+@[a-z0-9](?:[a-z0-9.-]*[a-z0-9])?\.[a-z]{2,}$/i;
+const unsafeName = /[\p{Cc}\u202a-\u202e\u2066-\u2069]/u;
 
 export function validName(value: string) {
   const name = value.trim();
@@ -63,5 +62,7 @@ export async function markTaken(c: PoolClient, entries: RosterEntry[]) {
       )
     ).rows.map((r) => r.email),
   );
-  return entries.map((e) => (!e.issue && taken.has(e.email) ? { ...e, issue: 'taken' as const } : e));
+  return entries.map((e) =>
+    !e.issue && taken.has(e.email) ? { ...e, issue: 'taken' as const } : e,
+  );
 }

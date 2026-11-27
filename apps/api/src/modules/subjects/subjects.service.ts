@@ -196,7 +196,12 @@ export class SubjectsService {
           ).rows[0];
           await client.query(
             "INSERT INTO auluniva.subject_events(institution_id,subject_id,actor_user_id,action,changes) VALUES($1,$2,$3,'subject.created',$4::jsonb)",
-            [i, saved.id, session.user.id, JSON.stringify({ after: snapshot(saved), source: 'batch' })],
+            [
+              i,
+              saved.id,
+              session.user.id,
+              JSON.stringify({ after: snapshot(saved), source: 'batch' }),
+            ],
           );
           results.push({ index, code: row.code, name: row.name, issue, subject: project(saved) });
         }

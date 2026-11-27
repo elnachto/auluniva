@@ -10,7 +10,7 @@ import {
 
 test('CSV con cabeceras en español, punto y coma, BOM y comillas', () => {
   const r = parseRosterCsv(
-    '﻿Nombre;Correo\r\n"Quispe; Ana";ana@demo.test\r\n\r\nMateo "M" Vargas;MATEO@demo.test\n',
+    '\ufeffNombre;Correo\r\n"Quispe; Ana";ana@demo.test\r\n\r\nMateo "M" Vargas;MATEO@demo.test\n',
   );
   assert.equal(r.error, null);
   assert.deepEqual(r.rows, [
@@ -32,7 +32,8 @@ test('CSV vacío, sin columnas reconocibles o demasiado largo se rechaza sin fil
   assert.equal(parseRosterCsv('  \n').error, 'empty');
   assert.equal(parseRosterCsv('Nombre,Correo\n').error, 'empty');
   assert.equal(parseRosterCsv('solo una columna\notra').error, 'columns');
-  const many = 'name,email\n' + Array.from({ length: 201 }, (_, i) => `P${i},p${i}@x.test`).join('\n');
+  const many =
+    'name,email\n' + Array.from({ length: 201 }, (_, i) => `P${i},p${i}@x.test`).join('\n');
   assert.equal(parseRosterCsv(many).error, 'tooMany');
   assert.deepEqual(splitCsvLine('"a ""b""",c', ','), ['a "b"', 'c']);
 });
@@ -99,9 +100,14 @@ test('plan de estudios: carreras ordenadas, códigos normalizados y materias sin
 test('el plan real ucb-planes-2026.json se lee completo sin perder materias con código', async () => {
   const { readFileSync } = await import('node:fs');
   const { parseStudyPlan } = await import('../src/lib/study-plan.ts');
-  const r = parseStudyPlan(readFileSync(new URL('../../../ucb-planes-2026.json', import.meta.url), 'utf8'));
+  const r = parseStudyPlan(
+    readFileSync(new URL('../../../ucb-planes-2026.json', import.meta.url), 'utf8'),
+  );
   assert.equal(r.careers.length, 27);
   const total = r.careers.reduce((n, c) => n + c.subjects.length + c.skipped, 0);
   assert.equal(total, 1302);
-  assert.equal(r.careers.reduce((n, c) => n + c.skipped, 0), 58);
+  assert.equal(
+    r.careers.reduce((n, c) => n + c.skipped, 0),
+    58,
+  );
 });

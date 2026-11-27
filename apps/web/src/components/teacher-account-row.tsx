@@ -42,7 +42,10 @@ export function TeacherAccountRow({
   }
   const usable = account.active && account.teacherActive;
   return (
-    <li className="teacher-row" data-state={usable ? (account.activated ? 'on' : 'pending') : 'off'}>
+    <li
+      className="teacher-row"
+      data-state={usable ? (account.activated ? 'on' : 'pending') : 'off'}
+    >
       <div className="teacher-row-main">
         <h3>{account.name}</h3>
         <p>{account.email}</p>

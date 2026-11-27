@@ -9,5 +9,7 @@ export function up(pgm) {
   `);
 }
 export function down() {
-  throw new Error('La relación de cursos con asignaturas y periodos requiere una reversión planificada.');
+  throw new Error(
+    'La relación de cursos con asignaturas y periodos requiere una reversión planificada.',
+  );
 }

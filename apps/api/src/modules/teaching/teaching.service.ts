@@ -361,10 +361,7 @@ export class TeachingService {
       const r = (await c.query<Grant>(grants + ' WHERE g.institution_id=$1 AND g.id=$2', [i, id]))
         .rows[0];
       if (!r) throw absent();
-      if (
-        r.version !== input.version ||
-        (input.active && (!r.account_active || !r.teacher_active))
-      )
+      if (r.version !== input.version || (input.active && (!r.account_active || !r.teacher_active)))
         throw conflict();
       await c.query(
         'UPDATE auluniva.teaching_grants SET capabilities=$3,active=$4,version=version+1,updated_at=now() WHERE institution_id=$1 AND id=$2',

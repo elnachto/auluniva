@@ -19,9 +19,10 @@ export function StudentMultiPicker({
   const id = useId();
   const [q, setQ] = useState('');
   const [after, setAfter] = useState<string | null>(null);
-  const [page, setPage] = useState<{ accounts: StudentAccount[]; nextCursor: string | null } | null>(
-    null,
-  );
+  const [page, setPage] = useState<{
+    accounts: StudentAccount[];
+    nextCursor: string | null;
+  } | null>(null);
   const [error, setError] = useState<MessageKey | null>(null);
   useEffect(() => {
     const abort = new AbortController();

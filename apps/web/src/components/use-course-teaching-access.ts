@@ -69,9 +69,7 @@ export function useCourseTeachingAccess({ courseId }: { courseId: string }) {
     restore.current = false;
     setEditor({ row });
     setAccountId(row?.accountId ?? '');
-    setCapabilities(
-      row ? normalizeCapabilities(row.capabilities) : [...TEACHING_TEMPLATES.holder],
-    );
+    setCapabilities(row ? normalizeCapabilities(row.capabilities) : [...TEACHING_TEMPLATES.holder]);
     setActive(row?.active ?? true);
     setBlocked(false);
     setError(null);

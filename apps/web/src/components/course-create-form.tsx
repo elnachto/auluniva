@@ -80,7 +80,13 @@ export function CourseCreateForm({ onCreated }: { onCreated: (course: Course) =>
         />
         <div className="institution-field">
           <label htmlFor="course-create-name">{t('admin.courses.name')}</label>
-          <input id="course-create-name" required minLength={2} maxLength={160} {...field('name')} />
+          <input
+            id="course-create-name"
+            required
+            minLength={2}
+            maxLength={160}
+            {...field('name')}
+          />
         </div>
         <div className="institution-field">
           <label htmlFor="course-create-code">{t('admin.courses.code')}</label>

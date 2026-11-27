@@ -121,12 +121,7 @@ export function RosterImport({
         </p>
       )}
       {result && (
-        <RosterResults
-          kind={kind}
-          rows={rows}
-          results={result.results}
-          created={result.created}
-        />
+        <RosterResults kind={kind} rows={rows} results={result.results} created={result.created} />
       )}
     </section>
   );
