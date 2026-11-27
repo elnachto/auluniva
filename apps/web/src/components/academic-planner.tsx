@@ -358,14 +358,16 @@ function AcademicCatalog({ kind }: { kind: AcademicKind }) {
             </button>
           </nav>
         )}
-        <button
-          type="button"
-          className="organization-text-button"
-          disabled={busy || loading}
-          onClick={reload}
-        >
-          {t('account.refresh')}
-        </button>
+        {error && (
+          <button
+            type="button"
+            className="organization-text-button"
+            disabled={busy || loading}
+            onClick={reload}
+          >
+            {t('account.refresh')}
+          </button>
+        )}
       </div>
       {saved && (
         <p className="institution-feedback" role="status">

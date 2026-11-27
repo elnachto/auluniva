@@ -229,17 +229,19 @@ export function AreaTeachers({
         </nav>
       )}
       <p className="teacher-note">{t('teacher.noAccount')}</p>
-      <button
-        type="button"
-        className="organization-text-button"
-        disabled={busy || loading}
-        onClick={() => {
-          setError(null);
-          reload();
-        }}
-      >
-        {t('account.refresh')}
-      </button>
+      {error && (
+        <button
+          type="button"
+          className="organization-text-button"
+          disabled={busy || loading}
+          onClick={() => {
+            setError(null);
+            reload();
+          }}
+        >
+          {t('account.refresh')}
+        </button>
+      )}
       {saved && (
         <p className="institution-feedback" role="status">
           {t('teacher.saved')}

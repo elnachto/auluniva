@@ -254,17 +254,19 @@ export function SubjectCatalog() {
             </button>
           </nav>
         )}
-        <button
-          type="button"
-          className="organization-text-button"
-          disabled={busy || loading}
-          onClick={() => {
-            setError(null);
-            reload();
-          }}
-        >
-          {t('account.refresh')}
-        </button>
+        {error && (
+          <button
+            type="button"
+            className="organization-text-button"
+            disabled={busy || loading}
+            onClick={() => {
+              setError(null);
+              reload();
+            }}
+          >
+            {t('account.refresh')}
+          </button>
+        )}
       </div>
       {saved && (
         <p className="institution-feedback" role="status">

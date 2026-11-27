@@ -283,14 +283,16 @@ export function GroupMembers({
             </p>
           )}
         </div>
-        <button
-          type="button"
-          className="organization-text-button"
-          disabled={loading || busy}
-          onClick={reload}
-        >
-          {t('account.refresh')}
-        </button>
+        {error && (
+          <button
+            type="button"
+            className="organization-text-button"
+            disabled={loading || busy}
+            onClick={reload}
+          >
+            {t('account.refresh')}
+          </button>
+        )}
       </div>
       {loading && <p role="status">{t('academic.loading')}</p>}
       {page && !page.members.length && (

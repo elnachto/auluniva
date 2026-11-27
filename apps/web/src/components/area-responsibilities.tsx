@@ -294,17 +294,19 @@ export function AreaResponsibilities({
           </button>
         </nav>
       )}
-      <button
-        className="organization-text-button"
-        type="button"
-        disabled={busy || loading}
-        onClick={() => {
-          setError(null);
-          reload();
-        }}
-      >
-        {t('account.refresh')}
-      </button>
+      {error && (
+        <button
+          className="organization-text-button"
+          type="button"
+          disabled={busy || loading}
+          onClick={() => {
+            setError(null);
+            reload();
+          }}
+        >
+          {t('account.refresh')}
+        </button>
+      )}
       {saved && (
         <p className="institution-feedback" role="status">
           {t('responsibility.saved')}

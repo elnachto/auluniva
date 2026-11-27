@@ -423,14 +423,16 @@ export function AcademicOrganization() {
             )}
             <div className="organization-browser-footer">
               <p>{t('organization.openHelp')}</p>
-              <button
-                className="organization-text-button"
-                type="button"
-                disabled={busy || loading}
-                onClick={reload}
-              >
-                {t('account.refresh')}
-              </button>
+              {error && (
+                <button
+                  className="organization-text-button"
+                  type="button"
+                  disabled={busy || loading}
+                  onClick={reload}
+                >
+                  {t('account.refresh')}
+                </button>
+              )}
             </div>
           </section>
           {branch && session.role === 'administrator' && !loading && (
