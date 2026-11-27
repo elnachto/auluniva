@@ -61,8 +61,13 @@ export function ActivateAccount({
       aria-busy={busy}
     >
       <div className="ap3-activation-head">
-        <h1 id="activation-title">{t('activation.title')}</h1>
-        <VolumeObject kind={done ? 'grade' : 'assignment'} size="sm" />
+        <h1 id="activation-title" className="ap3-activation-title">
+          {t('activation.title').split(' ')[0]}
+          <em className="ap3-page-heading-secondary">
+            {t('activation.title').split(' ').slice(1).join(' ')}
+          </em>
+        </h1>
+        <VolumeObject kind={done ? 'grade' : 'assignment'} size="md" float />
       </div>
       {done ? (
         <div className="ap3-activation-done">
