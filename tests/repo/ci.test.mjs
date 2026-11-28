@@ -22,6 +22,11 @@ test('CI filtra main, limita permisos y condiciona PostgreSQL a un script real',
   assert.ok(commands.includes('infrastructure/postgres/init/001-app-role.sh'));
   assert.ok(commands.includes('pnpm db:migrate'));
   assert.ok(commands.includes('pnpm test:integration'));
+  assert.ok(commands.includes('pnpm test:coverage'));
+  const report = workflow.jobs.integration.steps.find((step) =>
+    step.uses?.startsWith('actions/upload-artifact@'),
+  );
+  assert.equal(report.with.path, 'apps/api/coverage');
   const checks = workflow.jobs.checks.steps;
   assert.ok(checks.some((step) => step.run === 'pnpm install --frozen-lockfile'));
   assert.ok(checks.some((step) => step.with?.cache === 'pnpm'));

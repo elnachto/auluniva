@@ -49,7 +49,7 @@ jobs:
     needs: checks
     if: ${{ needs.checks.outputs.integration_available == 'true' }}
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 45
     services:
       postgres:
         image: postgres:18
@@ -91,3 +91,11 @@ jobs:
       - run: pnpm --filter @auluniva/api build
       - run: pnpm db:migrate
       - run: pnpm test:integration
+      - run: pnpm test:coverage
+      - name: Publicar el informe de cobertura
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: cobertura-api
+          path: apps/api/coverage
+          if-no-files-found: warn

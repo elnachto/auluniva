@@ -55,6 +55,7 @@
     "test:admin": "pnpm --filter @auluniva/api build && pnpm --filter @auluniva/api test:admin && pnpm --filter @auluniva/web test:admin",
     "test:editor": "pnpm --filter @auluniva/api build && pnpm --filter @auluniva/api test:editor && pnpm --filter @auluniva/web test:editor",
     "test:integration": "pnpm --filter @auluniva/api build && pnpm --filter @auluniva/api test:integration",
+    "test:coverage": "pnpm --filter @auluniva/api build && node scripts/test-coverage.mjs",
     "admin:reset-password": "pnpm --filter @auluniva/api build && pnpm --filter @auluniva/api admin:reset-password",
     "test:admin-reset": "pnpm --filter @auluniva/api build && pnpm --filter @auluniva/api test:admin-reset",
     "test:proxy": "pnpm --filter @auluniva/api build && pnpm --filter @auluniva/api test:proxy",
