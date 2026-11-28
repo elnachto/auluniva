@@ -4,13 +4,15 @@
 
 **El aula virtual que se siente tuya.** Un LMS abierto para aprender, enseñar y organizar una institución desde una interfaz propia.
 
-![GPL-3.0-or-later](https://img.shields.io/badge/licencia-GPL--3.0--or--later-blue)
+[![CI](https://github.com/elnachto/auluniva/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/elnachto/auluniva/actions/workflows/ci.yml)
+![Cobertura 93%](https://img.shields.io/badge/cobertura-93%25-brightgreen)
+[![GPL-3.0-or-later](https://img.shields.io/badge/licencia-GPL--3.0--or--later-blue)](LICENSE)
+[![auluniva.org](https://img.shields.io/badge/sitio-auluniva.org-ce3225)](https://auluniva.org)
 ![Node 24](https://img.shields.io/badge/Node.js-24-339933)
 ![Next.js](https://img.shields.io/badge/Next.js-16-black)
 ![NestJS](https://img.shields.io/badge/NestJS-12-E0234E)
 ![PostgreSQL](https://img.shields.io/badge/PostgreSQL-18-4169E1)
 ![Docker](https://img.shields.io/badge/Docker-Compose-2496ED)
-[![CI](https://github.com/elnachto/auluniva/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/elnachto/auluniva/actions/workflows/ci.yml)
 
 ![Inicio del estudiante: cursos y próximas entregas](docs/entrega/capturas/02-estudiante-inicio.png)
 
@@ -102,7 +104,9 @@ La web usa `/api/v1` en el mismo origen. Next.js reenvía a `API_INTERNAL_URL`; 
 
 - **Matriz de rúbrica y evidencias:** [docs/entrega/rubrica.md](docs/entrega/rubrica.md)
 - **Estrategia de ramas y commits (Git Flow):** [CONTRIBUTING.md](CONTRIBUTING.md)
+- **Notas de la versión 1.0.0:** [docs/releases/v1.0.0.md](docs/releases/v1.0.0.md)
 - **Demostración funcional:** en vivo durante la evaluación ([guion de demostración](docs/entrega/guion-demo.md)) o sobre [auluniva.org](https://auluniva.org).
+- **Video demo:** (enlace)
 
 ### Levantar todo con Docker Compose
 
