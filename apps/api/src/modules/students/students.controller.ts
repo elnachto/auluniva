@@ -22,6 +22,8 @@ import {
 import { StudentsService } from './students.service.js';
 import { StudentsBatchService } from './students-batch.service.js';
 import { parseRoster } from './roster.js';
+import { ImportStudentsDto } from './roster.dto.js';
+import { plain } from '../../config/validation.js';
 @ApiTags('students')
 @Controller('students')
 export class StudentsController {
@@ -31,11 +33,13 @@ export class StudentsController {
     private readonly batch: StudentsBatchService,
   ) {}
   @ApiBody({
-    schema: {
-      type: 'object',
-      example: {
-        rows: [{ name: 'Estudiante de Prueba', email: 'nuevo.estudiante@example.test' }],
-        dryRun: true,
+    type: ImportStudentsDto,
+    examples: {
+      revision: {
+        value: {
+          rows: [{ name: 'Estudiante de Prueba', email: 'nuevo.estudiante@example.test' }],
+          dryRun: true,
+        },
       },
     },
   })
@@ -43,9 +47,13 @@ export class StudentsController {
   @Post('accounts/batch')
   @HttpCode(200)
   @RequirePermission('student:manage')
-  inviteMany(@Req() r: AuthorizedRequest, @Body() b: unknown, @Query() q: Record<string, unknown>) {
+  inviteMany(
+    @Req() r: AuthorizedRequest,
+    @Body() b: ImportStudentsDto,
+    @Query() q: Record<string, unknown>,
+  ) {
     requireEmptyCourseQuery(q);
-    return this.batch.invite(r.sessionToken, parseRoster(b));
+    return this.batch.invite(r.sessionToken, parseRoster(plain(b)));
   }
   @ApiBody({
     schema: {

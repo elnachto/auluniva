@@ -1,7 +1,8 @@
 import { Module, type MiddlewareConsumer, type NestModule } from '@nestjs/common';
 import type { IncomingMessage, ServerResponse } from 'node:http';
 import { ConfigModule } from '@nestjs/config';
-import { APP_FILTER } from '@nestjs/core';
+import { APP_FILTER, APP_PIPE } from '@nestjs/core';
+import { createValidationPipe } from './config/validation.js';
 import { ProblemDetailsFilter } from './config/problem-details.filter.js';
 import { validateEnvironment } from './config/environment.js';
 import { HealthModule } from './modules/health/health.module.js';
@@ -55,7 +56,10 @@ import { NotificationsModule } from './modules/notifications/notifications.modul
     ForumsModule,
     NotificationsModule,
   ],
-  providers: [{ provide: APP_FILTER, useClass: ProblemDetailsFilter }],
+  providers: [
+    { provide: APP_FILTER, useClass: ProblemDetailsFilter },
+    { provide: APP_PIPE, useFactory: createValidationPipe },
+  ],
 })
 export class AppModule implements NestModule {
   configure(consumer: MiddlewareConsumer) {

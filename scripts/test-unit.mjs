@@ -14,6 +14,7 @@ export const apiUnitTests = [
   'submission-roster-input.test.mjs',
   'swagger.test.mjs',
   'swagger-http.test.mjs',
+  'validation.test.mjs',
 ];
 
 export const apiPostgresTests = [
@@ -26,6 +27,7 @@ export const apiPostgresTests = [
   'assignments.test.mjs',
   'course-structure.test.mjs',
   'courses.test.mjs',
+  'dto-endpoints.test.mjs',
   'group-members.test.mjs',
   'identity.test.mjs',
   'installation.test.mjs',

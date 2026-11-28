@@ -1,6 +1,9 @@
 import { ApiTags, ApiCookieAuth, ApiBody } from '@nestjs/swagger';
 import type { IncomingMessage, ServerResponse } from 'node:http';
-import { Body, Controller, Get, Header, HttpCode, Post, Req, Res } from '@nestjs/common';
+import { Body, Controller, Get, Header, HttpCode, Post, Req, Res, UseGuards } from '@nestjs/common';
+import { plain } from '../../config/validation.js';
+import { BrowserOriginGuard } from './browser-origin.guard.js';
+import { LoginDto } from './login.dto.js';
 import { ConfigService } from '@nestjs/config';
 import { IdentityService } from './identity.service.js';
 import { PasswordService } from './password.service.js';
@@ -47,24 +50,19 @@ export class IdentityController {
     );
   }
 
-  @ApiBody({
-    schema: {
-      type: 'object',
-      example: { email: 'persona@institucion.example', password: 'escribe-aqui-tu-clave' },
-    },
-  })
+  @ApiBody({ type: LoginDto })
   @Post('login')
   @PublicRoute()
+  @UseGuards(BrowserOriginGuard)
   @HttpCode(200)
   @Header('Cache-Control', 'no-store')
   async login(
     @Req() request: IdentityRequest,
     @Res({ passthrough: true }) response: ServerResponse,
-    @Body() body: unknown,
+    @Body() body: LoginDto,
   ) {
-    requireBrowserOrigin(this.config, request);
     const token = await this.identity.login(
-      parseCredentials(body),
+      parseCredentials(plain(body)),
       request.ip ?? request.socket.remoteAddress ?? 'unknown',
       readSessionToken(this.config, request.headers.cookie),
     );

@@ -4,6 +4,8 @@ import { RequirePermission, type AuthorizedRequest } from '../identity/access.po
 import { parseCourseId, requireEmptyCourseQuery } from '../courses/course.input.js';
 import { assignmentUnitQuery } from './assignment.input.js';
 import { draftInput, sendInput, feedbackInput, gradeInput } from './submission.input.js';
+import { SaveDraftDto, SendSubmissionDto } from './submission.dto.js';
+import { plain } from '../../config/validation.js';
 import { SubmissionsService } from './submissions.service.js';
 import { SubmissionRosterService } from './submission-roster.service.js';
 import { rosterQuery } from './submission-roster.input.js';
@@ -63,9 +65,9 @@ export class SubmissionsController {
     return this.submissions.mine(r.sessionToken, parseCourseId(course), parseCourseId(id));
   }
   @ApiBody({
-    schema: {
-      type: 'object',
-      example: { body: 'Respuesta de prueba', version: 1, assignmentVersion: 1 },
+    type: SaveDraftDto,
+    examples: {
+      borrador: { value: { body: 'Respuesta de prueba', version: 1, assignmentVersion: 1 } },
     },
   })
   @ApiCookieAuth('aulunivaSession')
@@ -75,7 +77,7 @@ export class SubmissionsController {
     @Req() r: AuthorizedRequest,
     @Param('courseId') course: string,
     @Param('id') id: string,
-    @Body() body: unknown,
+    @Body() body: SaveDraftDto,
     @Query() q: Record<string, unknown>,
   ) {
     requireEmptyCourseQuery(q);
@@ -83,10 +85,13 @@ export class SubmissionsController {
       r.sessionToken,
       parseCourseId(course),
       parseCourseId(id),
-      draftInput(body),
+      draftInput(plain(body)),
     );
   }
-  @ApiBody({ schema: { type: 'object', example: { version: 1, assignmentVersion: 1 } } })
+  @ApiBody({
+    type: SendSubmissionDto,
+    examples: { entrega: { value: { version: 1, assignmentVersion: 1 } } },
+  })
   @ApiCookieAuth('aulunivaSession')
   @Post('my-response/send')
   @RequirePermission('submission:write')
@@ -94,7 +99,7 @@ export class SubmissionsController {
     @Req() r: AuthorizedRequest,
     @Param('courseId') course: string,
     @Param('id') id: string,
-    @Body() body: unknown,
+    @Body() body: SendSubmissionDto,
     @Query() q: Record<string, unknown>,
   ) {
     requireEmptyCourseQuery(q);
@@ -102,7 +107,7 @@ export class SubmissionsController {
       r.sessionToken,
       parseCourseId(course),
       parseCourseId(id),
-      sendInput(body),
+      sendInput(plain(body)),
     );
   }
   @ApiBody({

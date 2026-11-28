@@ -11,6 +11,8 @@ import {
   parseOverviewQuery,
   requireEmptyCourseQuery,
 } from './course.input.js';
+import { CreateCourseDto } from './course.dto.js';
+import { plain } from '../../config/validation.js';
 @ApiTags('courses')
 @Controller('courses')
 export class CoursesController {
@@ -76,14 +78,16 @@ export class CoursesController {
     return this.courses.update(request.sessionToken, parseCourseId(id), parseCourseUpdate(body));
   }
   @ApiBody({
-    schema: {
-      type: 'object',
-      example: {
-        name: 'Curso de prueba Postman',
-        code: 'postman-demo',
-        description: 'Curso creado manualmente para evaluación',
-        subjectId: '{{subjectId}}',
-        periodId: '{{periodId}}',
+    type: CreateCourseDto,
+    examples: {
+      curso: {
+        value: {
+          name: 'Curso de prueba Postman',
+          code: 'postman-demo',
+          description: 'Curso creado manualmente para evaluación',
+          subjectId: '{{subjectId}}',
+          periodId: '{{periodId}}',
+        },
       },
     },
   })
@@ -92,10 +96,10 @@ export class CoursesController {
   @RequirePermission('course:create')
   create(
     @Req() request: AuthorizedRequest,
-    @Body() body: unknown,
+    @Body() body: CreateCourseDto,
     @Query() query: Record<string, unknown>,
   ) {
     requireEmptyCourseQuery(query);
-    return this.courses.create(request.sessionToken, parseCourseInput(body));
+    return this.courses.create(request.sessionToken, parseCourseInput(plain(body)));
   }
 }

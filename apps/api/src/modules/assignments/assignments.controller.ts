@@ -8,6 +8,8 @@ import {
   assignmentQuery,
   assignmentUnitQuery,
 } from './assignment.input.js';
+import { CreateAssignmentDto, UpdateAssignmentDto } from './assignment.dto.js';
+import { plain } from '../../config/validation.js';
 import { AssignmentsService } from './assignments.service.js';
 @ApiTags('assignments')
 @Controller('courses/:courseId/assignments')
@@ -45,17 +47,19 @@ export class AssignmentsController {
     );
   }
   @ApiBody({
-    schema: {
-      type: 'object',
-      example: {
-        title: 'Práctica de prueba',
-        instructions: '<p>Explica tu solución y añade pruebas.</p>',
-        format: 'html',
-        dueDate: null,
-        state: 'published',
-        unitId: null,
-        acceptingResponses: true,
-        schedule: null,
+    type: CreateAssignmentDto,
+    examples: {
+      practica: {
+        value: {
+          title: 'Práctica de prueba',
+          instructions: '<p>Explica tu solución y añade pruebas.</p>',
+          format: 'html',
+          dueDate: null,
+          state: 'published',
+          unitId: null,
+          acceptingResponses: true,
+          schedule: null,
+        },
       },
     },
   })
@@ -65,11 +69,15 @@ export class AssignmentsController {
   create(
     @Req() r: AuthorizedRequest,
     @Param('courseId') courseId: string,
-    @Body() body: unknown,
+    @Body() body: CreateAssignmentDto,
     @Query() q: Record<string, unknown>,
   ) {
     requireEmptyCourseQuery(q);
-    return this.assignments.create(r.sessionToken, parseCourseId(courseId), assignmentInput(body));
+    return this.assignments.create(
+      r.sessionToken,
+      parseCourseId(courseId),
+      assignmentInput(plain(body)),
+    );
   }
   @ApiCookieAuth('aulunivaSession')
   @Patch(':id')
@@ -78,7 +86,7 @@ export class AssignmentsController {
     @Req() r: AuthorizedRequest,
     @Param('courseId') courseId: string,
     @Param('id') id: string,
-    @Body() body: unknown,
+    @Body() body: UpdateAssignmentDto,
     @Query() q: Record<string, unknown>,
   ) {
     requireEmptyCourseQuery(q);
@@ -86,7 +94,7 @@ export class AssignmentsController {
       r.sessionToken,
       parseCourseId(courseId),
       parseCourseId(id),
-      assignmentUpdate(body),
+      assignmentUpdate(plain(body)),
     );
   }
 }
