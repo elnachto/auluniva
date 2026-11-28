@@ -8,11 +8,13 @@ import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
 import { cookieName } from './modules/identity/identity.security.js';
 import { withProblemResponses } from './config/openapi.js';
 import { ProblemDetails } from './config/problem-details.js';
+import { corsOptions } from './config/cors.js';
 
 async function bootstrap(): Promise<void> {
   const app = await NestFactory.create<NestExpressApplication>(AppModule);
   const config = app.get(ConfigService);
   if (config.get<boolean>('TRUST_PROXY')) app.set('trust proxy', 1);
+  app.enableCors(corsOptions(config.getOrThrow<string>('WEB_ORIGIN')));
   app.setGlobalPrefix('api/v1');
   app.enableShutdownHooks();
   if (config.get<boolean>('SWAGGER_ENABLED')) {

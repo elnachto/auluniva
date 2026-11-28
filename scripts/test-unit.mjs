@@ -4,6 +4,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import { resolve } from 'node:path';
 
 export const apiUnitTests = [
+  'cors.test.mjs',
   'files.test.mjs',
   'forums.test.mjs',
   'gradebook.test.mjs',

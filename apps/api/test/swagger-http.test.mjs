@@ -112,6 +112,13 @@ test(
           }),
         });
         assert.equal(denied.status, 403);
+        assert.equal(denied.headers.get('access-control-allow-origin'), null);
+        const preflight = await fetch(base + '/api/v1/identity/login', {
+          method: 'OPTIONS',
+          signal: AbortSignal.timeout(3000),
+          headers: { Origin: 'https://auluniva.org', 'Access-Control-Request-Method': 'POST' },
+        });
+        assert.equal(preflight.headers.get('access-control-allow-origin'), 'https://auluniva.org');
         assert.match(denied.headers.get('content-type'), /^application\/problem\+json/);
       } catch (error) {
         if (error.cause?.code === 'EACCES') {

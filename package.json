@@ -60,6 +60,7 @@
     "test:proxy": "pnpm --filter @auluniva/api build && pnpm --filter @auluniva/api test:proxy",
     "test:problems": "pnpm --filter @auluniva/api build && pnpm --filter @auluniva/api test:problems",
     "test:validation": "pnpm --filter @auluniva/api build && pnpm --filter @auluniva/api test:validation",
+    "test:cors": "pnpm --filter @auluniva/api build && pnpm --filter @auluniva/api test:cors",
     "test:passwords": "pnpm --filter @auluniva/api build && pnpm --filter @auluniva/api test:passwords && pnpm --filter @auluniva/web test:passwords",
     "test:files": "pnpm --filter @auluniva/api build && pnpm --filter @auluniva/api test:files",
     "test:gradebook": "pnpm --filter @auluniva/api build && pnpm --filter @auluniva/api test:gradebook",
