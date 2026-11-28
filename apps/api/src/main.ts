@@ -6,6 +6,8 @@ import type { NestExpressApplication } from '@nestjs/platform-express';
 import { AppModule } from './app.module.js';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
 import { cookieName } from './modules/identity/identity.security.js';
+import { withProblemResponses } from './config/openapi.js';
+import { ProblemDetails } from './config/problem-details.js';
 
 async function bootstrap(): Promise<void> {
   const app = await NestFactory.create<NestExpressApplication>(AppModule);
@@ -34,8 +36,9 @@ async function bootstrap(): Promise<void> {
           'aulunivaSession',
         )
         .build(),
+      { extraModels: [ProblemDetails] },
     );
-    SwaggerModule.setup('api/docs', app, document, {
+    SwaggerModule.setup('api/docs', app, withProblemResponses(document), {
       jsonDocumentUrl: '/api/docs/openapi.json',
       yamlDocumentUrl: '/api/docs/openapi.yaml',
       swaggerOptions: {

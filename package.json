@@ -58,6 +58,7 @@
     "admin:reset-password": "pnpm --filter @auluniva/api build && pnpm --filter @auluniva/api admin:reset-password",
     "test:admin-reset": "pnpm --filter @auluniva/api build && pnpm --filter @auluniva/api test:admin-reset",
     "test:proxy": "pnpm --filter @auluniva/api build && pnpm --filter @auluniva/api test:proxy",
+    "test:problems": "pnpm --filter @auluniva/api build && pnpm --filter @auluniva/api test:problems",
     "test:passwords": "pnpm --filter @auluniva/api build && pnpm --filter @auluniva/api test:passwords && pnpm --filter @auluniva/web test:passwords",
     "test:files": "pnpm --filter @auluniva/api build && pnpm --filter @auluniva/api test:files",
     "test:gradebook": "pnpm --filter @auluniva/api build && pnpm --filter @auluniva/api test:gradebook",

@@ -32,6 +32,7 @@
     "test:integration": "node --test test/integration.test.mjs",
     "test:passwords": "node --test test/passwords.test.mjs",
     "test:proxy": "node --test test/proxy-trust.test.mjs",
+    "test:problems": "node --test test/problem-details.test.mjs",
     "test:admin-reset": "node --test test/admin-reset.test.mjs",
     "test:files": "node --test test/files.test.mjs",
     "test:gradebook": "node --test test/gradebook.test.mjs",

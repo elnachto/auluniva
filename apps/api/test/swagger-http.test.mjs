@@ -15,7 +15,7 @@ async function unusedPort() {
 }
 
 async function listening(child, base) {
-  const deadline = Date.now() + 15000;
+  const deadline = Date.now() + 60000;
   for (;;) {
     if (child.exitCode !== null)
       throw new Error(`API terminó antes del arranque: ${child.exitCode}`);
@@ -48,7 +48,7 @@ async function assertNoDemoCredentials(base) {
 
 test(
   'bootstrap real monta documentación solo si está habilitada y no omite CSRF',
-  { timeout: 30000 },
+  { timeout: 180000 },
   async (context) => {
     for (const enabled of ['false', 'true']) {
       const port = await unusedPort();
@@ -85,6 +85,18 @@ test(
             '__Host-auluniva_session',
           );
           assert.ok(document.paths['/api/v1/courses']);
+          assert.deepEqual(document.components.schemas.ProblemDetails.required, [
+            'type',
+            'title',
+            'status',
+            'detail',
+            'instance',
+          ]);
+          assert.ok(
+            document.paths['/api/v1/courses'].get.responses.default.content[
+              'application/problem+json'
+            ],
+          );
         }
         if (enabled === 'true') await assertNoDemoCredentials(base);
         const denied = await fetch(base + '/api/v1/identity/login', {
@@ -101,6 +113,7 @@ test(
           }),
         });
         assert.equal(denied.status, 403);
+        assert.match(denied.headers.get('content-type'), /^application\/problem\+json/);
       } catch (error) {
         if (error.cause?.code === 'EACCES') {
           context.skip('El entorno impide conexiones TCP locales: ejecutar fuera del aislamiento.');

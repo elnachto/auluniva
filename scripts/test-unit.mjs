@@ -8,6 +8,7 @@ export const apiUnitTests = [
   'forums.test.mjs',
   'gradebook.test.mjs',
   'notifications.test.mjs',
+  'problem-details.test.mjs',
   'quizzes.test.mjs',
   'rich-text.test.mjs',
   'submission-roster-input.test.mjs',
