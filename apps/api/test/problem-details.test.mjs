@@ -19,7 +19,7 @@ const secret = 'SELECT password_hash FROM auluniva.users WHERE email=$1';
 test('conserva message y errorCode como extensiones del problema', () => {
   const problem = problemFrom(
     new ConflictException({ errorCode: 'SUBMISSION_FROZEN', message: 'La entrega está fijada.' }),
-    '/api/v1/courses/1?token=abc',
+    '/api/v1/courses/:courseId',
   );
   assert.deepEqual(problem, {
     errorCode: 'SUBMISSION_FROZEN',
@@ -28,7 +28,7 @@ test('conserva message y errorCode como extensiones del problema', () => {
     title: 'Conflict',
     status: 409,
     detail: 'La entrega está fijada.',
-    instance: '/api/v1/courses/1',
+    instance: '/api/v1/courses/:courseId',
   });
 });
 
@@ -92,8 +92,9 @@ test('responde application/problem+json por HTTP, también ante fallos y rutas i
       assert.match(response.headers.get('content-type'), /^application\/problem\+json/);
       assert.doesNotMatch(text, /password_hash|at .*\(|node_modules/);
       const problem = JSON.parse(text);
-      for (const member of ['type', 'title', 'status', 'detail', 'instance'])
+      for (const member of ['type', 'title', 'status', 'detail'])
         assert.ok(problem[member], member);
+      assert.equal(problem.instance, path === '/boom' ? '/boom' : undefined);
     }
   } finally {
     await app.close();
@@ -130,6 +131,16 @@ test('la API real responde 401 y 403 como problema sin necesitar la base', async
       assert.equal(problem.detail, problem.message);
       assert.equal(problem.instance, path);
     }
+    const ids = ['11111111-1111-4111-8111-111111111111', 'no-existe'];
+    const bodies = [];
+    for (const id of ids) {
+      const response = await fetch(`${base}/api/v1/courses/${id}?token=abc`);
+      const text = await response.text();
+      assert.ok(!text.includes(id) && !text.includes('abc'));
+      bodies.push(JSON.parse(text));
+    }
+    assert.deepEqual(bodies[0], bodies[1]);
+    assert.match(bodies[0].instance, /^[/]api[/]v1[/]courses[/]:[a-zA-Z]+$/);
   } finally {
     await app.close();
   }

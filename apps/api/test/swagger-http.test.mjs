@@ -90,7 +90,6 @@ test(
             'title',
             'status',
             'detail',
-            'instance',
           ]);
           assert.ok(
             document.paths['/api/v1/courses'].get.responses.default.content[

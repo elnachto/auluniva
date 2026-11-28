@@ -15,7 +15,7 @@ export class ProblemDetailsFilter implements ExceptionFilter {
 
   catch(exception: unknown, host: ArgumentsHost): void {
     const http = host.switchToHttp();
-    const request = http.getRequest<IncomingMessage & { originalUrl?: string }>();
+    const request = http.getRequest<IncomingMessage & { route?: { path?: unknown } }>();
     const response = http.getResponse<ServerResponse>();
     if (!(exception instanceof HttpException) && !(exception instanceof IntrinsicException))
       this.logger.error(exception instanceof Error ? (exception.stack ?? exception) : exception);
@@ -23,7 +23,8 @@ export class ProblemDetailsFilter implements ExceptionFilter {
       response.end();
       return;
     }
-    const problem = problemFrom(exception, request.originalUrl ?? request.url ?? '/');
+    const route = request.route?.path;
+    const problem = problemFrom(exception, typeof route === 'string' ? route : undefined);
     response.statusCode = problem.status;
     response.setHeader('Content-Type', 'application/problem+json; charset=utf-8');
     response.end(JSON.stringify(problem));

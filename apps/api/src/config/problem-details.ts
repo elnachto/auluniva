@@ -15,8 +15,11 @@ export class ProblemDetails {
   @ApiProperty({ example: 'Introduce correo y contraseña.' })
   detail!: string;
 
-  @ApiProperty({ example: '/api/v1/identity/login' })
-  instance!: string;
+  @ApiPropertyOptional({
+    example: '/api/v1/courses/:courseId',
+    description: 'Plantilla de la ruta, nunca el identificador pedido. Falta si no hubo ruta.',
+  })
+  instance?: string;
 
   @ApiPropertyOptional({ description: 'Extensión: mismo texto que ya usaba la web.' })
   message?: string;
@@ -64,7 +67,7 @@ function members(exception: unknown): { status: number; body: Members } {
   return { status: 500, body: { statusCode: 500, message: 'Internal server error' } };
 }
 
-export function problemFrom(exception: unknown, url: string): ProblemDetails & Members {
+export function problemFrom(exception: unknown, route?: string): ProblemDetails & Members {
   const { status, body } = members(exception);
   const title = STATUS_CODES[status] ?? 'Error';
   const { message } = body;
@@ -79,6 +82,6 @@ export function problemFrom(exception: unknown, url: string): ProblemDetails & M
         : Array.isArray(message)
           ? message.join(' ')
           : title,
-    instance: url.split('?')[0],
+    ...(route ? { instance: route } : {}),
   };
 }
