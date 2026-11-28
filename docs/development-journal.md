@@ -3389,3 +3389,11 @@ dependencia/lock y rendimiento real pendientes de Nachus. No se ejecutó Docker.
 
 Git rechazó pull y creación de ronda10/ops por escritura denegada en .git; no hay commits
 del asistente. Comandos por punto, inventario y límites en entrega/operaciones-demo.md.
+
+## 27 de noviembre de 2026 · Simulacro de operaciones (Claude)
+
+Respaldo, restauración limpia y en sitio, actualización, vuelta atrás, reinicio de la
+demo y caídas de contenedores ensayados en local con proyectos Compose aparte. La
+guía no describía restaurar ni volver atrás, y afirmaba que volver atrás tras una
+migración exigía el respaldo: corregido. HSTS a seis meses con subdominios en el
+repositorio, sin desplegar. Detalle en despliegue-auluniva-org.md.

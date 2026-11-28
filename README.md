@@ -98,6 +98,29 @@ La web usa `/api/v1` en el mismo origen. Next.js reenvía a `API_INTERNAL_URL`; 
 | Docker Compose                  | Servicios reproducibles, migración previa y volúmenes persistentes.     |
 | node:test, ESLint y Prettier    | Pruebas de contratos y permisos, comprobación estática y formato común. |
 
+## Evaluación
+
+- **Matriz de rúbrica y evidencias:** [docs/entrega/rubrica.md](docs/entrega/rubrica.md)
+- **Estrategia de ramas y commits (Git Flow):** [CONTRIBUTING.md](CONTRIBUTING.md)
+- **Demostración funcional:** en vivo durante la evaluación ([guion de demostración](docs/entrega/guion-demo.md)) o sobre [auluniva.org](https://auluniva.org).
+
+### Levantar todo con Docker Compose
+
+Copia `.env.production.example` a `.env.production`, reemplaza las contraseñas (con `POSTGRES_DB=auluniva_demo`, `NODE_ENV=development` y `WEB_ORIGIN=http://127.0.0.1:3000` para prueba HTTP local) y ejecuta:
+
+```bash
+docker compose -f compose.prod.yaml --env-file .env.production up --build -d --wait
+docker compose -f compose.prod.yaml --env-file .env.production run --rm migrate node apps/api/scripts/seed-demo.mjs
+```
+
+### Cuenta demo de estudiante
+
+| Rol | Correo | Contraseña |
+| --- | --- | --- |
+| Estudiante | `ana.quispe@demo.auluniva.test` | `EstudianteDemo2026!` |
+
+Las credenciales administrativas y docentes de evaluación se gestionan de forma separada y no se publican en este archivo.
+
 ## Inicio rápido
 
 ### Docker: imágenes de producción, prueba HTTP local
@@ -166,13 +189,11 @@ En Windows, los tres últimos comandos también se pueden ejecutar con `pnpm.cmd
 
 **Exclusivas de una demostración con datos ficticios. Son públicas; no usarlas con información real.** El sembrado es idempotente y no es una herramienta para borrar o restablecer cambios de visitantes.
 
-| Rol            | Correo                          | Contraseña                 |
-| -------------- | ------------------------------- | -------------------------- |
-| Estudiante     | `ana.quispe@demo.auluniva.test` | `EstudianteDemo2026!`      |
-| Docente        | `docente@demo.auluniva.test`    | `DocenteDemo2026!Auluniva` |
-| Administración | `admin@demo.auluniva.test`      | `AdminDemo2026!Auluniva`   |
+| Rol        | Correo                          | Contraseña            |
+| ---------- | ------------------------------- | --------------------- |
+| Estudiante | `ana.quispe@demo.auluniva.test` | `EstudianteDemo2026!` |
 
-[Las seis cuentas estudiantiles y contenido sembrado](docs/sprint/cuentas-demo.md).
+Las cuentas de docencia y administración se entregan aparte durante la evaluación. [Detalle del contenido sembrado](docs/sprint/cuentas-demo.md).
 
 ### Verificar la demo
 
@@ -263,40 +284,5 @@ It provides separate student, teacher and administration workflows, in Spanish a
 Assignments include autosaved drafts, final submission receipts and keyboard-assisted grading.
 Quizzes, course materials, weighted grades, forums, calendars and in-app notifications are implemented.
 Each installation serves one institution with explicit server-side course permissions.
-Docker deployment, API documentation and demo data are included; publication at auluniva.org is prepared but not yet verified.
-The source code is licensed under GPL-3.0-or-later.- `apps/`
-
-- `web/`: interfaz Next.js y componentes Apertura.
-- `api/`: API NestJS, pruebas, migraciones y datos demo.
-- `packages/`: apariencia y horarios compartidos.
-- `infrastructure/`: inicialización del rol PostgreSQL.
-- `deploy/`: Caddy y preparación del VPS.
-- `tests/`: comprobaciones de disponibilidad y entrega.
-- `docs/`: documentación académica, diseño, decisiones e historial.
-
-## Hoja de ruta
-
-Pendiente: recuperación de contraseña por correo, 2FA, driver S3, operación multi-institución y actividades de programación con autocorrección. Tampoco hay migración completa desde Moodle ni envío de notificaciones por correo.
-
-## Documentación
-
-- [Entrega académica](docs/entrega/) y [documento del proyecto](docs/entrega/documento-proyecto.md).
-- [Manual de instalación](docs/entrega/manual-instalacion.md) y [publicación en auluniva.org](docs/entrega/despliegue-auluniva-org.md).
-- [Colección Postman](docs/entrega/auluniva.postman_collection.json), [uso de API y Swagger](docs/entrega/api.md).
-- [Decisiones de arquitectura](docs/decisions/), [sistema visual](docs/design/apertura-viva-3.md) e [historial completo](docs/CHANGELOG.md).
-
-## Créditos y licencia
-
-**Ignacio Joaquín Sanga Olmos** · Ingeniería de Sistemas · Universidad Católica Boliviana **“San Pablo”**. Proyecto de **Tecnologías Web II**, docente **Ing. Miguel Ángel Pacheco Arteaga**.
-
-Código original bajo [GPL-3.0-or-later](LICENSE). Conservar los [avisos de terceros](THIRD_PARTY_NOTICES.md); las dependencias y recursos externos mantienen sus licencias.
-
-## English summary
-
-Auluniva is an open-source learning management system built with Next.js, NestJS and PostgreSQL.
-It provides separate student, teacher and administration workflows, in Spanish and English.
-Assignments include autosaved drafts, final submission receipts and keyboard-assisted grading.
-Quizzes, course materials, weighted grades, forums, calendars and in-app notifications are implemented.
-Each installation serves one institution with explicit server-side course permissions.
-Docker deployment, API documentation and demo data are included; publication at auluniva.org is prepared but not yet verified.
+Docker deployment, API documentation and demo data are included, and a live HTTPS demo is published at auluniva.org.
 The source code is licensed under GPL-3.0-or-later.

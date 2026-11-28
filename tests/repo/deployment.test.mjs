@@ -47,13 +47,16 @@ test('las redes separan la entrada pública de la base de datos', () => {
     assert.ok(!override.networks?.includes('backend'));
 });
 
-test('Caddy envía www al dominio principal conservando la ruta', () => {
+test('Caddy envía www al dominio principal conservando la ruta y anuncia HSTS', () => {
   const source = read('deploy/Caddyfile').replaceAll('\r\n', '\n');
-  assert.match(
-    source,
-    /^www\.auluniva\.org \{\n  redir https:\/\/auluniva\.org\{uri\} permanent\n\}$/m,
-  );
+  assert.match(source, /^www\.auluniva\.org \{$/m);
+  assert.match(source, /^  redir https:\/\/auluniva\.org\{uri\} permanent$/m);
   assert.match(source, /^auluniva\.org \{$/m);
+  const hsts = source.match(
+    /^  header Strict-Transport-Security "max-age=15552000; includeSubDomains"$/gm,
+  );
+  assert.equal(hsts.length, 2);
+  assert.doesNotMatch(source, /preload/);
 });
 
 test('Git ignora datos privados y conserva las plantillas de entorno', () => {
