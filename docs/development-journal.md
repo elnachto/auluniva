@@ -3397,3 +3397,12 @@ demo y caídas de contenedores ensayados en local con proyectos Compose aparte. 
 guía no describía restaurar ni volver atrás, y afirmaba que volver atrás tras una
 migración exigía el respaldo: corregido. HSTS a seis meses con subdominios en el
 repositorio, sin desplegar. Detalle en despliegue-auluniva-org.md.
+
+## 28 de noviembre de 2026 · Calidad de la API (Claude)
+
+Errores RFC 7807, DTOs estrictos en los endpoints críticos, CORS limitado al origen
+web, redes edge y backend, cobertura con c8 y medición de carga local. La primera
+versión ponía en instance la ruta pedida y rompía las pruebas que exigen la misma
+respuesta para ajeno e inexistente: se cambió el filtro, no las pruebas. Cobertura de
+líneas 93,08 % con 361 pruebas. Resultados, límites y archivos en
+entrega/calidad-api.md; cifras de latencia en entrega/rendimiento.md. Sin desplegar.

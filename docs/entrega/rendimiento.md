@@ -1,26 +1,43 @@
 # Rendimiento de Auluniva
 
-Estado al 27 de noviembre de 2026: pendiente de medición real. No hay cifras de latencia ni capacidad verificadas para esta entrega.
+Fecha UTC: 2026-11-28T05:31:21.100Z
 
-La instalación de autocannon se intentó, pero pnpm no pudo descargar Node 24.21.0 por un error DNS (`ENOTFOUND nodejs.org`). No se ejecutó carga sobre la aplicación local ni sobre producción.
+Generador: win32 10.0.26300, x64, Node v24.21.0; AMD Ryzen 5 8500G w/ Radeon 740M Graphics , 12 CPU lógicas, 31.1 GiB RAM.
 
-## Ejecutar en local
+Destino: http://127.0.0.1:3400. Conexiones: 20. Duración solicitada: 15 s por ruta. HTTP/1.1, pipelining 1, rutas secuenciales, una sesión demo compartida.
 
-Desde la raíz del repositorio, con Node 24 y pnpm disponibles:
+Estado: completado sin errores HTTP o de conexión.
+
+| Ruta                     | p50 ms | p95 ms | p99 ms |   req/s | Respuestas | Errores | Timeouts | HTTP distinto de 200 | Duración real s |
+| ------------------------ | -----: | -----: | -----: | ------: | ---------: | ------: | -------: | -------------------: | --------------: |
+| /api/v1/health/ready     |   8.58 |  14.11 |  21.17 | 2219.87 |      33290 |       0 |        0 |                    0 |           15.01 |
+| /                        |  62.47 |  95.88 | 154.08 |  297.34 |       4460 |       0 |        0 |                    0 |           15.08 |
+| /api/v1/courses          |  88.09 | 109.75 | 123.08 |  222.00 |       3330 |       0 |        0 |                    0 |           15.05 |
+| /aula                    |  52.71 |  80.29 | 119.30 |  359.47 |       5392 |       0 |        0 |                    0 |           15.09 |
+| /api/v1/courses/overview | 120.19 | 157.83 | 181.99 |  160.67 |       2410 |       0 |        0 |                    0 |           15.07 |
+
+Percentiles de respuestas HTTP 200 observadas por el evento response de autocannon, con resolución de 0,01 ms y rango más próximo. No se sustituye p95 por p97,5. req/s incluye todas las respuestas; los timeouts son un subconjunto de errores.
+
+Se hace una petición previa por ruta; no hay calentamiento sostenido. No se siguen redirecciones en la comprobación previa. El HTML de /aula no incluye la ejecución de JavaScript: por eso se mide además /courses/overview. No mide renderizado, usuarios concurrentes distintos ni escrituras. El equipo descrito es el generador; si el servidor es remoto, su hardware no se puede deducir. Compartir equipo con el servidor afecta los resultados.
+
+Referencia de la API: https://github.com/mcollina/autocannon#instance-events
+
+## Condiciones de esta medición
+
+Medición del 28 de noviembre de 2026 sobre la rama `ronda12/api-calidad` con `main` integrado. No es una medición de auluniva.org.
+
+- Pila local aislada `auluniva-perf` en Docker Desktop (Windows), con las imágenes de producción de `compose.prod.yaml`, sin Caddy ni TLS.
+- La API se ejecutó con `NODE_ENV=development` porque en producción exige un origen HTTPS. La web se ejecutó en modo producción.
+- Datos: semilla de demostración (6 estudiantes y 3 cursos). Con más datos las rutas de cursos serán más lentas.
+- El generador y el servidor compartieron el mismo equipo, con otras aplicaciones de escritorio abiertas.
+
+Para repetirla, con un archivo de entorno propio fuera de Git que fije `WEB_PORT=3400`, `WEB_ORIGIN=http://127.0.0.1:3400`, `NODE_ENV=development` y `POSTGRES_DB=auluniva_perf`:
 
 ```powershell
-pnpm.cmd add -Dw autocannon --save-exact
+docker compose -p auluniva-perf -f compose.prod.yaml --env-file <archivo> up -d --build --wait
+docker compose -p auluniva-perf -f compose.prod.yaml --env-file <archivo> run --rm --no-deps migrate node apps/api/scripts/seed-demo.mjs
 pnpm.cmd perf:check http://127.0.0.1:3400 --connections 20 --duration 15
+docker compose -p auluniva-perf -f compose.prod.yaml --env-file <archivo> down
 ```
 
-La aplicación del Plan B debe estar previamente encendida y reiniciada. Para la instancia de desarrollo del clon, sustituir la URL por `http://127.0.0.1:3100` si ese es su puerto. No se inicia ni se detiene ningún servidor automáticamente.
-
-La ejecución reemplaza este archivo con fecha UTC, sistema, CPU, RAM y versión de Node del generador, URL, parámetros, duración real por ruta, p50/p95/p99 en milisegundos, respuestas por segundo, errores, timeouts y estados distintos de 200. Devuelve código 1 si la ejecución queda incompleta o hay errores. No escribe la cookie ni la contraseña en el informe.
-
-Se prueban secuencialmente cinco rutas: `/api/v1/health/ready`, `/`, `/api/v1/courses`, `/aula` y `/api/v1/courses/overview`. Las tres últimas usan una sesión de Ana Quispe que se cierra al terminar. Solo se realiza un login por ejecución. La contraseña demo puede indicarse con `DEMO_PASSWORD` sin guardarla en Git.
-
-Por defecto usa 20 conexiones y 15 segundos por ruta: unos 75 segundos más las comprobaciones previas. Las URLs remotas se rechazan salvo `--allow-remote` explícito; las remotas requieren HTTPS. No ejecutar contra producción como ensayo habitual.
-
-Los percentiles se calculan por rango más próximo sobre las respuestas HTTP 200 observadas en el evento `response` de autocannon, con resolución de 0,01 ms. No se sustituye p95 por p97,5. Referencia: [eventos de autocannon](https://github.com/mcollina/autocannon#instance-events).
-
-La medición HTTP no ejecuta JavaScript ni representa usuarios distintos o escrituras concurrentes. Por eso se mide también la API de datos del inicio. No hay calentamiento sostenido ni garantía de capacidad institucional; comparar con el mismo despliegue, datos y parámetros. Si servidor y generador comparten equipo, ambos compiten por recursos. El hardware del servidor remoto requiere registrarse por separado.
+`pnpm perf:check` reemplaza este archivo completo, incluida esta sección.
