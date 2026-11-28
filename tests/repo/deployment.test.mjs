@@ -28,6 +28,25 @@ test('Compose mantiene DB/API privadas y añade únicamente la entrada HTTPS del
   assert.equal(vps.services.api.ports, undefined);
 });
 
+test('las redes separan la entrada pública de la base de datos', () => {
+  const base = yaml.load(read('compose.prod.yaml'));
+  const vps = yaml.load(read('compose.vps.yaml'));
+  const networks = { ...base.services, caddy: vps.services.caddy };
+  assert.deepEqual(
+    Object.fromEntries(Object.entries(networks).map(([name, s]) => [name, s.networks])),
+    {
+      postgres: ['backend'],
+      migrate: ['backend'],
+      api: ['edge', 'backend'],
+      web: ['edge'],
+      caddy: ['edge'],
+    },
+  );
+  assert.deepEqual(Object.keys(base.networks), ['edge', 'backend']);
+  for (const override of Object.values(vps.services))
+    assert.ok(!override.networks?.includes('backend'));
+});
+
 test('Caddy envía www al dominio principal conservando la ruta', () => {
   const source = read('deploy/Caddyfile').replaceAll('\r\n', '\n');
   assert.match(
