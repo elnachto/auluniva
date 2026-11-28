@@ -59,6 +59,8 @@ git branch -d feature/mi-funcionalidad
 
 ### Preparación de entrega (`release/*`)
 
+La versión **1.0.0** se publica con la etiqueta **`v1.0.0`** directamente desde **`main`** siguiendo el flujo `release/*` (con sus notas en [docs/releases/v1.0.0.md](docs/releases/v1.0.0.md)).
+
 ```bash
 git checkout develop
 git pull origin develop
@@ -70,7 +72,7 @@ git commit -m "chore(release): prepare 1.0.0"
 git checkout main
 git pull origin main
 git merge --no-ff release/1.0.0
-git tag -a v1.0.0 -m "Entrega v1.0.0"
+git tag -a v1.0.0 -m "Auluniva v1.0.0"
 
 git checkout develop
 git merge --no-ff release/1.0.0
