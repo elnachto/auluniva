@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
+import { readFile } from 'node:fs/promises';
 import {
   buildMonthDays,
   daysUntilDate,
@@ -48,4 +49,14 @@ test('daysUntilDate computes calendar day delta accurately', () => {
   assert.equal(daysUntilDate('2026-11-27', now), 0);
   assert.equal(daysUntilDate('2026-11-28', now), 1);
   assert.equal(daysUntilDate('2026-11-30', now), 3);
+});
+
+test('el título del mes solo lleva mayúscula inicial, no en cada palabra', async () => {
+  const css = await readFile(new URL('../src/styles/apertura-3.css', import.meta.url), 'utf8');
+  const rule = css.match(/\.ap3-calendar-month-title\s*\{[^}]*\}/)[0];
+  assert.doesNotMatch(rule, /text-transform/);
+  assert.match(
+    css,
+    /\.ap3-calendar-month-title::first-letter\s*\{\s*text-transform:\s*uppercase;\s*\}/,
+  );
 });
