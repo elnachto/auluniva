@@ -24,7 +24,8 @@ export class ProblemDetailsFilter implements ExceptionFilter {
       return;
     }
     const route = request.route?.path;
-    const problem = problemFrom(exception, typeof route === 'string' ? route : undefined);
+    const matched = typeof route === 'string' && !route.includes('*') ? route : undefined;
+    const problem = problemFrom(exception, matched);
     response.statusCode = problem.status;
     response.setHeader('Content-Type', 'application/problem+json; charset=utf-8');
     response.end(JSON.stringify(problem));

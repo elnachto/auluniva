@@ -146,6 +146,38 @@ test('la API real responde 401 y 403 como problema sin necesitar la base', async
   }
 });
 
+test('la API real omite instance cuando ninguna ruta coincide', async () => {
+  Object.assign(process.env, {
+    DATABASE_URL: 'postgresql://test:test@127.0.0.1:1/auluniva_test',
+    NODE_ENV: 'test',
+    WEB_ORIGIN: 'http://127.0.0.1:3000',
+    SETUP_TOKEN: '',
+  });
+  const { AppModule } = await import('../dist/app.module.js');
+  const app = await NestFactory.create(AppModule, { logger: false });
+  app.setGlobalPrefix('api/v1');
+  try {
+    await app.listen(0, '127.0.0.1');
+    const base = await app.getUrl();
+    for (const [method, path] of [
+      ['GET', '/api/v1/no-existe'],
+      ['GET', '/api/v1/courses/11111111-1111-4111-8111-111111111111/no-existe?token=abc'],
+      ['POST', '/api/v1/no-existe'],
+    ]) {
+      const response = await fetch(base + path, { method });
+      const text = await response.text();
+      assert.equal(response.status, 404, path);
+      assert.match(response.headers.get('content-type'), /^application\/problem\+json/);
+      const problem = JSON.parse(text);
+      assert.equal(problem.status, 404);
+      assert.equal(problem.title, 'Not Found');
+      assert.ok(!('instance' in problem), `${method} ${path}: ${problem.instance}`);
+    }
+  } finally {
+    await app.close();
+  }
+});
+
 test('cada operación documentada declara el problema como respuesta por defecto', () => {
   const kept = { description: 'propia' };
   const document = withProblemResponses({
