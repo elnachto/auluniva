@@ -7,6 +7,7 @@ import {
   toggleCapability,
   TEACHING_TEMPLATES,
 } from '../src/lib/teaching-templates.ts';
+import { translate } from '../src/i18n/catalog.ts';
 
 test('CSV con cabeceras en español, punto y coma, BOM y comillas', () => {
   const r = parseRosterCsv(
@@ -109,5 +110,25 @@ test('el plan real ucb-planes-2026.json se lee completo sin perder materias con 
   assert.equal(
     r.careers.reduce((n, c) => n + c.skipped, 0),
     58,
+  );
+});
+
+test('el resumen de la importación se lee bien con una sola fila en ambos idiomas', () => {
+  const values = { ready: 1, issues: 1 };
+  assert.equal(
+    translate('es', 'admin.roster.summary', values),
+    'Filas listas para invitar: 1 · Con errores: 1.',
+  );
+  assert.equal(
+    translate('es', 'admin.roster.summaryCreated', values),
+    'Invitaciones creadas: 1 · Filas sin crear: 1.',
+  );
+  assert.equal(
+    translate('en', 'admin.roster.summary', values),
+    'Rows ready to invite: 1 · With errors: 1.',
+  );
+  assert.equal(
+    translate('en', 'admin.roster.summaryCreated', values),
+    'Invitations created: 1 · Rows not created: 1.',
   );
 });
