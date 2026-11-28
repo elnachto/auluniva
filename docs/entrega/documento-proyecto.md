@@ -22,7 +22,7 @@
 
 **Auluniva** es un Sistema de Gestión de Aprendizaje (LMS) de código abierto desarrollado como monorepo con **Next.js 16** (interfaz web), **NestJS 12** (API REST) y **PostgreSQL 18.4** (persistencia relacional). El sistema combina una presentación institucional adaptable (Auluniva Studio y el lenguaje visual _Apertura viva 3.0_) con flujos reales de gestión académica, aula estudiantil, tareas con entregas y devoluciones, cuestionarios, materiales, libro de calificaciones, foros, calendario y notificaciones en la aplicación.
 
-En el estado actual, cada instalación opera con **una institución activa** (`installation_settings`), manteniendo `institution_id` y claves foráneas compuestas en el esquema `auluniva` como base preparada para una futura evolución multi-institución (aún pendiente).
+En el estado actual, cada instalación opera con **una institución activa** (`installation_settings`), manteniendo `institution_id` y claves foráneas compuestas en el esquema `auluniva` como base preparada para una futura evolución multi-institución (fuera del alcance actual).
 
 ### 1.2 Objetivo general
 
@@ -74,13 +74,13 @@ Diseñar, implementar y verificar un LMS institucional seguro, accesible y perso
 | **RNF-04** | Integridad de datos             | Las operaciones de escritura y sus eventos de auditoría deberán confirmarse en la misma transacción PostgreSQL, utilizando un rol de ejecución (`auluniva_app`) con privilegios mínimos distinto al propietario de migraciones (`auluniva_owner`).                                                                                                                                                                                                                                                                                                                                                                                        |
 | **RNF-05** | Usabilidad y diseño adaptable   | Las pantallas del estudiante y de gestión propia deberán operar sin desbordamiento horizontal desde `375 px` (móvil) hasta escritorio (`1280 px+`) y mantener popovers/diálogos dentro del viewport.                                                                                                                                                                                                                                                                                                                                                                                                                                      |
 | **RNF-06** | Accesibilidad y movimiento      | Los colores institucionales publicados deberán cumplir contraste mínimo `4,5:1` contra blanco; todas las animaciones deberán respetar `prefers-reduced-motion: reduce`, ofrecer pausa manual y nunca ocultar contenido esperando animación.                                                                                                                                                                                                                                                                                                                                                                                               |
-| **RNF-07** | Rendimiento medible             | p95 < 200 ms en `/api/v1/health/ready` y `/api/v1/courses` con 20 conexiones concurrentes. El objetivo se evalúa por ruta en HTTP, con sesión estudiantil para cursos y duración de 15 s por ruta, registrando equipo, datos, errores y parámetros en [rendimiento.md](rendimiento.md). Es un criterio de aceptación pendiente de medición, no una cifra obtenida. Los timeouts de consulta de 1.500/2.000 ms no demuestran cumplir esta meta.                                                                                                                                                                                            |
+| **RNF-07** | Rendimiento medible             | p95 < 200 ms en `/api/v1/health/ready` y `/api/v1/courses` con 20 conexiones concurrentes. El objetivo se evalúa por ruta en HTTP, con sesión estudiantil para cursos y duración de 15 s por ruta, registrando equipo, datos, errores y parámetros en [rendimiento.md](rendimiento.md). La medición local del 28 de noviembre de 2026 cumple la meta: p95 de 14,11 ms en salud y 109,75 ms en cursos, con 20 conexiones y sin errores. No es una medición del VPS público. Los timeouts de consulta de 1.500/2.000 ms no demuestran cumplir esta meta.                                                                                    |
 | **RNF-08** | Mantenibilidad                  | El código deberá compilar en TypeScript estricto (`pnpm typecheck`) sin advertencias de linter (`pnpm lint`) y contar con pruebas automatizadas por módulo usando `node --test`.                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
 | **RNF-09** | Portabilidad                    | El entorno de desarrollo deberá ejecutarse de forma reproducible en Windows y Linux mediante Node.js 24 LTS, pnpm 10 y PostgreSQL 18.4 en Docker Compose.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 |
 | **RNF-10** | Privacidad y trazabilidad       | Los mensajes de error de la API no deberán exponer trazas SQL, hashes ni credenciales; los textos de usuario se renderizarán de forma segura sin HTML arbitrario ejecutable.                                                                                                                                                                                                                                                                                                                                                                                                                                                              |
 | **RNF-11** | Concurrencia y consistencia     | Las operaciones por curso que usan `withCourseAccess` deberán adquirir el bloqueo asesor transaccional por institución (compartido en lectura, exclusivo en escritura), releer sesión y permisos tras adquirirlo y comprobar el objeto en la misma transacción. Una escritura versionada con versión obsoleta deberá responder 409 sin sobrescribir datos. La revocación y la escritura deberán ordenarse mediante el mismo bloqueo; si la revocación se confirma primero, la operación posterior se rechaza. La cifra de 20 conexiones de RNF-07 no implica 20 escrituras paralelas: las escrituras institucionales pueden serializarse. |
 
-**Verificación de RNF-07:** ejecutar `pnpm perf:check http://127.0.0.1:3400 --connections 20 --duration 15` sobre el despliegue local preparado. Exigir p95 inferior a 200 ms en ambas rutas, muestras válidas y ausencia de errores HTTP o de conexión; conservar la duración, equipo y parámetros. La cifra real y la conclusión de cumplimiento se registran únicamente en [rendimiento.md](rendimiento.md). Esta ronda documental no ejecuta carga contra producción.
+**Reproducción de RNF-07:** ejecutar `pnpm perf:check http://127.0.0.1:3400 --connections 20 --duration 15` sobre el despliegue local preparado. Exigir p95 inferior a 200 ms en ambas rutas, muestras válidas y ausencia de errores HTTP o de conexión; conservar la duración, equipo y parámetros. La cifra real y las condiciones se conservan en [rendimiento.md](rendimiento.md); la sección 7 reproduce los percentiles por ruta. La meta se cumple en ese entorno y conjunto de datos. Esta ronda documental no ejecuta carga contra producción.
 
 **Verificación de RNF-11:** revisar `authorized` y `withCourseAccess` en `apps/api/src/modules/courses/courses.service.ts`, la transacción en `apps/api/src/infrastructure/database/database.service.ts` y los casos de concurrencia, versiones y revocación en `apps/api/test/submissions.test.mjs` y `apps/api/test/teaching.test.mjs`. Un bloqueo asesor es cooperativo: protege los recorridos que respetan el protocolo; no impide por sí solo SQL externo privilegiado. No se afirma que toda la API use este helper ni que las pruebas hayan sido reejecutadas en esta entrega.
 
@@ -370,17 +370,17 @@ Característica: HU-12 Participar en un foro
 
 Diagnóstico cualitativo del problema de proyecto a partir de los recorridos descritos por el autor. No se dispone de un estudio comparativo de Moodle/Classroom ni de una muestra representativa de universidades bolivianas: las causas son hipótesis de trabajo que deben validarse. No se atribuyen vulnerabilidades, costos ni lentitud universal a esos productos.
 
-| Problema observado en los recorridos de Moodle/Classroom              | Causa propuesta para investigar                                              | Impacto en la universidad                                  | Solución o respuesta en Auluniva                                                                      | RF/RNF                       |
-| --------------------------------------------------------------------- | ---------------------------------------------------------------------------- | ---------------------------------------------------------- | ----------------------------------------------------------------------------------------------------- | ---------------------------- |
-| El estudiante debe buscar entre secciones para ubicar pendientes.     | Organización y configuración del curso dispersas.                            | Tiempo de búsqueda y riesgo de omitir actividades.         | Inicio por rol, unidades y próximos plazos con acceso al calendario.                                  | RF-07, RF-14; RNF-05         |
-| La corrección repetitiva exige muchas interacciones.                  | Flujo de revisión sin uso sistemático de atajos.                             | Mayor esfuerzo de corrección por paralelo.                 | Tabla de entregas, búsqueda y navegación J/K/N fuera de campos de escritura.                          | RF-10; RNF-05                |
-| Se recopian cuentas desde listas a formularios individuales.          | Proceso administrativo manual o falta de capacitación en cargas masivas.     | Errores y duplicados en el registro.                       | CSV con vista previa y resultado por fila antes de confirmar.                                         | RF-06, RF-19; RNF-04         |
-| Se conceden accesos docentes más amplios de lo necesario.             | Plantillas o permisos configurados sin revisión de alcance.                  | Riesgo de modificación o lectura indebida.                 | Plantillas Titular, Auxiliar y Solo lectura con capacidades por curso verificadas por API.            | RF-04, RF-20; RNF-01         |
-| Hay dudas sobre plazos al cambiar equipo o zona horaria.              | Dependencia de la interpretación local del tiempo.                           | Conflictos al justificar entregas e intentos.              | Tiempo del servidor, plazos con zona explícita y recibo de envío.                                     | RF-08, RF-09, RF-11; RNF-11  |
-| Se consolidan notas manualmente entre actividades.                    | Flujo de reporte fragmentado o configuración insuficiente.                   | Errores de transcripción y demora en comunicar resultados. | Libro ponderado, Mis notas y CSV con BOM UTF-8.                                                       | RF-13; RNF-04                |
-| La respuesta se percibe lenta en horarios de uso.                     | Hipótesis: conectividad, dimensionamiento, consultas o carga concurrente.    | Espera y abandono del recorrido.                           | Pool, límites de consulta y medición HTTP reproducible; meta p95 explícita aún pendiente de medición. | RNF-07, RNF-09               |
-| La identidad visual resulta poco adaptable al contexto institucional. | Configuración de temas o recursos técnicos insuficientes para adaptarla.     | Menor apropiación institucional y trabajo de soporte.      | Studio con tokens validados, borrador y publicación.                                                  | RF-17, RF-18; RNF-06         |
-| Dos operadores pueden intentar modificar el mismo dato.               | Ausencia de revisión visible de versiones o uso simultáneo sin coordinación. | Sobrescritura y conflictos de autorización.                | Bloqueos asesores, revalidación y conflicto 409 en operaciones versionadas.                           | RF-03, RF-10; RNF-04, RNF-11 |
+| Problema observado en los recorridos de Moodle/Classroom                        | Causa propuesta para investigar                                              | Impacto en la universidad                                  | Solución o respuesta en Auluniva                                                                                                               | RF/RNF                       |
+| ------------------------------------------------------------------------------- | ---------------------------------------------------------------------------- | ---------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------- |
+| El estudiante debe buscar entre secciones para ubicar actividades por realizar. | Organización y configuración del curso dispersas.                            | Tiempo de búsqueda y riesgo de omitir actividades.         | Inicio por rol, unidades y próximos plazos con acceso al calendario.                                                                           | RF-07, RF-14; RNF-05         |
+| La corrección repetitiva exige muchas interacciones.                            | Flujo de revisión sin uso sistemático de atajos.                             | Mayor esfuerzo de corrección por paralelo.                 | Tabla de entregas, búsqueda y navegación J/K/N fuera de campos de escritura.                                                                   | RF-10; RNF-05                |
+| Se recopian cuentas desde listas a formularios individuales.                    | Proceso administrativo manual o falta de capacitación en cargas masivas.     | Errores y duplicados en el registro.                       | CSV con vista previa y resultado por fila antes de confirmar.                                                                                  | RF-06, RF-19; RNF-04         |
+| Se conceden accesos docentes más amplios de lo necesario.                       | Plantillas o permisos configurados sin revisión de alcance.                  | Riesgo de modificación o lectura indebida.                 | Plantillas Titular, Auxiliar y Solo lectura con capacidades por curso verificadas por API.                                                     | RF-04, RF-20; RNF-01         |
+| Hay dudas sobre plazos al cambiar equipo o zona horaria.                        | Dependencia de la interpretación local del tiempo.                           | Conflictos al justificar entregas e intentos.              | Tiempo del servidor, plazos con zona explícita y recibo de envío.                                                                              | RF-08, RF-09, RF-11; RNF-11  |
+| Se consolidan notas manualmente entre actividades.                              | Flujo de reporte fragmentado o configuración insuficiente.                   | Errores de transcripción y demora en comunicar resultados. | Libro ponderado, Mis notas y CSV con BOM UTF-8.                                                                                                | RF-13; RNF-04                |
+| La respuesta se percibe lenta en horarios de uso.                               | Hipótesis: conectividad, dimensionamiento, consultas o carga concurrente.    | Espera y abandono del recorrido.                           | Pool, límites de consulta y medición HTTP reproducible; p95 local medido: salud 14,11 ms y cursos 109,75 ms, con 20 conexiones; ver sección 7. | RNF-07, RNF-09               |
+| La identidad visual resulta poco adaptable al contexto institucional.           | Configuración de temas o recursos técnicos insuficientes para adaptarla.     | Menor apropiación institucional y trabajo de soporte.      | Studio con tokens validados, borrador y publicación.                                                                                           | RF-17, RF-18; RNF-06         |
+| Dos operadores pueden intentar modificar el mismo dato.                         | Ausencia de revisión visible de versiones o uso simultáneo sin coordinación. | Sobrescritura y conflictos de autorización.                | Bloqueos asesores, revalidación y conflicto 409 en operaciones versionadas.                                                                    | RF-03, RF-10; RNF-04, RNF-11 |
 
 ### 2.5 Diagrama de Ishikawa
 
@@ -413,7 +413,7 @@ C4Context
     Rel(docente, navegador, "Gestiona y corrige cursos", "Interfaz HTML y eventos de usuario")
     Rel(admin, navegador, "Configura la institución", "Interfaz HTML y eventos de usuario")
     Rel(navegador, auluniva, "Consulta y ejecuta operaciones autorizadas", "HTTPS; HTML, JavaScript y JSON; cookie HttpOnly")
-    Rel(auluniva, correo, "Integración prevista; no operativa", "SMTP con TLS o API HTTPS; pendiente de elegir")
+    Rel(auluniva, correo, "Integración prevista; no operativa", "SMTP con TLS o API HTTPS; adaptador no implementado")
 ```
 
 Las relaciones persona-navegador son interacción local, no conexiones de red. La relación de correo representa una evolución, no una dependencia necesaria para ejecutar la demo.
@@ -443,20 +443,278 @@ C4Container
 
 `migrate` es una tarea de arranque, no un servicio REST. Compose espera que PostgreSQL esté saludable y que migrate termine correctamente antes de iniciar la API. El volumen de archivos es almacenamiento, no un servidor HTTP independiente. Fuentes: `compose.prod.yaml`, `compose.vps.yaml`, `deploy/Caddyfile`, `apps/api/Dockerfile`, `apps/web/Dockerfile` y `apps/web/next.config.ts`.
 
+### C4 Nivel 3 — Componentes de la API
+
+Este nivel describe la API del `main` documentado (`d939c04`), cuya calidad se midió en local. **AccessPolicyGuard** es aquí la etiqueta funcional de autorización solicitada para la rúbrica; la clase implementada se llama **AccessGuard**, en `apps/api/src/modules/identity/access.guard.ts`, y se registra como `APP_GUARD` en IdentityModule. No se presupone una clase distinta con aquel nombre.
+
+Los guards se ejecutan antes de los pipes del recorrido NestJS. `ValidationPipe` valida DTOs antes de que el controlador invoque el caso de uso. El filtro global captura excepciones: las flechas hacia él representan propagación de errores, no llamadas manuales desde los servicios. Los contratos de notas/agenda y almacenamiento son puertos parciales; los servicios todavía conocen SQL y clases concretas en algunos recorridos.
+
+```mermaid
+C4Component
+    title C4 Nivel 3 — Componentes de la API
+    Container_Ext(web, "Web / Caddy", "Next.js / Caddy", "Entrada del mismo origen")
+    Container_Boundary(api, "API NestJS") {
+        Component(access, "AccessPolicyGuard (AccessGuard)", "NestJS CanActivate / APP_GUARD", "Política explícita, sesión y origen")
+        Component(validation, "ValidationPipe", "NestJS / class-validator / class-transformer", "DTOs estrictos en endpoints migrados")
+        Component(controllers, "Controladores y DTOs", "NestJS / TypeScript", "Adaptadores HTTP de entrada")
+        Component(domain, "Módulos de dominio", "NestJS / servicios", "Cursos, tareas, cuestionarios, notas, calendario y archivos")
+        Component(ports, "GradeSource / AgendaSource", "Interfaces TypeScript / tokens DI", "Puertos de consulta de notas y agenda")
+        Component(storage, "FileStorageDriver", "Interfaz TypeScript / LocalDiskStorageDriver", "Puerto y adaptador de archivos privados")
+        Component(pool, "Pool de PostgreSQL", "pg / DatabaseService", "Máximo 5 conexiones; transacciones y consultas")
+        Component(problems, "ProblemDetailsFilter", "NestJS ExceptionFilter / APP_FILTER", "Errores RFC 7807, sin trazas privadas")
+    }
+    ContainerDb(db, "PostgreSQL", "PostgreSQL 18", "Persistencia y restricciones")
+    ContainerDb(files, "Archivos privados", "Volumen /data/files", "Almacenamiento local")
+    Rel(web, access, "Solicitudes de la API", "HTTP interno; JSON y cookie HttpOnly")
+    Rel(access, validation, "Autoriza antes de validar el cuerpo", "Pipeline NestJS; contexto local")
+    Rel(validation, controllers, "Entrega DTO validado", "Objetos TypeScript; memoria local")
+    Rel(controllers, domain, "Invoca casos de uso", "Métodos TypeScript; Promise")
+    Rel(domain, ports, "Consulta fuentes de notas y agenda", "Interfaces y tokens DI; llamadas locales")
+    Rel(domain, storage, "Gestiona archivos autorizados", "put / getStream / remove; Promise")
+    Rel(domain, pool, "Ejecuta SQL y transacciones", "pg PoolClient; parámetros separados")
+    Rel(pool, db, "Lee y escribe con rol limitado", "Protocolo PostgreSQL TCP 5432")
+    Rel(storage, files, "Persiste y recupera contenido", "E/S del sistema de archivos; streams")
+    Rel(access, problems, "Propaga denegaciones de acceso", "Excepciones NestJS; captura global")
+    Rel(validation, problems, "Propaga errores de validación", "Excepciones NestJS; captura global")
+    Rel(domain, problems, "Propaga errores del recorrido", "Excepciones; captura global")
+    Rel(problems, web, "Devuelve la respuesta de error", "HTTP; application/problem+json")
+```
+
+<details class="svg-source"><summary>SVG vectorial del C4 Nivel 3</summary>
+
+<svg width="1375pt" height="678pt"
+ viewBox="0.00 0.00 1375.00 678.00" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<g id="graph0" class="graph" transform="scale(1 1) rotate(0) translate(21.6 655.92)">
+
+<title>G</title>
+<polygon fill="white" stroke="none" points="-21.6,21.6 -21.6,-655.92 1353.15,-655.92 1353.15,21.6 -21.6,21.6"/>
+<!-- web -->
+<g id="node1" class="node">
+<title>web</title>
+<path fill="none" stroke="black" stroke-width="1.4" d="M226.11,-624.12C226.11,-624.12 108.92,-624.12 108.92,-624.12 102.92,-624.12 96.92,-618.12 96.92,-612.12 96.92,-612.12 96.92,-557.64 96.92,-557.64 96.92,-551.64 102.92,-545.64 108.92,-545.64 108.92,-545.64 226.11,-545.64 226.11,-545.64 232.11,-545.64 238.11,-551.64 238.11,-557.64 238.11,-557.64 238.11,-612.12 238.11,-612.12 238.11,-618.12 232.11,-624.12 226.11,-624.12"/>
+<text xml:space="preserve" text-anchor="middle" x="167.52" y="-600.18" font-family="Arial" font-size="17.00">Web / Caddy</text>
+<text xml:space="preserve" text-anchor="middle" x="167.52" y="-579.78" font-family="Arial" font-size="17.00">[Sistema]</text>
+<text xml:space="preserve" text-anchor="middle" x="167.52" y="-559.38" font-family="Arial" font-size="17.00">Next.js / Caddy</text>
+</g>
+<!-- access -->
+<g id="node2" class="node">
+<title>access</title>
+<path fill="none" stroke="black" stroke-width="1.4" d="M781.21,-634.32C781.21,-634.32 513.82,-634.32 513.82,-634.32 507.82,-634.32 501.82,-628.32 501.82,-622.32 501.82,-622.32 501.82,-547.44 501.82,-547.44 501.82,-541.44 507.82,-535.44 513.82,-535.44 513.82,-535.44 781.21,-535.44 781.21,-535.44 787.21,-535.44 793.21,-541.44 793.21,-547.44 793.21,-547.44 793.21,-622.32 793.21,-622.32 793.21,-628.32 787.21,-634.32 781.21,-634.32"/>
+<text xml:space="preserve" text-anchor="middle" x="647.52" y="-610.38" font-family="Arial" font-size="17.00">AccessPolicyGuard (AccessGuard)</text>
+<text xml:space="preserve" text-anchor="middle" x="647.52" y="-589.98" font-family="Arial" font-size="17.00">[Componente]</text>
+<text xml:space="preserve" text-anchor="middle" x="647.52" y="-569.58" font-family="Arial" font-size="17.00">NestJS CanActivate /</text>
+<text xml:space="preserve" text-anchor="middle" x="647.52" y="-549.18" font-family="Arial" font-size="17.00">APP_GUARD</text>
+</g>
+<!-- web&#45;&gt;access -->
+<g id="edge1" class="edge">
+<title>web&#45;&gt;access</title>
+<path fill="none" stroke="#a52a21" d="M238.6,-584.88C305.28,-584.88 407.23,-584.88 492.66,-584.88"/>
+<polygon fill="#a52a21" stroke="#a52a21" points="492.62,-587.33 499.62,-584.88 492.62,-582.43 492.62,-587.33"/>
+<text xml:space="preserve" text-anchor="middle" x="369.96" y="-607.38" font-family="Arial" font-size="13.00">Solicitudes de la API</text>
+<text xml:space="preserve" text-anchor="middle" x="369.96" y="-591.78" font-family="Arial" font-size="13.00">[HTTP interno; JSON y cookie HttpOnly]</text>
+</g>
+<!-- validation -->
+<g id="node3" class="node">
+<title>validation</title>
+<path fill="none" stroke="black" stroke-width="1.4" d="M1216.28,-634.32C1216.28,-634.32 1036.75,-634.32 1036.75,-634.32 1030.75,-634.32 1024.75,-628.32 1024.75,-622.32 1024.75,-622.32 1024.75,-547.44 1024.75,-547.44 1024.75,-541.44 1030.75,-535.44 1036.75,-535.44 1036.75,-535.44 1216.28,-535.44 1216.28,-535.44 1222.28,-535.44 1228.28,-541.44 1228.28,-547.44 1228.28,-547.44 1228.28,-622.32 1228.28,-622.32 1228.28,-628.32 1222.28,-634.32 1216.28,-634.32"/>
+<text xml:space="preserve" text-anchor="middle" x="1126.52" y="-610.38" font-family="Arial" font-size="17.00">ValidationPipe</text>
+<text xml:space="preserve" text-anchor="middle" x="1126.52" y="-589.98" font-family="Arial" font-size="17.00">[Componente]</text>
+<text xml:space="preserve" text-anchor="middle" x="1126.52" y="-569.58" font-family="Arial" font-size="17.00">NestJS / class&#45;validator</text>
+<text xml:space="preserve" text-anchor="middle" x="1126.52" y="-549.18" font-family="Arial" font-size="17.00">/ class&#45;transformer</text>
+</g>
+<!-- access&#45;&gt;validation -->
+<g id="edge2" class="edge">
+<title>access&#45;&gt;validation</title>
+<path fill="none" stroke="#a52a21" d="M793.83,-584.88C865.34,-584.88 949.96,-584.88 1015.97,-584.88"/>
+<polygon fill="#a52a21" stroke="#a52a21" points="1015.82,-587.33 1022.82,-584.88 1015.82,-582.43 1015.82,-587.33"/>
+<text xml:space="preserve" text-anchor="middle" x="908.98" y="-607.38" font-family="Arial" font-size="13.00">Autoriza antes de validar el cuerpo</text>
+<text xml:space="preserve" text-anchor="middle" x="908.98" y="-591.78" font-family="Arial" font-size="13.00">[Pipeline NestJS; contexto local]</text>
+</g>
+<!-- problems -->
+<g id="node9" class="node">
+<title>problems</title>
+<path fill="none" stroke="black" stroke-width="1.4" d="M979.17,-454.24C979.17,-454.24 795.86,-454.24 795.86,-454.24 789.86,-454.24 783.86,-448.24 783.86,-442.24 783.86,-442.24 783.86,-367.36 783.86,-367.36 783.86,-361.36 789.86,-355.36 795.86,-355.36 795.86,-355.36 979.17,-355.36 979.17,-355.36 985.17,-355.36 991.17,-361.36 991.17,-367.36 991.17,-367.36 991.17,-442.24 991.17,-442.24 991.17,-448.24 985.17,-454.24 979.17,-454.24"/>
+<text xml:space="preserve" text-anchor="middle" x="887.52" y="-430.3" font-family="Arial" font-size="17.00">ProblemDetailsFilter</text>
+<text xml:space="preserve" text-anchor="middle" x="887.52" y="-409.9" font-family="Arial" font-size="17.00">[Componente]</text>
+<text xml:space="preserve" text-anchor="middle" x="887.52" y="-389.5" font-family="Arial" font-size="17.00">NestJS ExceptionFilter /</text>
+<text xml:space="preserve" text-anchor="middle" x="887.52" y="-369.1" font-family="Arial" font-size="17.00">APP_FILTER</text>
+</g>
+<!-- access&#45;&gt;problems -->
+<g id="edge10" class="edge">
+<title>access&#45;&gt;problems</title>
+<path fill="none" stroke="#a52a21" d="M628.6,-534.96C624.51,-515.93 624.4,-494.96 636.18,-479.24 653.66,-455.92 716.68,-437.54 775.24,-425"/>
+<polygon fill="#a52a21" stroke="#a52a21" points="775.64,-427.42 781.98,-423.58 774.63,-422.62 775.64,-427.42"/>
+<text xml:space="preserve" text-anchor="middle" x="743.85" y="-498.74" font-family="Arial" font-size="13.00">Propaga denegaciones de acceso</text>
+<text xml:space="preserve" text-anchor="middle" x="743.85" y="-483.14" font-family="Arial" font-size="13.00">[Excepciones NestJS; captura global]</text>
+</g>
+<!-- controllers -->
+<g id="node4" class="node">
+<title>controllers</title>
+<path fill="none" stroke="black" stroke-width="1.4" d="M183.03,-444.04C183.03,-444.04 12,-444.04 12,-444.04 6,-444.04 0,-438.04 0,-432.04 0,-432.04 0,-377.56 0,-377.56 0,-371.56 6,-365.56 12,-365.56 12,-365.56 183.03,-365.56 183.03,-365.56 189.03,-365.56 195.03,-371.56 195.03,-377.56 195.03,-377.56 195.03,-432.04 195.03,-432.04 195.03,-438.04 189.03,-444.04 183.03,-444.04"/>
+<text xml:space="preserve" text-anchor="middle" x="97.52" y="-420.1" font-family="Arial" font-size="17.00">Controladores y DTOs</text>
+<text xml:space="preserve" text-anchor="middle" x="97.52" y="-399.7" font-family="Arial" font-size="17.00">[Componente]</text>
+<text xml:space="preserve" text-anchor="middle" x="97.52" y="-379.3" font-family="Arial" font-size="17.00">NestJS / TypeScript</text>
+</g>
+<!-- validation&#45;&gt;controllers -->
+<g id="edge3" class="edge">
+<title>validation&#45;&gt;controllers</title>
+<path fill="none" stroke="#a52a21" d="M1024.09,-565.37C978.99,-554.14 926.79,-536.74 884.61,-510.44 868.52,-500.41 872.7,-487.26 855.52,-479.24 761.35,-435.27 491.82,-465.57 388.52,-454.24 327.02,-447.5 258.76,-436.33 203.82,-426.42"/>
+<polygon fill="#a52a21" stroke="#a52a21" points="204.28,-424.01 196.96,-425.17 203.41,-428.83 204.28,-424.01"/>
+<text xml:space="preserve" text-anchor="middle" x="987.56" y="-498.74" font-family="Arial" font-size="13.00">Entrega DTO validado</text>
+<text xml:space="preserve" text-anchor="middle" x="987.56" y="-483.14" font-family="Arial" font-size="13.00">[Objetos TypeScript; memoria local]</text>
+</g>
+<!-- validation&#45;&gt;problems -->
+<g id="edge11" class="edge">
+<title>validation&#45;&gt;problems</title>
+<path fill="none" stroke="#a52a21" d="M1123.22,-534.85C1119.62,-515.46 1112.47,-494.26 1098.52,-479.24 1072.62,-451.37 1035.6,-434.07 999.77,-423.34"/>
+<polygon fill="#a52a21" stroke="#a52a21" points="1000.53,-421.01 993.12,-421.44 999.18,-425.72 1000.53,-421.01"/>
+<text xml:space="preserve" text-anchor="middle" x="1223.88" y="-498.74" font-family="Arial" font-size="13.00">Propaga errores de validación</text>
+<text xml:space="preserve" text-anchor="middle" x="1223.88" y="-483.14" font-family="Arial" font-size="13.00">[Excepciones NestJS; captura global]</text>
+</g>
+<!-- domain -->
+<g id="node5" class="node">
+<title>domain</title>
+<path fill="none" stroke="black" stroke-width="1.4" d="M570.54,-444.04C570.54,-444.04 416.49,-444.04 416.49,-444.04 410.49,-444.04 404.49,-438.04 404.49,-432.04 404.49,-432.04 404.49,-377.56 404.49,-377.56 404.49,-371.56 410.49,-365.56 416.49,-365.56 416.49,-365.56 570.54,-365.56 570.54,-365.56 576.54,-365.56 582.54,-371.56 582.54,-377.56 582.54,-377.56 582.54,-432.04 582.54,-432.04 582.54,-438.04 576.54,-444.04 570.54,-444.04"/>
+<text xml:space="preserve" text-anchor="middle" x="493.52" y="-420.1" font-family="Arial" font-size="17.00">Módulos de dominio</text>
+<text xml:space="preserve" text-anchor="middle" x="493.52" y="-399.7" font-family="Arial" font-size="17.00">[Componente]</text>
+<text xml:space="preserve" text-anchor="middle" x="493.52" y="-379.3" font-family="Arial" font-size="17.00">NestJS / servicios</text>
+</g>
+<!-- controllers&#45;&gt;domain -->
+<g id="edge4" class="edge">
+<title>controllers&#45;&gt;domain</title>
+<path fill="none" stroke="#a52a21" d="M195.66,-404.8C256.58,-404.8 334.59,-404.8 395.5,-404.8"/>
+<polygon fill="#a52a21" stroke="#a52a21" points="395.46,-407.25 402.46,-404.8 395.46,-402.35 395.46,-407.25"/>
+<text xml:space="preserve" text-anchor="middle" x="299.76" y="-427.3" font-family="Arial" font-size="13.00">Invoca casos de uso</text>
+<text xml:space="preserve" text-anchor="middle" x="299.76" y="-411.7" font-family="Arial" font-size="13.00">[Métodos TypeScript; Promise]</text>
+</g>
+<!-- ports -->
+<g id="node6" class="node">
+<title>ports</title>
+<path fill="none" stroke="black" stroke-width="1.4" d="M347.35,-258.56C347.35,-258.56 117.68,-258.56 117.68,-258.56 111.68,-258.56 105.68,-252.56 105.68,-246.56 105.68,-246.56 105.68,-171.68 105.68,-171.68 105.68,-165.68 111.68,-159.68 117.68,-159.68 117.68,-159.68 347.35,-159.68 347.35,-159.68 353.35,-159.68 359.35,-165.68 359.35,-171.68 359.35,-171.68 359.35,-246.56 359.35,-246.56 359.35,-252.56 353.35,-258.56 347.35,-258.56"/>
+<text xml:space="preserve" text-anchor="middle" x="232.52" y="-234.62" font-family="Arial" font-size="17.00">GradeSource / AgendaSource</text>
+<text xml:space="preserve" text-anchor="middle" x="232.52" y="-214.22" font-family="Arial" font-size="17.00">[Componente]</text>
+<text xml:space="preserve" text-anchor="middle" x="232.52" y="-193.82" font-family="Arial" font-size="17.00">Interfaces TypeScript /</text>
+<text xml:space="preserve" text-anchor="middle" x="232.52" y="-173.42" font-family="Arial" font-size="17.00">tokens DI</text>
+</g>
+<!-- domain&#45;&gt;ports -->
+<g id="edge5" class="edge">
+<title>domain&#45;&gt;ports</title>
+<path fill="none" stroke="#a52a21" d="M403.94,-391.63C360.91,-381.62 311.41,-363.42 277.36,-330.36 260.07,-313.57 249.38,-289.49 242.8,-267.28"/>
+<polygon fill="#a52a21" stroke="#a52a21" points="245.2,-266.75 240.97,-260.66 240.48,-268.06 245.2,-266.75"/>
+<text xml:space="preserve" text-anchor="middle" x="381.44" y="-318.66" font-family="Arial" font-size="13.00">Consulta fuentes de notas y agenda</text>
+<text xml:space="preserve" text-anchor="middle" x="381.44" y="-303.06" font-family="Arial" font-size="13.00">[Interfaces y tokens DI; llamadas</text>
+<text xml:space="preserve" text-anchor="middle" x="381.44" y="-287.46" font-family="Arial" font-size="13.00">locales]</text>
+</g>
+<!-- storage -->
+<g id="node7" class="node">
+<title>storage</title>
+<path fill="none" stroke="black" stroke-width="1.4" d="M583.76,-258.56C583.76,-258.56 403.27,-258.56 403.27,-258.56 397.27,-258.56 391.27,-252.56 391.27,-246.56 391.27,-246.56 391.27,-171.68 391.27,-171.68 391.27,-165.68 397.27,-159.68 403.27,-159.68 403.27,-159.68 583.76,-159.68 583.76,-159.68 589.76,-159.68 595.76,-165.68 595.76,-171.68 595.76,-171.68 595.76,-246.56 595.76,-246.56 595.76,-252.56 589.76,-258.56 583.76,-258.56"/>
+<text xml:space="preserve" text-anchor="middle" x="493.52" y="-234.62" font-family="Arial" font-size="17.00">FileStorageDriver</text>
+<text xml:space="preserve" text-anchor="middle" x="493.52" y="-214.22" font-family="Arial" font-size="17.00">[Componente]</text>
+<text xml:space="preserve" text-anchor="middle" x="493.52" y="-193.82" font-family="Arial" font-size="17.00">Interfaz TypeScript /</text>
+<text xml:space="preserve" text-anchor="middle" x="493.52" y="-173.42" font-family="Arial" font-size="17.00">LocalDiskStorageDriver</text>
+</g>
+<!-- domain&#45;&gt;storage -->
+<g id="edge6" class="edge">
+<title>domain&#45;&gt;storage</title>
+<path fill="none" stroke="#a52a21" d="M493.52,-365.07C493.52,-337.1 493.52,-298.87 493.52,-267.38"/>
+<polygon fill="#a52a21" stroke="#a52a21" points="495.97,-267.63 493.52,-260.63 491.07,-267.63 495.97,-267.63"/>
+<text xml:space="preserve" text-anchor="middle" x="596.11" y="-310.86" font-family="Arial" font-size="13.00">Gestiona archivos autorizados</text>
+<text xml:space="preserve" text-anchor="middle" x="596.11" y="-295.26" font-family="Arial" font-size="13.00">[put / getStream / remove; Promise]</text>
+</g>
+<!-- pool -->
+<g id="node8" class="node">
+<title>pool</title>
+<path fill="none" stroke="black" stroke-width="1.4" d="M829.74,-248.36C829.74,-248.36 665.29,-248.36 665.29,-248.36 659.29,-248.36 653.29,-242.36 653.29,-236.36 653.29,-236.36 653.29,-181.88 653.29,-181.88 653.29,-175.88 659.29,-169.88 665.29,-169.88 665.29,-169.88 829.74,-169.88 829.74,-169.88 835.74,-169.88 841.74,-175.88 841.74,-181.88 841.74,-181.88 841.74,-236.36 841.74,-236.36 841.74,-242.36 835.74,-248.36 829.74,-248.36"/>
+<text xml:space="preserve" text-anchor="middle" x="747.52" y="-224.42" font-family="Arial" font-size="17.00">Pool de PostgreSQL</text>
+<text xml:space="preserve" text-anchor="middle" x="747.52" y="-204.02" font-family="Arial" font-size="17.00">[Componente]</text>
+<text xml:space="preserve" text-anchor="middle" x="747.52" y="-183.62" font-family="Arial" font-size="17.00">pg / DatabaseService</text>
+</g>
+<!-- domain&#45;&gt;pool -->
+<g id="edge7" class="edge">
+<title>domain&#45;&gt;pool</title>
+<path fill="none" stroke="#a52a21" d="M583.03,-390.55C624.3,-380.3 671.2,-362.22 703.52,-330.36 723.29,-310.87 734.24,-281.78 740.27,-257.1"/>
+<polygon fill="#a52a21" stroke="#a52a21" points="742.63,-257.76 741.8,-250.39 737.85,-256.67 742.63,-257.76"/>
+<text xml:space="preserve" text-anchor="middle" x="843.06" y="-310.86" font-family="Arial" font-size="13.00">Ejecuta SQL y transacciones</text>
+<text xml:space="preserve" text-anchor="middle" x="843.06" y="-295.26" font-family="Arial" font-size="13.00">[pg PoolClient; parámetros separados]</text>
+</g>
+<!-- domain&#45;&gt;problems -->
+<g id="edge12" class="edge">
+<title>domain&#45;&gt;problems</title>
+<path fill="none" stroke="#a52a21" d="M582.92,-404.8C639.84,-404.8 714.05,-404.8 774.97,-404.8"/>
+<polygon fill="#a52a21" stroke="#a52a21" points="774.96,-407.25 781.96,-404.8 774.96,-402.35 774.96,-407.25"/>
+<text xml:space="preserve" text-anchor="middle" x="683.2" y="-427.3" font-family="Arial" font-size="13.00">Propaga errores del recorrido</text>
+<text xml:space="preserve" text-anchor="middle" x="683.2" y="-411.7" font-family="Arial" font-size="13.00">[Excepciones; captura global]</text>
+</g>
+<!-- files -->
+<g id="node11" class="node">
+<title>files</title>
+<path fill="none" stroke="black" stroke-width="1.4" d="M564.77,-78.48C564.77,-78.48 418.26,-78.48 418.26,-78.48 412.26,-78.48 406.26,-72.48 406.26,-66.48 406.26,-66.48 406.26,-12 406.26,-12 406.26,-6 412.26,0 418.26,0 418.26,0 564.77,0 564.77,0 570.77,0 576.77,-6 576.77,-12 576.77,-12 576.77,-66.48 576.77,-66.48 576.77,-72.48 570.77,-78.48 564.77,-78.48"/>
+<text xml:space="preserve" text-anchor="middle" x="491.52" y="-54.54" font-family="Arial" font-size="17.00">Archivos privados</text>
+<text xml:space="preserve" text-anchor="middle" x="491.52" y="-34.14" font-family="Arial" font-size="17.00">[Almacenamiento]</text>
+<text xml:space="preserve" text-anchor="middle" x="491.52" y="-13.74" font-family="Arial" font-size="17.00">Volumen /data/files</text>
+</g>
+<!-- storage&#45;&gt;files -->
+<g id="edge9" class="edge">
+<title>storage&#45;&gt;files</title>
+<path fill="none" stroke="#a52a21" d="M492.93,-159.11C492.66,-136.54 492.35,-109.87 492.08,-87.52"/>
+<polygon fill="#a52a21" stroke="#a52a21" points="494.53,-87.66 492,-80.69 489.63,-87.72 494.53,-87.66"/>
+<text xml:space="preserve" text-anchor="middle" x="603.18" y="-122.98" font-family="Arial" font-size="13.00">Persiste y recupera contenido</text>
+<text xml:space="preserve" text-anchor="middle" x="603.18" y="-107.38" font-family="Arial" font-size="13.00">[E/S del sistema de archivos; streams]</text>
+</g>
+<!-- db -->
+<g id="node10" class="node">
+<title>db</title>
+<path fill="none" stroke="black" stroke-width="1.4" d="M818.51,-78.48C818.51,-78.48 680.52,-78.48 680.52,-78.48 674.52,-78.48 668.52,-72.48 668.52,-66.48 668.52,-66.48 668.52,-12 668.52,-12 668.52,-6 674.52,0 680.52,0 680.52,0 818.51,0 818.51,0 824.51,0 830.51,-6 830.51,-12 830.51,-12 830.51,-66.48 830.51,-66.48 830.51,-72.48 824.51,-78.48 818.51,-78.48"/>
+<text xml:space="preserve" text-anchor="middle" x="749.52" y="-54.54" font-family="Arial" font-size="17.00">PostgreSQL</text>
+<text xml:space="preserve" text-anchor="middle" x="749.52" y="-34.14" font-family="Arial" font-size="17.00">[Almacenamiento]</text>
+<text xml:space="preserve" text-anchor="middle" x="749.52" y="-13.74" font-family="Arial" font-size="17.00">PostgreSQL 18</text>
+</g>
+<!-- pool&#45;&gt;db -->
+<g id="edge8" class="edge">
+<title>pool&#45;&gt;db</title>
+<path fill="none" stroke="#a52a21" d="M747.98,-169.18C748.27,-144.82 748.65,-113.27 748.95,-87.47"/>
+<polygon fill="#a52a21" stroke="#a52a21" points="751.4,-87.51 749.04,-80.48 746.5,-87.45 751.4,-87.51"/>
+<text xml:space="preserve" text-anchor="middle" x="848.11" y="-122.98" font-family="Arial" font-size="13.00">Lee y escribe con rol limitado</text>
+<text xml:space="preserve" text-anchor="middle" x="848.11" y="-107.38" font-family="Arial" font-size="13.00">[Protocolo PostgreSQL TCP 5432]</text>
+</g>
+<!-- problems&#45;&gt;web -->
+<g id="edge13" class="edge">
+<title>problems&#45;&gt;web</title>
+<path fill="none" stroke="#a52a21" d="M783.27,-423.85C728.35,-433.21 659.84,-444.66 598.52,-454.24 521.95,-466.2 500.76,-459 425.95,-479.24 363.84,-496.05 296.56,-523.61 246.21,-546.23"/>
+<polygon fill="#a52a21" stroke="#a52a21" points="245.35,-543.94 239.98,-549.05 247.36,-548.4 245.35,-543.94"/>
+<text xml:space="preserve" text-anchor="middle" x="522.23" y="-498.74" font-family="Arial" font-size="13.00">Devuelve la respuesta de error</text>
+<text xml:space="preserve" text-anchor="middle" x="522.23" y="-483.14" font-family="Arial" font-size="13.00">[HTTP; application/problem+json]</text>
+</g>
+</g>
+</svg>
+
+</details>
+
+| Componente                 | Evidencia real en el código                                                                                                                                                                           |
+| -------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Autorización               | `apps/api/src/modules/identity/access.guard.ts`; `apps/api/src/modules/identity/identity.module.ts`.                                                                                                  |
+| Filtro y contrato de error | `apps/api/src/config/problem-details.filter.ts`; `apps/api/src/config/problem-details.ts`; registro `APP_FILTER` en `apps/api/src/app.module.ts`.                                                     |
+| Validación y DTOs          | `apps/api/src/config/validation.ts`; registro `APP_PIPE` en `apps/api/src/app.module.ts`; `login.dto.ts`, `assignment.dto.ts`, `submission.dto.ts`, `course.dto.ts` y `roster.dto.ts` en sus módulos. |
+| Dominio y puertos          | `apps/api/src/modules/assignments/assignments.module.ts`; `apps/api/src/contracts/grade-source.ts`; `apps/api/src/contracts/agenda-source.ts`; consumidores en GradebookService y CalendarService.    |
+| Archivos y base            | `apps/api/src/modules/files/storage.driver.ts`; `apps/api/src/modules/files/files.module.ts`; `apps/api/src/infrastructure/database/database.service.ts`.                                             |
+
+El SVG vectorial se incluye dentro de este mismo Markdown, además de incorporarse al PDF, para mantener la entrega limitada a los dos archivos solicitados.
+
 ### Arquitectura limpia (hexagonal) y principios SOLID
 
 La implementación presenta **separación modular y puertos concretos**, no una arquitectura hexagonal pura en todos sus módulos. Varios servicios usan NestJS y SQL directamente. Los ejemplos siguientes describen lo que existe en el código, con sus límites:
 
-| Principio o concepto                          | Ejemplo real y ruta                                                                                                                                                                                                                                                      | Qué demuestra y qué no demuestra                                                                                                                                                                                                                                                                 |
-| --------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| SRP: responsabilidades por dominio            | `apps/api/src/modules/assignments/assignments.module.ts`, `apps/api/src/modules/quizzes/quizzes.module.ts`, `apps/api/src/modules/files/files.module.ts`                                                                                                                 | Los módulos reúnen controladores y proveedores de tareas, cuestionarios y archivos respectivamente. NestJS organiza responsabilidades; no prueba que cada clase tenga una única razón de cambio.                                                                                                 |
-| Puertos de lectura y DIP                      | `apps/api/src/contracts/grade-source.ts`: `GradeSource`, `GRADE_SOURCE`; `apps/api/src/contracts/agenda-source.ts`: `AgendaSource`, `AGENDA_SOURCE`                                                                                                                      | Definen operaciones y tipos para consultar notas y agenda sin acoplar el contrato a la tabla concreta de tareas. No todos los archivos de contracts son puertos: `rich-text.ts` contiene validación y sanitización.                                                                              |
-| Adaptadores e inyección de puertos            | `apps/api/src/modules/assignments/assignments.module.ts` registra `AssignmentGradesSource` y `AssignmentAgendaSource` con `useExisting`; `apps/api/src/modules/gradebook/gradebook.service.ts` y `apps/api/src/modules/calendar/calendar.service.ts` consumen los tokens | Hay inversión de dependencias para las fuentes de tareas. Los consumidores aún inyectan `QuizGradesSource` y `QuizAgendaSource` como clases concretas: el desacoplamiento es parcial.                                                                                                            |
-| DIP y OCP en almacenamiento                   | `apps/api/src/modules/files/storage.driver.ts`: `FileStorageDriver`, `FILE_STORAGE_DRIVER`, `LocalDiskStorageDriver`; `apps/api/src/modules/files/files.service.ts`; `apps/api/src/modules/files/files.module.ts`                                                        | FilesService recibe el contrato mediante un token; FilesModule enlaza el driver de disco. Un adaptador S3 podría implementar put/getStream/remove y sustituirse en la composición. S3 no está implementado.                                                                                      |
-| ISP: contratos pequeños                       | `apps/api/src/contracts/agenda-source.ts`, `apps/api/src/contracts/grade-source.ts`, `apps/api/src/modules/files/storage.driver.ts`                                                                                                                                      | La agenda pide upcoming; notas pide items/entries; almacenamiento pide put/getStream/remove. Los consumidores no necesitan una interfaz única con todas las operaciones del LMS.                                                                                                                 |
-| LSP: sustitución como obligación del contrato | `apps/api/src/modules/files/storage.driver.ts`                                                                                                                                                                                                                           | LocalDiskStorageDriver implementa el contrato. Otro driver debe preservar las promesas de esas operaciones; con un solo adaptador implementado no se afirma una prueba de sustitución entre varios proveedores.                                                                                  |
-| SRP y autorización por defecto denegada       | `apps/api/src/modules/identity/access.guard.ts`: **AccessGuard**; `apps/api/src/modules/identity/access.policy.ts`; registro APP_GUARD en `apps/api/src/modules/identity/identity.module.ts`                                                                             | El guard lee la política, rechaza handlers sin política, verifica origen de mutaciones, sesión y permiso, y entrega el principal al recorrido. El nombre AccessPolicyGuard del diagrama anterior no existe como clase en esta revisión. La autorización por objeto se completa en los servicios. |
-| Límite de la separación hexagonal             | `apps/api/src/modules/courses/courses.service.ts`, `apps/api/src/infrastructure/database/database.service.ts`                                                                                                                                                            | withCourseAccess y el pool centralizan autorización y transacciones, pero los servicios de aplicación conocen SQL y tipos de pg; no hay un repositorio abstracto independiente para todo el dominio.                                                                                             |
+| Principio o concepto                          | Ejemplo real y ruta                                                                                                                                                                                                                                                      | Qué demuestra y qué no demuestra                                                                                                                                                                                                                                                                   |
+| --------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| SRP: responsabilidades por dominio            | `apps/api/src/modules/assignments/assignments.module.ts`, `apps/api/src/modules/quizzes/quizzes.module.ts`, `apps/api/src/modules/files/files.module.ts`                                                                                                                 | Los módulos reúnen controladores y proveedores de tareas, cuestionarios y archivos respectivamente. NestJS organiza responsabilidades; no prueba que cada clase tenga una única razón de cambio.                                                                                                   |
+| Puertos de lectura y DIP                      | `apps/api/src/contracts/grade-source.ts`: `GradeSource`, `GRADE_SOURCE`; `apps/api/src/contracts/agenda-source.ts`: `AgendaSource`, `AGENDA_SOURCE`                                                                                                                      | Definen operaciones y tipos para consultar notas y agenda sin acoplar el contrato a la tabla concreta de tareas. No todos los archivos de contracts son puertos: `rich-text.ts` contiene validación y sanitización.                                                                                |
+| Adaptadores e inyección de puertos            | `apps/api/src/modules/assignments/assignments.module.ts` registra `AssignmentGradesSource` y `AssignmentAgendaSource` con `useExisting`; `apps/api/src/modules/gradebook/gradebook.service.ts` y `apps/api/src/modules/calendar/calendar.service.ts` consumen los tokens | Hay inversión de dependencias para las fuentes de tareas. Los consumidores aún inyectan `QuizGradesSource` y `QuizAgendaSource` como clases concretas: el desacoplamiento es parcial.                                                                                                              |
+| DIP y OCP en almacenamiento                   | `apps/api/src/modules/files/storage.driver.ts`: `FileStorageDriver`, `FILE_STORAGE_DRIVER`, `LocalDiskStorageDriver`; `apps/api/src/modules/files/files.service.ts`; `apps/api/src/modules/files/files.module.ts`                                                        | FilesService recibe el contrato mediante un token; FilesModule enlaza el driver de disco. Un adaptador S3 podría implementar put/getStream/remove y sustituirse en la composición. S3 no está implementado.                                                                                        |
+| ISP: contratos pequeños                       | `apps/api/src/contracts/agenda-source.ts`, `apps/api/src/contracts/grade-source.ts`, `apps/api/src/modules/files/storage.driver.ts`                                                                                                                                      | La agenda pide upcoming; notas pide items/entries; almacenamiento pide put/getStream/remove. Los consumidores no necesitan una interfaz única con todas las operaciones del LMS.                                                                                                                   |
+| LSP: sustitución como obligación del contrato | `apps/api/src/modules/files/storage.driver.ts`                                                                                                                                                                                                                           | LocalDiskStorageDriver implementa el contrato. Otro driver debe preservar las promesas de esas operaciones; con un solo adaptador implementado no se afirma una prueba de sustitución entre varios proveedores.                                                                                    |
+| SRP y autorización por defecto denegada       | `apps/api/src/modules/identity/access.guard.ts`: **AccessGuard**; `apps/api/src/modules/identity/access.policy.ts`; registro APP_GUARD en `apps/api/src/modules/identity/identity.module.ts`                                                                             | El guard lee la política, rechaza handlers sin política, verifica origen de mutaciones, sesión y permiso, y entrega el principal al recorrido. AccessPolicyGuard es la etiqueta funcional del C4; el nombre de clase real es AccessGuard. La autorización por objeto se completa en los servicios. |
+| Límite de la separación hexagonal             | `apps/api/src/modules/courses/courses.service.ts`, `apps/api/src/infrastructure/database/database.service.ts`                                                                                                                                                            | withCourseAccess y el pool centralizan autorización y transacciones, pero los servicios de aplicación conocen SQL y tipos de pg; no hay un repositorio abstracto independiente para todo el dominio.                                                                                               |
 
 ### Decisiones de arquitectura (ADR)
 
@@ -547,7 +805,7 @@ Todas las rutas están montadas bajo el prefijo global `/api/v1` definido en `ap
 
 ### Controles implementados y verificados
 
-- **Política por defecto denegada:** `AccessPolicyGuard` rechaza cualquier ruta sin permiso o anotación `@PublicRoute()`.
+- **Política por defecto denegada:** `AccessGuard` (etiqueta funcional AccessPolicyGuard en C4) rechaza cualquier ruta sin permiso o anotación `@PublicRoute()`.
 - **Autenticación y sesiones:** contraseñas con `scrypt` y sal aleatoria; sesiones opacas de 8 horas guardadas solo como hash SHA-256 en PostgreSQL; cookie `HttpOnly`, `SameSite=Lax` (con `Secure` y prefijo `__Host-` en producción); cuotas persistentes de intentos fallidos por correo e IP.
 - **Protección CSRF y cabeceras:** mutaciones privadas validan `Origin === WEB_ORIGIN` y `X-Auluniva-Client`; middleware de API fija `Cache-Control: no-store`, `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY` y `Referrer-Policy: no-referrer`.
 - **Autorización por objeto y concurrencia:** cada operación crítica revalida sesión, cuenta activa y concesión tras el bloqueo transaccional en PostgreSQL (`withCourseAccess` / bloqueos asesores), evitando escaladas, IDOR y carreras entre revocación y escritura.
@@ -555,60 +813,96 @@ Todas las rutas están montadas bajo el prefijo global `/api/v1` definido en `ap
 - **Mínimo privilegio en PostgreSQL:** la API opera con el rol `auluniva_app` sin privilegios de superusuario ni `DDL`; las migraciones usan `auluniva_owner` mediante `.env.migration` separado.
 - **Integridad de entregas y calificaciones:** triggers SQL impiden alterar entregas enviadas; las calificaciones son revisiones de solo anexado con motivo, autor y fecha; las respuestas de cuestionarios no exponen claves de corrección antes de la política configurada.
 
-### Límites conocidos y controles pendientes antes de producción pública
+### Calidad y controles verificados en main
 
-- **Pendiente:** despliegue bajo HTTPS con proxy confiable explícito y revisión de cuotas por IP real.
-- **Pendiente:** MFA para cuentas privilegiadas, recuperación y cambio de contraseña por usuario, verificación de correo electrónico.
-- **Pendiente:** CSP estricta completa para scripts, auditoría consultable desde interfaz, política de retención/exportación de datos y aislamiento multi-institución (RLS / resolvedor multi-tenant).
+- **RFC 7807:** ProblemDetailsFilter responde `application/problem+json` con `type`, `title`, `status`, `detail` e `instance` cuando corresponde. Conserva `message`, `errorCode`, `statusCode` y `error` para la compatibilidad web. La instancia usa la plantilla de ruta, no un identificador privado; las rutas ajenas a `/api/v1` mantienen el 404 HTML de Express.
+- **DTOs estrictos:** login, creación/edición de tareas, borrador/envío de entregas, creación de cursos e importación de estudiantes usan `ValidationPipe` con `whitelist`, `forbidNonWhitelisted` y `transform`. Se conserva la validación de dominio; los demás endpoints, incluida la importación de docentes y asignaturas, siguen con validación manual.
+- **CORS:** se permite únicamente `WEB_ORIGIN` con credenciales. CORS no sustituye las comprobaciones de origen, cabecera propia, sesión ni permisos; la web continúa usando el mismo origen. Evidencia: `apps/api/src/config/cors.ts` y `apps/api/src/main.ts`.
+- **Redes Compose:** `edge` conecta Caddy, web y API; `backend` conecta API, migrate y PostgreSQL. En la prueba local web no resuelve postgres, mientras API sí. La separación de redes complementa la autorización; no demuestra que los contenedores sean invulnerables.
 
----
+Estos controles y las cifras de cobertura corresponden a la revisión local de [calidad-api.md](calidad-api.md), que declara expresamente que los cambios de esa ronda no están desplegados. No se atribuyen automáticamente al servidor público.
 
-## 7. Pruebas
+### Alcance y evolución
 
-El repositorio ejecuta pruebas automatizadas con el corredor nativo `node --test` y verificación estática con TypeScript y ESLint.
-
-### Comandos principales (desde la raíz del repositorio)
-
-En Windows PowerShell usar `pnpm.cmd`; en Linux usar `pnpm`.
-
-| Comando                                                                                                                                                                                                                                                                                                                      | Qué verifica                                                                                                                               |
-| ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
-| `pnpm typecheck`                                                                                                                                                                                                                                                                                                             | Compilación estricta de tipos en `apps/api`, `apps/web` y paquetes.                                                                        |
-| `pnpm lint`                                                                                                                                                                                                                                                                                                                  | Reglas ESLint con `--max-warnings 0`.                                                                                                      |
-| `pnpm test:base`                                                                                                                                                                                                                                                                                                             | `session-store`, catálogos `i18n-features` y validación de `course-code` (10 casos).                                                       |
-| `pnpm test:i18n`                                                                                                                                                                                                                                                                                                             | Negociación de idioma, parámetros y formateo de fechas `es`/`en` (4 casos).                                                                |
-| `pnpm test:apertura`                                                                                                                                                                                                                                                                                                         | Tokens derivados de `apertura-3.css`, seguridad de movimiento y helpers visuales (4 casos).                                                |
-| `pnpm test:aula`                                                                                                                                                                                                                                                                                                             | Autoguardado de borradores, confirmación de envío y accesibilidad de controles (10 casos).                                                 |
-| `pnpm test:files`                                                                                                                                                                                                                                                                                                            | _Magic bytes_, límite 25 MB, bloqueo de descarga de borradores/no vinculados y congelamiento de adjuntos (8 casos).                        |
-| `pnpm test:quizzes`                                                                                                                                                                                                                                                                                                          | Autocorrección de los 6 tipos, agregación de intentos, cierre de tiempo, no fuga de claves y permisos (6 casos).                           |
-| `pnpm test:gradebook`                                                                                                                                                                                                                                                                                                        | Ponderación por categorías, CSV en español (BOM + `;`) y permisos de exportación (3 casos).                                                |
-| `pnpm test:forums`                                                                                                                                                                                                                                                                                                           | Permisos de creación/moderación, foro de anuncios solo lectura y temas cerrados (4 casos).                                                 |
-| `pnpm test:notifications`                                                                                                                                                                                                                                                                                                    | Aislamiento por usuario, `unreadCount`, `404` cruzado y deduplicación (3 casos).                                                           |
-| `pnpm test:institution`, `test:identity`, `test:organization`, `test:courses`, `test:appearance`, `test:responsibilities`, `test:teachers`, `test:subjects`, `test:academics`, `test:group-members`, `test:teaching`, `test:announcements`, `test:assignments`, `test:students`, `test:course-structure`, `test:submissions` | Suites de integración de API contra bases PostgreSQL temporales aisladas (requieren Docker/PostgreSQL activo y `apps/api/.env.migration`). |
-| `pnpm test`                                                                                                                                                                                                                                                                                                                  | Comprobación E2E de disponibilidad (`tests/e2e/readiness.test.mjs`, requiere web y API en ejecución).                                      |
+El cambio de contraseña y la recuperación administrada están implementados en `apps/api/src/modules/identity/password.service.ts`. MFA, recuperación por correo, verificación de correo, un driver S3, auditoría consultable, retención institucional y multitenancy completo son evoluciones fuera del alcance verificado. La cobertura no acredita su implementación ni elimina la necesidad de revisar copias de seguridad y configuración operativa.
 
 ---
 
-## 8. Despliegue
+## 7. Pruebas, cobertura y rendimiento medidos
 
-Auluniva está empaquetado para despliegue en contenedores sin acoplarse a un proveedor específico:
+### 7.1 Calidad de API
 
-- **Imágenes multi-etapa livianas y sin secretos (`.dockerignore`):**
-  - `apps/api/Dockerfile`: basado en `node:24-alpine`, con etapa `migrator` (aplica migraciones antes de arrancar la API) y etapa `runner` (~192 MB) con dependencias solo de producción y usuario no root (`node`).
-  - `apps/web/Dockerfile`: basado en `node:24-alpine`, Next.js 16 en modo `output: 'standalone'` (~216 MB), usuario no root (`node`) y `API_INTERNAL_URL=http://api:3001`.
-- **Orquestación (`compose.prod.yaml`):**
-  - `postgres` (`postgres:18.4-alpine`): volumen persistente `postgres_prod_data`, inicialización del rol `auluniva_app` (`001-app-role.sh`) y healthcheck `pg_isready`.
-  - `migrate`: depende de `postgres` (`service_healthy`), ejecuta `node apps/api/scripts/migrate.mjs` y finaliza antes de levantar `api`.
-  - `api`: depende de `postgres` (`service_healthy`) y `migrate` (`service_completed_successfully`), monta el volumen persistente `files_prod_data` en `FILE_STORAGE_DIR=/data/files`, exige `WEB_ORIGIN` en `https://` cuando `NODE_ENV=production` y expone healthcheck sobre `/api/v1/health/ready`.
-  - `web`: depende de `api` (`service_healthy`), enlaza por defecto a `127.0.0.1:3000` listo para situarse detrás de un proxy inverso TLS (Nginx, Caddy, Traefik o balanceador gestionado) y expone healthcheck sobre `/`.
-- **Plantillas de entorno sin secretos:** `.env.production.example`, `apps/api/.env.production.example` y `apps/web/.env.production.example`.
-- **Verificación local real:** probado con `docker compose -f compose.prod.yaml up --build -d --wait`, ejecución automática de migraciones, healthchecks en verde (`200` en `/api/v1/health/ready`), usuario `node` en ambos contenedores, siembra demo y acceso completo con la cuenta estudiantil.
+Resultados locales del 28 de noviembre de 2026, registrados en [calidad-api.md](calidad-api.md), sobre la revisión de calidad con main integrado. Esta ronda documental reproduce la evidencia; no vuelve a ejecutar las suites ni la carga.
 
-### Pendientes específicos del proveedor de infraestructura
+| Indicador                                   | Resultado real                                                             |
+| ------------------------------------------- | -------------------------------------------------------------------------- |
+| Suites de API bajo c8, ejecutadas una a una | **361 de 361 pruebas**                                                     |
+| Cobertura de líneas                         | **93,08 %**: 12.846 de 13.801 líneas, 127 archivos de src, sin exclusiones |
+| Cobertura de ramas                          | **88,01 %**                                                                |
+| Cobertura de funciones                      | **95,58 %**                                                                |
+| test:unit                                   | 206 de 206                                                                 |
+| test:integration                            | 11 de 11                                                                   |
+| Lint y comprobación de tipos                | Correctos en la ejecución documentada                                      |
 
-- **Pendiente:** elección de proveedor/servidor y terminación TLS/HTTPS con certificado válido (`WEB_ORIGIN=https://...`).
-- **Pendiente:** driver S3/GCS sobre `FileStorageDriver` (en contenedor opera `LocalDiskStorageDriver` sobre el volumen persistente `files_prod_data`).
-- **Pendiente:** respaldos cifrados automatizados de `postgres_prod_data`, monitoreo/alertas, pipeline CI/CD y datos del operador legal en `/terminos` y `/privacidad`.
+Los conjuntos unitario, de integración y de cobertura se solapan: no se suman para presentar un total mayor. La cobertura V8 cuenta importaciones y declaraciones al cargar módulos; por eso debe leerse junto a ramas y funciones. El informe identifica menor cobertura en `main.ts` (0 % en esa captura), `calendar.service.ts` (28,71 %), `quiz-agenda.source.ts` (40 %) y `calendar.controller.ts` (60 %). CI tiene preparado el artefacto `cobertura-api`, pero el informe no acredita una ejecución del paso de cobertura en GitHub.
+
+### 7.2 Latencias por ruta
+
+Fuente: [rendimiento.md](rendimiento.md). Medición del **28 de noviembre de 2026, 05:31:21 UTC (01:31:21 de La Paz)**. Generador y servidor en el mismo equipo: Windows 10.0.26300 x64, Node 24.21.0, Ryzen 5 8500G, 12 CPU lógicas y 31,1 GiB de RAM. Destino `http://127.0.0.1:3400`; **20 conexiones, 15 s por ruta**, HTTP/1.1, pipelining 1 y una sesión estudiantil demo compartida.
+
+| Ruta                     | p50 ms | p95 ms | p99 ms |   req/s | Respuestas |
+| ------------------------ | -----: | -----: | -----: | ------: | ---------: |
+| /api/v1/health/ready     |   8.58 |  14.11 |  21.17 | 2219.87 |      33290 |
+| /                        |  62.47 |  95.88 | 154.08 |  297.34 |       4460 |
+| /api/v1/courses          |  88.09 | 109.75 | 123.08 |  222.00 |       3330 |
+| /aula                    |  52.71 |  80.29 | 119.30 |  359.47 |       5392 |
+| /api/v1/courses/overview | 120.19 | 157.83 | 181.99 |  160.67 |       2410 |
+
+**Conclusión RNF-07:** cumple en este ensayo local: p95 de salud **14,11 ms** y de cursos **109,75 ms**, ambos inferiores a 200 ms. Todas las rutas terminaron sin errores de conexión, timeouts ni respuestas distintas de HTTP 200. No se extrapola esta conclusión a un número distinto de estudiantes o al VPS público.
+
+La pila aislada `auluniva-perf` usó Docker Desktop e imágenes de producción, sin Caddy ni TLS. La API se ejecutó con `NODE_ENV=development` para aceptar HTTP local; la web, en producción. La semilla tenía seis estudiantes y tres cursos; otras aplicaciones del equipo permanecieron abiertas. Se hizo una petición previa por ruta, sin calentamiento sostenido. Los percentiles son observados, con resolución de 0,01 ms y rango más próximo. `/aula` mide HTML, no ejecución de JavaScript; `/api/v1/courses/overview` mide además los datos del inicio. No se midieron usuarios distintos ni escrituras concurrentes.
+
+### 7.3 Reproducción
+
+Con la pila local y su entorno privado preparados según el informe:
+
+```powershell
+pnpm.cmd lint
+pnpm.cmd typecheck
+pnpm.cmd test:unit
+pnpm.cmd test:integration
+pnpm.cmd test:coverage
+pnpm.cmd perf:check http://127.0.0.1:3400 --connections 20 --duration 15
+```
+
+La cobertura necesita PostgreSQL local y el propietario en `apps/api/.env.migration`; el informe navegable se genera en `apps/api/coverage/lcov-report/index.html`. El comando de rendimiento reemplaza su informe: conservar las condiciones de medición junto a las cifras al repetirlo. Las historias Gherkin son criterios de aceptación documentados, no 24 pruebas adicionales ejecutadas.
+
+---
+
+## 8. Despliegue publicado y separación de versiones
+
+**Auluniva está publicado en [https://auluniva.org](https://auluniva.org)** desde el 27 de noviembre de 2026, con HTTPS, HSTS y [Swagger público](https://auluniva.org/api/docs). La evidencia operativa es la sección 6 de [despliegue-auluniva-org.md](despliegue-auluniva-org.md); este documento reproduce el registro y no presenta una nueva comprobación remota como ejecutada.
+
+| Aspecto                               | Estado registrado                                                                                                                                             |
+| ------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Sitio                                 | VPS Ubuntu, despliegue Docker con Caddy y certificados Let's Encrypt para auluniva.org y www                                                                  |
+| HTTPS y redirecciones                 | HTTP a HTTPS con 308; www al dominio principal con 301, conservando la ruta                                                                                   |
+| HSTS observado en el servidor         | `Strict-Transport-Security: max-age=31536000`, sin includeSubDomains ni preload                                                                               |
+| HSTS del código de main               | El Caddyfile usa `max-age=15552000; includeSubDomains`; el registro indica que ese cambio todavía no está en el servidor                                      |
+| Swagger                               | `/api/docs` y OpenAPI disponibles; 139 operaciones registradas en el despliegue descrito, con `SWAGGER_ENABLED=true`                                          |
+| Autenticación                         | `WEB_ORIGIN=https://auluniva.org`, `TRUST_PROXY=true`; sesión Secure/HttpOnly y cuentas privilegiadas no publicadas en portada                                |
+| Revisión del servidor                 | `a29a170`, según `/opt/auluniva/REVISION` en el registro operativo                                                                                            |
+| Calidad y rendimiento de esta entrega | Revisados en main `d939c04`, con las pruebas y medición **locales** de las secciones 6 y 7; el informe de calidad señala que sus cambios no se han desplegado |
+
+### Contenedores y redes en main
+
+Las imágenes multi-etapa de web y API ejecutan como usuario `node`. Next.js usa salida standalone; NestJS aplica reglas y PostgreSQL conserva los datos. `migrate` usa el propietario y debe finalizar correctamente antes de arrancar API; el rol API conserva permisos limitados. PostgreSQL y los archivos usan volúmenes persistentes, no un directorio público.
+
+En la composición actual, **edge = Caddy, web, API** y **backend = API, migrate, PostgreSQL**. API es el único servicio de ejecución presente en ambas redes; migrate solo requiere backend. Web no resuelve el servicio PostgreSQL en la comprobación local documentada. No se añade `internal: true` ni se afirma un aislamiento distinto del declarado en los Compose. Actualizar el VPS con esas redes recreará contenedores: conservar volúmenes y revisar la operación antes de aplicarla.
+
+### Límites operativos
+
+La publicación del sitio no equivale a verificar todas las tareas de operación. El registro distingue pruebas locales de actualización, vuelta atrás y restauración de las realizadas en el servidor. El driver de archivos implementado es LocalDiskStorageDriver; S3/GCS es una evolución. La política de respaldos, monitoreo, configuración legal y privilegios debe mantenerse por el operador; no se declara completada por las cifras de cobertura ni por el certificado HTTPS.
 
 ---
 
@@ -680,13 +974,13 @@ La cuenta administradora centraliza la configuración institucional:
 
 ### Conclusiones
 
-- La separación estricta entre `apps/web`, `apps/api` y PostgreSQL con privilegios mínimos permitió crecer por incrementos verificables (hasta 31 migraciones y 21 módulos de backend) sin romper la seguridad ni la trazabilidad de datos académicos.
+- La separación estricta entre `apps/web`, `apps/api` y PostgreSQL con privilegios mínimos permitió crecer por incrementos verificables con autorización explícita y trazabilidad transaccional de los datos académicos.
 - El lenguaje visual _Apertura viva 3.0_ unificó el LMS estudiantil y las pantallas operativas con la identidad de la portada pública, manteniendo lienzo blanco, tipografía fluida, objetos volumétricos por tipo de actividad y compatibilidad móvil a 375 px.
 - La verificación combinada (pruebas automatizadas con `node --test` + recorridos reales en navegador con datos demo) detectó y corrigió defectos concretos antes de cada integración.
 
 ### Trabajo futuro
 
 1. **Editor enriquecido en foros:** integrar el editor de contenido enriquecido compartido una vez consolidado en `main`.
-2. **Despliegue productivo y almacenamiento en la nube:** empaquetado Docker/CI, HTTPS en producción, driver S3 para `FileStorageDriver` y respaldos cifrados verificados.
+2. **Evolución operativa:** desplegar por separado los cambios locales de calidad ya verificados, ampliar el driver de archivos a S3 y mantener ensayos de restauración; el sitio HTTPS con HSTS y Swagger ya está publicado.
 3. **Seguridad avanzada de cuentas:** MFA para administración/docencia, recuperación y cambio de contraseña por correo y consola consultable de auditoría.
 4. **Evolución multi-institución:** reemplazar el resolvedor singleton de `installation_settings` por contexto multi-tenant con aislamiento completo y pruebas de cruce entre instituciones.
