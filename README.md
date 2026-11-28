@@ -106,7 +106,7 @@ La web usa `/api/v1` en el mismo origen. Next.js reenvía a `API_INTERNAL_URL`; 
 - **Estrategia de ramas y commits (Git Flow):** [CONTRIBUTING.md](CONTRIBUTING.md)
 - **Notas de la versión 1.0.0:** [docs/releases/v1.0.0.md](docs/releases/v1.0.0.md)
 - **Demostración funcional:** en vivo durante la evaluación ([guion de demostración](docs/entrega/guion-demo.md)) o sobre [auluniva.org](https://auluniva.org).
-- **Video demo:** (enlace)
+- **Video demo (6:23):** [youtu.be/eSWNMFavWtQ](https://youtu.be/eSWNMFavWtQ)
 
 ### Levantar todo con Docker Compose
 
