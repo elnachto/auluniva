@@ -98,6 +98,29 @@ La web usa `/api/v1` en el mismo origen. Next.js reenvía a `API_INTERNAL_URL`; 
 | Docker Compose                  | Servicios reproducibles, migración previa y volúmenes persistentes.     |
 | node:test, ESLint y Prettier    | Pruebas de contratos y permisos, comprobación estática y formato común. |
 
+## Evaluación
+
+- **Matriz de rúbrica y evidencias:** [docs/entrega/rubrica.md](docs/entrega/rubrica.md)
+- **Estrategia de ramas y commits (Git Flow):** [CONTRIBUTING.md](CONTRIBUTING.md)
+- **Demostración funcional:** en vivo durante la evaluación ([guion de demostración](docs/entrega/guion-demo.md)) o sobre [auluniva.org](https://auluniva.org).
+
+### Levantar todo con Docker Compose
+
+Copia `.env.production.example` a `.env.production`, reemplaza las contraseñas (con `POSTGRES_DB=auluniva_demo`, `NODE_ENV=development` y `WEB_ORIGIN=http://127.0.0.1:3000` para prueba HTTP local) y ejecuta:
+
+```bash
+docker compose -f compose.prod.yaml --env-file .env.production up --build -d --wait
+docker compose -f compose.prod.yaml --env-file .env.production run --rm migrate node apps/api/scripts/seed-demo.mjs
+```
+
+### Cuenta demo de estudiante
+
+| Rol | Correo | Contraseña |
+| --- | --- | --- |
+| Estudiante | `ana.quispe@demo.auluniva.test` | `EstudianteDemo2026!` |
+
+Las credenciales administrativas y docentes de evaluación se gestionan de forma separada y no se publican en este archivo.
+
 ## Inicio rápido
 
 ### Docker: imágenes de producción, prueba HTTP local
@@ -166,13 +189,11 @@ En Windows, los tres últimos comandos también se pueden ejecutar con `pnpm.cmd
 
 **Exclusivas de una demostración con datos ficticios. Son públicas; no usarlas con información real.** El sembrado es idempotente y no es una herramienta para borrar o restablecer cambios de visitantes.
 
-| Rol            | Correo                          | Contraseña                 |
-| -------------- | ------------------------------- | -------------------------- |
-| Estudiante     | `ana.quispe@demo.auluniva.test` | `EstudianteDemo2026!`      |
-| Docente        | `docente@demo.auluniva.test`    | `DocenteDemo2026!Auluniva` |
-| Administración | `admin@demo.auluniva.test`      | `AdminDemo2026!Auluniva`   |
+| Rol        | Correo                          | Contraseña            |
+| ---------- | ------------------------------- | --------------------- |
+| Estudiante | `ana.quispe@demo.auluniva.test` | `EstudianteDemo2026!` |
 
-[Las seis cuentas estudiantiles y contenido sembrado](docs/sprint/cuentas-demo.md).
+Las cuentas de docencia y administración se entregan aparte durante la evaluación. [Detalle del contenido sembrado](docs/sprint/cuentas-demo.md).
 
 ### Verificar la demo
 
