@@ -284,40 +284,5 @@ It provides separate student, teacher and administration workflows, in Spanish a
 Assignments include autosaved drafts, final submission receipts and keyboard-assisted grading.
 Quizzes, course materials, weighted grades, forums, calendars and in-app notifications are implemented.
 Each installation serves one institution with explicit server-side course permissions.
-Docker deployment, API documentation and demo data are included; publication at auluniva.org is prepared but not yet verified.
-The source code is licensed under GPL-3.0-or-later.- `apps/`
-
-- `web/`: interfaz Next.js y componentes Apertura.
-- `api/`: API NestJS, pruebas, migraciones y datos demo.
-- `packages/`: apariencia y horarios compartidos.
-- `infrastructure/`: inicialización del rol PostgreSQL.
-- `deploy/`: Caddy y preparación del VPS.
-- `tests/`: comprobaciones de disponibilidad y entrega.
-- `docs/`: documentación académica, diseño, decisiones e historial.
-
-## Hoja de ruta
-
-Pendiente: recuperación de contraseña por correo, 2FA, driver S3, operación multi-institución y actividades de programación con autocorrección. Tampoco hay migración completa desde Moodle ni envío de notificaciones por correo.
-
-## Documentación
-
-- [Entrega académica](docs/entrega/) y [documento del proyecto](docs/entrega/documento-proyecto.md).
-- [Manual de instalación](docs/entrega/manual-instalacion.md) y [publicación en auluniva.org](docs/entrega/despliegue-auluniva-org.md).
-- [Colección Postman](docs/entrega/auluniva.postman_collection.json), [uso de API y Swagger](docs/entrega/api.md).
-- [Decisiones de arquitectura](docs/decisions/), [sistema visual](docs/design/apertura-viva-3.md) e [historial completo](docs/CHANGELOG.md).
-
-## Créditos y licencia
-
-**Ignacio Joaquín Sanga Olmos** · Ingeniería de Sistemas · Universidad Católica Boliviana **“San Pablo”**. Proyecto de **Tecnologías Web II**, docente **Ing. Miguel Ángel Pacheco Arteaga**.
-
-Código original bajo [GPL-3.0-or-later](LICENSE). Conservar los [avisos de terceros](THIRD_PARTY_NOTICES.md); las dependencias y recursos externos mantienen sus licencias.
-
-## English summary
-
-Auluniva is an open-source learning management system built with Next.js, NestJS and PostgreSQL.
-It provides separate student, teacher and administration workflows, in Spanish and English.
-Assignments include autosaved drafts, final submission receipts and keyboard-assisted grading.
-Quizzes, course materials, weighted grades, forums, calendars and in-app notifications are implemented.
-Each installation serves one institution with explicit server-side course permissions.
-Docker deployment, API documentation and demo data are included; publication at auluniva.org is prepared but not yet verified.
+Docker deployment, API documentation and demo data are included, and a live HTTPS demo is published at auluniva.org.
 The source code is licensed under GPL-3.0-or-later.
